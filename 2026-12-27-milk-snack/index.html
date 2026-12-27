@@ -143,6 +143,26 @@ home();
       if(naihu&&naihu.top) save(naihu.top);
     }catch(e){}
   }
+
+  function showMine(){
+    try{
+      var list=JSON.parse(localStorage.getItem(KEY)||'[]');
+      var mine=list.filter(function(r){return r.path===location.pathname;});
+      if(!mine.length||document.getElementById('sk-my-result')) return;
+      var r=mine[mine.length-1];
+      var d=new Date(r.at);
+      var when=(d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+      var bar=document.createElement('div');
+      bar.id='sk-my-result';
+      bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:rgba(30,26,22,.92);color:#fff;border-radius:14px;padding:12px 16px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+      bar.innerHTML='<span>你上次测出：<b></b><span style="opacity:.65;font-size:13px"></span></span><button style="border:0;background:transparent;color:#fff;font-size:18px;padding:0 2px">×</button>';
+      bar.querySelector('b').textContent=r.result;
+      bar.querySelector('span span').textContent=' · '+when;
+      bar.querySelector('button').onclick=function(){bar.remove();};
+      document.body.appendChild(bar);
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',showMine); else showMine();
   setInterval(scan,1500);
   document.addEventListener('click',function(){ setTimeout(scan,600); },true);
 })();
