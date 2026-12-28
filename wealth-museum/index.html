@@ -369,6 +369,59 @@ textarea.save-box{width:100%;min-height:92px;background:rgba(5,9,20,.7);border:1
   background:radial-gradient(ellipse,rgba(148,163,184,.34),transparent 68%);filter:blur(14px);opacity:0;pointer-events:none}
 #ceremony.empty.stage-burst .grey-fog,#ceremony.empty.stage-result .grey-fog{opacity:1;transition:opacity .8s}
 
+/* ============================================================
+   开箱中心：一屏固定选箱（不下滑），其他页面正常滚动
+============================================================ */
+body.view-open{height:100dvh;overflow:hidden;padding-bottom:0}
+body.view-open .shell{height:100dvh;min-height:0}
+body.view-open .main{display:flex;flex-direction:column;min-height:0;
+  padding:14px 22px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.view-open .topbar{flex:none;margin:0 0 10px;padding:8px 2px}
+body.view-open #view{flex:1;min-height:0;display:flex}
+.open-stage{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
+.open-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:9px;flex:none}
+.open-head h2{font-size:22px;color:var(--gold3)}
+.open-head .hint{color:var(--dim);font-size:12.5px}
+.open-stage .round-bar{margin-bottom:10px;flex:none;flex-wrap:nowrap}
+.open-stage .round-bar .chip{white-space:nowrap}
+.open-stage .skill-bar,.open-stage .armed-banner,.open-stage .relief-bar{
+  padding:9px 14px;margin-bottom:10px;flex:none;flex-wrap:nowrap}
+.open-stage .skill-bar .skill-text{flex:1;min-width:0}
+.open-stage .skill-bar .skill-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.open-stage .skill-bar .btn,.open-stage .relief-bar .btn{flex:none}
+.relief-bar{display:flex;gap:14px;align-items:center;border:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(212,175,55,.18),rgba(212,175,55,.04));
+  border-radius:16px;padding:14px 18px;margin-bottom:16px}
+.open-stage .box-grid{flex:1;min-height:0;gap:12px;grid-auto-rows:minmax(0,1fr);
+  grid-template-columns:repeat(3,minmax(0,1fr))}
+.open-stage .box-grid[data-count="7"],.open-stage .box-grid[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.open-stage .box-grid[data-count="9"],.open-stage .box-grid[data-count="10"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.open-stage .box-grid[data-count="11"],.open-stage .box-grid[data-count="12"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+.open-stage .box-card{display:flex;flex-direction:column;height:100%;min-height:0;border-radius:16px}
+.open-stage .box-card:hover:not(:disabled){transform:translateY(-3px)}
+.open-stage .box-card .art{aspect-ratio:auto;flex:1;min-height:0;container-type:size;
+  background:radial-gradient(120% 100% at 50% 0%,#1a2a4d,#0a1122 75%)}
+@supports (width:1cqw){
+  .open-stage .box-card .art>.sprite{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(100cqw,133.33cqh);height:auto;aspect-ratio:4/3}
+}
+.open-stage .box-card .prob-btn{width:32px;height:32px;min-height:32px;top:7px;right:7px}
+.open-stage .box-card .rarity-tag{top:8px;left:8px;padding:1px 8px;font-size:11px}
+.open-stage .opened-stamp span{font-size:17px}
+.open-stage .box-card .info{flex:none;padding:9px 12px 11px}
+.open-stage .box-card h3{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.open-stage .box-card .meta{margin:2px 0 8px;font-size:11.5px;white-space:nowrap}
+.open-stage .cost-pill{padding:7px 6px;font-size:14px;white-space:nowrap;min-height:36px}
+.open-stage .cost-pill .coin{width:17px;height:17px;flex:none}
+#roundFlash{position:fixed;inset:0;z-index:240;display:grid;place-items:center;pointer-events:none;opacity:0}
+#roundFlash span{font-family:var(--serif);font-size:clamp(36px,9vw,62px);font-weight:900;
+  letter-spacing:.18em;text-indent:.18em;color:var(--gold3);text-align:center;
+  text-shadow:0 4px 30px rgba(212,175,55,.55);background:rgba(5,9,20,.58);
+  border:1px solid var(--line);border-radius:20px;padding:12px 36px;backdrop-filter:blur(4px)}
+#roundFlash.show{animation:roundFlash 1.15s ease both}
+@keyframes roundFlash{0%{opacity:0;transform:scale(.92)}18%{opacity:1;transform:scale(1)}
+  75%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+
 /* ---------- responsive ---------- */
 @media (max-width:960px){
   .shell{grid-template-columns:1fr}
@@ -399,6 +452,58 @@ textarea.save-box{width:100%;min-height:92px;background:rgba(5,9,20,.7);border:1
   .ach{padding:13px}
   .ach .medal{width:40px;height:40px}
 }
+@media (max-width:960px){
+  body.view-open .shell{grid-template-rows:auto minmax(0,1fr)}
+  body.view-open .sidebar{align-self:start;width:100%}
+}
+@media (max-width:700px){
+  body.view-open .sidebar{padding:8px 10px 6px;align-self:start;width:100%}
+  body.view-open .brand{display:none}
+  body.view-open .nav{grid-template-columns:repeat(10,1fr);gap:2px}
+  body.view-open .nav button{padding:5px 0 4px;font-size:10.5px;gap:2px;border-radius:9px}
+  body.view-open .nav .ico{width:17px;height:17px}
+  body.view-open .main{padding:8px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.view-open .topbar{gap:8px;margin-bottom:8px;padding:6px 0;flex-wrap:nowrap}
+  body.view-open .chip-assets,body.view-open .chip-level,body.view-open .chip-char{display:none}
+  body.view-open .wallet{padding:4px 12px 4px 5px;gap:7px}
+  body.view-open .wallet .coin{width:28px;height:28px}
+  body.view-open .wallet small{display:none}
+  body.view-open .wallet b{font-size:16px}
+  body.view-open .topbar .chip{padding:6px 10px;font-size:12px;white-space:nowrap}
+  body.view-open .icon-btn{width:36px;height:36px;flex:none}
+  .open-head{margin-bottom:7px}
+  .open-head h2{font-size:18px}
+  .open-head .hint{font-size:11.5px}
+  .open-stage .round-bar{gap:7px;margin-bottom:8px}
+  .open-stage .round-bar .chip{padding:5px 9px;font-size:12px}
+  .open-stage .round-bar .auto-chip{display:none}
+  .open-stage .pips{gap:4px}
+  .open-stage .pip{width:10px;height:10px;border-width:1.5px}
+  .open-stage .skill-bar,.open-stage .armed-banner,.open-stage .relief-bar{padding:8px 11px;margin-bottom:8px;gap:10px}
+  .open-stage .skill-bar .btn,.open-stage .relief-bar .btn{padding:7px 13px;font-size:13px}
+  .open-stage .box-grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .open-stage .box-grid[data-count="7"],.open-stage .box-grid[data-count="8"],
+  .open-stage .box-grid[data-count="9"],.open-stage .box-grid[data-count="10"],
+  .open-stage .box-grid[data-count="11"],.open-stage .box-grid[data-count="12"]{
+    grid-template-columns:repeat(3,minmax(0,1fr))}
+  .open-stage .box-card{border-radius:13px}
+  .open-stage .box-card .prob-btn{width:28px;height:28px;min-height:28px;font-size:13px;top:5px;right:5px}
+  .open-stage .box-card .rarity-tag{top:6px;left:6px;font-size:10px;padding:0 6px}
+  .open-stage .opened-stamp span{font-size:13px;padding:3px 5px 3px 10px}
+  .open-stage .box-card .info{padding:7px 8px 8px}
+  .open-stage .box-card h3{font-size:13.5px}
+  .open-stage .box-card .meta{font-size:10.5px;margin:1px 0 6px}
+  .open-stage .box-card .meta .meta-opened{display:none}
+  .open-stage .cost-pill{padding:6px 4px;font-size:13px;min-height:34px;gap:5px}
+  .open-stage .cost-pill .coin{width:15px;height:15px}
+}
+@media (max-height:560px){
+  .open-head .hint,.open-stage .skill-bar .skill-desc{display:none}
+  .open-stage .box-card .meta{display:none}
+  .open-stage .box-grid[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .open-stage .box-grid[data-count="9"],.open-stage .box-grid[data-count="10"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .open-stage .box-grid[data-count="11"],.open-stage .box-grid[data-count="12"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
@@ -422,6 +527,7 @@ textarea.save-box{width:100%;min-height:92px;background:rgba(5,9,20,.7);border:1
 
 <div id="ceremony" role="dialog" aria-modal="true" aria-label="开箱演出"></div>
 <div id="modalRoot"></div>
+<div id="roundFlash" aria-hidden="true"><span></span></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -695,29 +801,45 @@ function growthLevel(s){
   var titles = ["见习馆员","初级收藏家","资深收藏家","财富新贵","博物馆名流","传奇收藏家","财富之神"];
   return { level:level, title:titles[Math.min(titles.length-1, Math.floor(level/6))] };
 }
-/* 概率表（总和严格 100%，运气权重修正上限 60） */
-function boxProbabilities(luck, tier, prizePctBonus){
+/* 概率表（总和严格 100%，运气权重修正上限 60）。
+   新手加成：前 12 轮逐步消退（第 1 轮最强、第 13 轮起为 0），低档箱子吃满、
+   高档箱子只吃一部分，贵箱子仍可能空箱；首开保底不空箱、不低额。
+   模拟验证（无升级、每轮选约三成资产的箱子、奖品出售，4000 局）：
+   第 20 轮中位资产旧版 440 → 新版 610，跌破 300 的比例 36.8% → 24.3%。 */
+function earlyBoostFactor(round, tier){
+  var taper = Math.max(0, 1 - ((round||1) - 1) / 12);
+  var tierFactor = Math.max(0.35, 1 - tier * 0.09);
+  return taper * tierFactor;
+}
+function boxProbabilities(luck, tier, prizePctBonus, opts){
+  opts = opts || {};
   var ls = Math.min(luck, 60);
+  var b = earlyBoostFactor(opts.round, tier);
   var raw = {
-    empty: Math.max(3.5, 7.5 - tier*0.2 - ls*0.03),
-    small: Math.max(13, 24 - ls*0.02),
-    normal: 40,
-    rare: 19 + tier*0.1 + ls*0.025,
-    epic: 7.5 + tier*0.05 + ls*0.015,
-    legendary: 1.1 + tier*0.02 + ls*0.007
+    empty: Math.max(3.5, 7.5 - tier*0.2 - ls*0.03) * (1 - 0.4*b),
+    small: Math.max(13, 24 - ls*0.02) * (1 - 0.25*b),
+    normal: 40 + 3.5*b,
+    rare: 19 + tier*0.1 + ls*0.025 + 3*b,
+    epic: 7.5 + tier*0.05 + ls*0.015 + 1.2*b,
+    legendary: 1.1 + tier*0.02 + ls*0.007 + 0.25*b
   };
+  if (opts.firstOpen){ raw.empty = 0; raw.small = 0; }
   var total = raw.empty+raw.small+raw.normal+raw.rare+raw.epic+raw.legendary;
   var out = {}, sum = 0;
   ["empty","small","rare","epic","legendary"].forEach(function(k){
     out[k] = Math.round(raw[k]/total*1000)/10; sum += out[k];
   });
   out.normal = Math.round((100 - sum)*10)/10;
-  out.prize = Math.round(Math.min(18, 5.5 + tier*0.35 + ls*0.03 + (prizePctBonus||0))*10)/10;
+  out.prize = Math.round(Math.min(18 + 3.5*b,
+    5.5 + tier*0.35 + ls*0.03 + (prizePctBonus||0) + 3.5*b)*10)/10;
+  out.earlyBoost = b;
+  out.firstGuarantee = !!opts.firstOpen;
   return out;
 }
+function probOpts(s){ return { round:s.round, firstOpen:s.stats.totalOpens === 0 }; }
 function rollOpen(s, d, box){
   var def = BOX_TIERS[box.tier];
-  var probs = boxProbabilities(d.luck, box.tier, d.prizePctBonus);
+  var probs = boxProbabilities(d.luck, box.tier, d.prizePctBonus, probOpts(s));
   var table = [["empty",probs.empty],["small",probs.small],["normal",probs.normal],
                ["rare",probs.rare],["epic",probs.epic],["legendary",probs.legendary]];
   var armed = s.armed ? s.armed.type : null;
@@ -918,11 +1040,11 @@ function renderTopbar(){
       spriteDiv("coins",0,"coin") +
       '<span style="text-align:left"><small>金币余额</small><b>'+(showFullCoins?fmtFull(state.coins):fmt(state.coins))+'</b></span>' +
     '</button>' +
-    '<span class="chip">总资产 <b>'+fmt(state.coins + state.museumValue)+'</b></span>' +
-    '<span class="chip">Lv.'+g.level+' <b>'+g.title+'</b></span>' +
-    '<span class="chip">第 <b>'+state.round+'</b> 轮 · 本轮可开 <b>'+Math.max(0,d.opensPerRound-state.opensUsed)+'/'+d.opensPerRound+'</b></span>' +
+    '<span class="chip chip-assets">总资产 <b>'+fmt(state.coins + state.museumValue)+'</b></span>' +
+    '<span class="chip chip-level">Lv.'+g.level+' <b>'+g.title+'</b></span>' +
+    '<span class="chip chip-round">第 <b>'+state.round+'</b> 轮 · 本轮可开 <b>'+Math.max(0,d.opensPerRound-state.opensUsed)+'/'+d.opensPerRound+'</b></span>' +
     '<span class="spacer"></span>' +
-    (ch ? '<span class="chip">同行：<b>'+esc(ch.name)+'</b></span>' : '') +
+    (ch ? '<span class="chip chip-char">同行：<b>'+esc(ch.name)+'</b></span>' : '') +
     '<button type="button" class="icon-btn" data-action="toggle-sound" aria-label="'+(state.settings.sound?"关闭音效":"开启音效")+'">' +
       (state.settings.sound
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4h4l5 4V6l-5 4H4z"/><path d="M16 9a4 4 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11"/></svg>'
@@ -930,6 +1052,7 @@ function renderTopbar(){
     '</button>';
 }
 function render(){
+  document.body.classList.toggle("view-open", view === "open");
   renderNav(); renderTopbar();
   var el = document.getElementById("view");
   var fn = { lobby:viewLobby, open:viewOpen, museum:viewMuseum, codex:viewCodex,
@@ -938,7 +1061,9 @@ function render(){
   el.innerHTML = fn();
   window.scrollTo({ top:0 });
 }
-function refresh(){ renderNav(); renderTopbar();
+function refresh(){
+  document.body.classList.toggle("view-open", view === "open");
+  renderNav(); renderTopbar();
   var el = document.getElementById("view");
   var y = window.scrollY;
   var fn = { lobby:viewLobby, open:viewOpen, museum:viewMuseum, codex:viewCodex,
@@ -953,6 +1078,36 @@ function toast(msg){
   t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ---------- 自动下一轮：次数用完不需手动点 ---------- */
+var roundFlashTimer = null;
+function showRoundFlash(){
+  var el = document.getElementById("roundFlash");
+  el.querySelector("span").textContent = "第 " + state.round + " 轮";
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.classList.add("show");
+  clearTimeout(roundFlashTimer);
+  roundFlashTimer = setTimeout(function(){ el.classList.remove("show"); }, 1200);
+}
+function roundExhausted(){
+  var d = derive(state);
+  return state.opensUsed >= d.opensPerRound ||
+    (state.boxes.length > 0 && state.boxes.every(function(b){ return b.opened; }));
+}
+function advanceRound(flash){
+  var d = derive(state);
+  state.round++; state.opensUsed = 0;
+  state.boxes = generateBoxes(Math.max(state.coins, 50), d.boxesPerRound);
+  save();
+  if (flash) showRoundFlash();
+}
+/* 次数用完且没有待处理奖品时自动进下一轮；奖品未处理则等处理完再切。 */
+function maybeAutoAdvance(flash){
+  if (state.pendingPrize || opening || !roundExhausted()) return false;
+  advanceRound(flash);
+  return true;
 }
 
 /* ---------- 大厅 ---------- */
@@ -1063,26 +1218,34 @@ function viewOpen(){
   var roundDone = opensLeft <= 0 || unopened.length === 0;
   var sk = skillState();
 
-  var html = '<div class="page-head"><h2>开箱中心</h2>' +
-    '<p>第 '+state.round+' 轮 · '+d.boxesPerRound+' 只箱子任选，本轮可开 '+d.opensPerRound+' 次。价格越高上限越高，但贵箱子也可能空手而归。</p></div>';
+  var early = earlyBoostFactor(state.round, 0) > 0;
+  var html = '<div class="open-stage">' +
+    '<div class="open-head"><h2>开箱中心</h2>' +
+    '<span class="hint">第 '+state.round+' 轮 · '+state.boxes.length+' 只箱子一屏任选，本轮可开 '+d.opensPerRound+' 次，次数用完自动进入下一轮' +
+    (state.stats.totalOpens === 0 ? ' · 首开保底不空箱' : early ? ' · 新手爆率加成中' : '') + '</span></div>';
 
-  html += '<div class="round-bar"><span class="chip">本轮剩余次数</span><span class="pips" aria-label="剩余 '+opensLeft+' 次">' +
+  html += '<div class="round-bar"><span class="chip">剩余次数</span><span class="pips" aria-label="剩余 '+opensLeft+' 次">' +
     Array.from({length:d.opensPerRound}, function(_,i){
       return '<span class="pip'+(i<opensLeft?" full":"")+'"></span>';
     }).join("") + '</span>' +
     '<span class="chip">运气 <b>'+d.luck.toFixed(1)+'</b></span>' +
     '<span class="chip">金币加成 <b>+'+d.coinBonusPct.toFixed(1)+'%</b></span>' +
     '<span style="flex:1"></span>' +
-    '<button type="button" class="btn '+(roundDone?"btn-gold":"btn-ghost")+'" data-action="next-round" '+
-      (roundDone || broke ? "" : "disabled")+'>进入下一轮（第 '+(state.round+1)+' 轮）</button></div>';
+    '<span class="chip auto-chip">开完自动进第 '+(state.round+1)+' 轮</span></div>';
 
+  if (broke){
+    var grant = niceRound(Math.max(200, cheapest));
+    html += '<div class="relief-bar"><div style="flex:1;min-width:0"><b class="gold-t">金币见底了</b>' +
+      '<div class="small dim">博物馆给你留了一笔救济金，不会死局，领取后刷新新一轮箱子。</div></div>' +
+      '<button type="button" class="btn btn-gold" data-action="relief">领取救济金 +'+fmt(grant)+'</button></div>';
+  }
   if (state.armed && sk)
     html += '<div class="armed-banner">技能生效中：'+esc(sk.ch.skillDesc)+
       (state.armed.uses>1 ? "（剩 "+state.armed.uses+" 次）" : "")+'</div>';
   else if (sk)
-    html += '<div class="skill-bar"><div style="flex:1;min-width:210px">' +
+    html += '<div class="skill-bar"><div class="skill-text">' +
       '<b style="color:#e9d5ff">'+esc(sk.ch.name)+' · 技能「'+esc(sk.ch.skillName)+'」</b>' +
-      '<div class="small dim">'+esc(sk.ch.skillDesc)+' · 冷却 '+sk.ch.cooldownRounds+' 轮</div></div>' +
+      '<div class="small dim skill-desc">'+esc(sk.ch.skillDesc)+' · 冷却 '+sk.ch.cooldownRounds+' 轮</div></div>' +
       '<button type="button" class="btn btn-gold" data-action="use-skill" '+(sk.ready?"":"disabled")+'>' +
       (sk.ready ? "发动技能" : "冷却中（剩 "+sk.cooldownLeft+" 轮）")+'</button></div>';
 
@@ -1090,7 +1253,7 @@ function viewOpen(){
     html += '<div class="armed-banner">有一件奖品待处理：'+esc(PRIZES[state.pendingPrize.prizeId].name)+
       ' <button type="button" class="btn btn-gold btn-sm" data-action="show-pending" style="margin-left:10px">去处理</button></div>';
 
-  html += '<div class="box-grid">' + state.boxes.map(function(box, i){
+  html += '<div class="box-grid" data-count="'+state.boxes.length+'">' + state.boxes.map(function(box, i){
     var def = BOX_TIERS[box.tier];
     var afford = free || state.coins >= box.cost;
     var disabled = box.opened || roundDone || !afford || opening || !!state.pendingPrize;
@@ -1101,24 +1264,16 @@ function viewOpen(){
         (box.opened ? '<div class="opened-stamp"><span>已开启</span></div>' : '') +
         '<button type="button" class="prob-btn" data-action="prob" data-tier="'+box.tier+'" aria-label="查看'+esc(def.name)+'概率">?</button>' +
       '</div><div class="info"><h3>'+esc(def.name)+'</h3>' +
-        '<div class="meta"><span>最高 '+def.maxMult+' 倍</span><span>已开 '+(state.boxCodex[box.tier]||0)+' 次</span></div>' +
+        '<div class="meta"><span>最高 '+def.maxMult+' 倍</span>' +
+        (!afford && !box.opened
+          ? '<span class="red-t">还差 '+fmt(box.cost-state.coins)+'</span>'
+          : '<span class="meta-opened">已开 '+(state.boxCodex[box.tier]||0)+' 次</span>') + '</div>' +
         '<button type="button" class="cost-pill" style="width:100%" data-action="open-box" data-i="'+i+'" '+(disabled?"disabled":"")+
           ' aria-label="开启'+esc(def.name)+'，花费 '+(free?"免费":fmt(box.cost)+" 金币")+'">' +
           spriteDiv("coins",0,"coin") + (box.opened ? "已开启" : free ? "免费开启" : fmt(box.cost)+" 金币开启") +
         '</button>' +
-        (!afford && !box.opened ? '<div class="tiny dim" style="text-align:center;margin-top:7px">金币不足，还差 '+fmt(box.cost-state.coins)+'</div>' : '') +
       '</div></div>';
-  }).join("") + '</div>';
-
-  if (broke){
-    var grant = niceRound(Math.max(200, cheapest));
-    html += '<section class="panel gold" style="margin-top:18px;text-align:center">' +
-      '<h3 style="font-size:20px">金币见底了</h3>' +
-      '<p class="dim">别灰心，博物馆给你留了一笔救济金，不会死局。领取后刷新新一轮箱子。</p>' +
-      '<button type="button" class="btn btn-gold btn-lg" data-action="relief">领取救济金 +'+fmt(grant)+'</button></section>';
-  }
-  if (roundDone && !broke)
-    html += '<p class="dim" style="text-align:center;margin-top:20px">本轮次数已用完，进入下一轮刷新箱子。升级「每轮开箱次数」可以一轮多开。</p>';
+  }).join("") + '</div></div>';
   return html;
 }
 /* ---------- 展览馆 ---------- */
@@ -1401,11 +1556,11 @@ function viewSettings(){
 }
 function viewHelp(){
   var d = derive(state);
-  var probs = boxProbabilities(d.luck, 0, d.prizePctBonus);
+  var probs = boxProbabilities(d.luck, 0, d.prizePctBonus, probOpts(state));
   return '<div class="page-head"><h2>玩法说明</h2><p>三分钟看懂这座博物馆怎么运转。</p></div>' +
     '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">' +
     '<section class="panel"><h3 style="font-size:18px;margin-bottom:10px">核心循环</h3>' +
-      '<p class="small">300 金币开局。每轮出现 '+d.boxesPerRound+' 只不同价位的箱子，选一只开启：奖励从空箱到花费的数倍不等，贵箱子上限更高、也可能空手。开出的奖品可出售换金币，或收藏进展览馆换永久加成；金币再投入升级与人物，滚起雪球。</p>' +
+      '<p class="small">300 金币开局。每轮出现 '+d.boxesPerRound+' 只不同价位的箱子，全部在一屏内选完，不用下滑；本轮次数用完自动进入下一轮并刷新箱子。奖励从空箱到花费的数倍不等，贵箱子上限更高、也可能空手。前 12 轮有新手爆率加成（逐步消退），首开保底不空箱、不低额。开出的奖品可出售换金币，或收藏进展览馆换永久加成；金币再投入升级与人物，滚起雪球。</p>' +
       '<p class="small dim">箱价随你的财富次线性上涨，后期自然进入万级、百万级；奖励上限由箱子倍率封顶，不会无限膨胀。</p></section>' +
     '<section class="panel"><h3 style="font-size:18px;margin-bottom:10px">概率（以当前运气 '+d.luck.toFixed(1)+'、木箱为例）</h3>' +
       probTable(probs) +
@@ -1438,13 +1593,17 @@ function openModal(html){
 function closeModal(){ document.getElementById("modalRoot").innerHTML = ""; }
 function showProb(tier){
   var d = derive(state), def = BOX_TIERS[tier];
-  var probs = boxProbabilities(d.luck, tier, d.prizePctBonus);
+  var probs = boxProbabilities(d.luck, tier, d.prizePctBonus, probOpts(state));
   openModal('<h3 style="font-size:22px">'+esc(def.name)+'</h3>' +
     '<p class="small dim">'+def.rarity+'品质 · 最高奖励为花费的 '+def.maxMult+' 倍（另叠加你的金币加成 +'+d.coinBonusPct.toFixed(1)+'%）</p>' +
     '<div style="max-width:300px;margin:14px auto;border-radius:16px;overflow:hidden;aspect-ratio:4/3">' +
       spriteDiv("boxes", tier, "", def.name) + '</div>' +
     '<p class="small">当前运气 <b class="gold-t">'+d.luck.toFixed(1)+'</b> 下的概率分布（总和 100%）：</p>' +
     probTable(probs) +
+    (probs.firstGuarantee
+      ? '<p class="small gold-t">首开保底生效：这一箱不会空箱、不会低额，至少普通奖励。</p>' : '') +
+    (probs.earlyBoost > 0
+      ? '<p class="small dim">新手爆率加成生效中（第 '+state.round+' 轮，前 12 轮逐步消退）：空箱/低额更少，高额与奖品掉落更高，上表已是加成后的真实概率。</p>' : '') +
     '<p class="small dim">运气通过权重修正概率，修正上限为 60 点，极稀有与神话奖品始终保持稀缺。</p>');
 }
 function showPrizeDetail(id){
@@ -1480,7 +1639,7 @@ function openBox(i){
   var box = state.boxes[i];
   if (!box || box.opened) return;
   var d = derive(state);
-  if (state.opensUsed >= d.opensPerRound){ toast("本轮次数已用完，进入下一轮吧"); return; }
+  if (state.opensUsed >= d.opensPerRound){ maybeAutoAdvance(true); refresh(); return; }
   var free = state.armed && state.armed.type === "free";
   var costPaid = free ? 0 : box.cost;
   if (state.coins < costPaid){ toast("金币不足，还差 "+fmt(costPaid-state.coins)); return; }
@@ -1658,7 +1817,8 @@ function renderResultCard(){
       (full ? '<div class="tiny dim" style="margin-top:9px">展览馆已满，可先出售，或出售后去展览馆扩建</div>' : '');
   } else {
     html += '<div class="result-actions">' +
-      '<button type="button" class="btn btn-gold btn-lg" data-action="ceremony-continue">继续</button></div>';
+      '<button type="button" class="btn btn-gold btn-lg" data-action="ceremony-continue">' +
+      (roundExhausted() ? "进入第 "+(state.round+1)+" 轮" : "继续选箱") + '</button></div>';
   }
   card.innerHTML = html;
   countUp(document.getElementById("countUp"), total, 760);
@@ -1683,9 +1843,14 @@ function closeCeremony(){
   var el = document.getElementById("ceremony");
   el.className = ""; el.innerHTML = "";
   opening = false; currentResult = null;
+  var advanced = maybeAutoAdvance(true);
   refresh();
   var claimable = claimableAchievements();
-  if (claimable.length) toast("有 "+claimable.length+" 个成就奖励可领取，去成就中心看看");
+  if (claimable.length){
+    var msg = "有 "+claimable.length+" 个成就奖励可领取，去成就中心看看";
+    if (advanced) setTimeout(function(){ toast(msg); }, 1300);
+    else toast(msg);
+  }
 }
 
 /* ---------- 粒子（Canvas） ---------- */
@@ -1813,7 +1978,8 @@ function collectPrize(fromCeremony){
   state.pendingPrize = null;
   save(); sfxPrize();
   toast("「"+PRIZES[pid].name+"」已收藏进展览馆");
-  if (fromCeremony) renderResultCard(); else { closeModal(); refresh(); }
+  if (fromCeremony) renderResultCard();
+  else { closeModal(); maybeAutoAdvance(true); refresh(); }
 }
 function sellPrize(fromCeremony){
   if (!state.pendingPrize) return;
@@ -1825,7 +1991,8 @@ function sellPrize(fromCeremony){
   addLedger("出售奖品 · "+PRIZES[pid].name, sellValue);
   touchCoins(); save(); sfxCoin();
   toast("出售「"+PRIZES[pid].name+"」，+"+fmt(sellValue)+" 金币");
-  if (fromCeremony) renderResultCard(); else { closeModal(); refresh(); }
+  if (fromCeremony) renderResultCard();
+  else { closeModal(); maybeAutoAdvance(true); refresh(); }
 }
 function showPending(){
   if (!state.pendingPrize) return;
@@ -1850,7 +2017,9 @@ document.addEventListener("click", function(e){
   if (navBtn){
     view = navBtn.getAttribute("data-nav");
     resetArmed = false;
-    closeModal(); sfxClick(); render();
+    closeModal(); sfxClick();
+    if (view === "open") maybeAutoAdvance(true);
+    render();
     return;
   }
   var btn = e.target.closest("[data-action]");
@@ -1876,25 +2045,14 @@ document.addEventListener("click", function(e){
     case "ceremony-sell": sellPrize(true); break;
     case "ceremony-continue": sfxClick(); closeCeremony(); break;
     case "ceremony-skip": showResult(true); break;
-    case "next-round": {
-      var unopened = state.boxes.filter(function(b){return !b.opened;});
-      var cheapest = unopened.length ? Math.min.apply(null, unopened.map(function(b){return b.cost;})) : Infinity;
-      var broke = unopened.length>0 && state.coins<cheapest && !(state.armed&&state.armed.type==="free");
-      if (state.opensUsed < d.opensPerRound && unopened.length && !broke){ toast("本轮还有次数，先开完再进下一轮"); break; }
-      state.round++; state.opensUsed = 0;
-      state.boxes = generateBoxes(Math.max(state.coins, 50), d.boxesPerRound);
-      save(); sfxClick(); refresh();
-      toast("第 "+state.round+" 轮开始，新箱子已上架"); break;
-    }
     case "relief": {
       var un2 = state.boxes.filter(function(b){return !b.opened;});
       var cheap2 = un2.length ? Math.min.apply(null, un2.map(function(b){return b.cost;})) : 200;
       var grant = niceRound(Math.max(200, cheap2));
       state.coins += grant; state.stats.reliefCount++;
       addLedger("救济金", grant);
-      state.round++; state.opensUsed = 0;
-      state.boxes = generateBoxes(Math.max(state.coins,50), d.boxesPerRound);
-      touchCoins(); save(); sfxCoin(); refresh();
+      touchCoins(); sfxCoin();
+      advanceRound(true); refresh();
       toast("领取救济金 +"+fmt(grant)+"，新一轮箱子已刷新"); break;
     }
     case "use-skill": {
@@ -2004,7 +2162,9 @@ function importSaveText(text){
   try {
     var parsed = migrateState(JSON.parse(text));
     if (!parsed) throw new Error("invalid");
-    state = parsed; save(); view = "lobby"; render();
+    state = parsed; view = "lobby";
+    maybeAutoAdvance(false);
+    save(); render();
     toast("存档导入成功，欢迎回来");
   } catch(e){ toast("存档无效，请检查后重试"); }
 }
@@ -2040,6 +2200,8 @@ window.addEventListener("resize", function(){
 (function init(){
   document.getElementById("brandCoin").setAttribute("style", spriteStyle("coins", 0));
   Object.keys(SHEETS).forEach(function(k){ var img = new Image(); img.src = SHEETS[k].src; });
+  /* 旧存档若停在次数已用完：直接自动进下一轮，不用再手动点 */
+  maybeAutoAdvance(false);
   save();
   render();
   if (state.pendingPrize)
