@@ -1,0 +1,1140 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>午夜电台：失控频道 · MIDNIGHT FREQUENCY</title><meta name="description" content="Roguelike 卡牌构筑：编排节目，触发组合，管理信号异常。"><style>*{box-sizing:border-box}
+:root{--wine:#542b35;--pine:#263d35;--ink:#252e3b;--paper:#e4d5b7;--gold:#b49a62;--brown:#302521;--bg:#171310;--panel:#221c18;--text:#ece0c8;--muted:#b8a888}
+html,body{margin:0;padding:0;background:radial-gradient(1200px 600px at 50% -10%,#2e2620,var(--bg));color:var(--text);font-family:"Noto Serif SC","Songti SC",Georgia,serif;min-height:100vh}
+button{font:inherit;color:inherit;background:#33291f;border:1px solid var(--gold);border-radius:6px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){background:#43331f}button:disabled{opacity:.45;cursor:not-allowed}
+button.big{background:linear-gradient(180deg,#6b3542,var(--wine));border-color:#c9a86a;padding:13px 26px;font-size:17px;letter-spacing:.06em}
+button.big.ghost{background:#2c241c;text-align:left}
+input{background:#171310;color:var(--text);border:1px solid var(--gold);border-radius:6px;padding:8px;margin-left:8px}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+.hud{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(23,19,16,.94);border-bottom:2px solid var(--gold);padding:10px 16px;backdrop-filter:blur(4px)}
+.brand{letter-spacing:.22em;font-weight:700}.brand span{display:block;letter-spacing:.3em;font-size:11px;color:var(--muted)}
+.hud-stats{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.hud-btns{display:flex;gap:8px}.hud-btns button{padding:5px 10px;font-size:13px}
+.bar{display:inline-block;width:90px;height:8px;background:#3a2f24;border:1px solid var(--gold);border-radius:4px;vertical-align:middle;margin-left:6px;overflow:hidden}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,#7fa6a0,#c9a86a,#b4656f)}
+.big-bar{width:220px;height:12px}
+.home{text-align:center;padding-top:34px}
+.dial{display:flex;justify-content:center;gap:34px;color:var(--muted);letter-spacing:.2em;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);padding:8px;max-width:640px;margin:0 auto}
+.dial b{color:#e8c87a}
+.home h1{font-size:clamp(42px,9vw,84px);letter-spacing:.14em;margin:26px 0 4px;line-height:1.05;text-shadow:0 3px 0 #000}
+.home h2{letter-spacing:.5em;color:var(--gold);margin:0 0 16px;font-size:clamp(16px,3.4vw,24px)}
+.tagline{color:var(--muted);line-height:1.9}
+.meta-line{color:var(--gold)}
+.hosts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:18px 0;text-align:left}
+.host{display:flex;flex-direction:column;gap:4px;padding:12px;background:linear-gradient(180deg,#2b211a,#1e1813);align-items:stretch}
+.host-art svg{width:100%;height:110px;border-radius:4px;display:block}
+.host b{font-size:19px}.host small{color:var(--gold);letter-spacing:.2em}.host em{color:var(--muted);font-style:normal;font-size:13px;line-height:1.6}
+.host.locked{opacity:.55;cursor:not-allowed}
+.how{max-width:720px;margin:26px auto;text-align:left;line-height:1.9;color:var(--muted);border:1px solid #4a3b28;padding:16px 20px;background:rgba(34,28,24,.7)}
+.panel{background:linear-gradient(180deg,rgba(43,33,26,.92),rgba(30,24,19,.95));border:1px solid var(--gold);border-radius:10px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.panel.narrow{max-width:640px;margin:30px auto}
+.sub{color:var(--muted)}.notice{background:#263d35;border-left:4px solid #7fa6a0;padding:10px 14px;line-height:1.7}
+.boss-warn{color:#e0a3ab}.boss-warn span{display:block;color:var(--muted);font-size:13px}
+.nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:20px 0}
+.node{text-align:left;padding:20px;background:linear-gradient(180deg,#33261d,#211a14);min-height:150px}
+.node b{font-size:24px;display:block;margin:6px 0}.node small{color:var(--gold);letter-spacing:.3em}
+.node-boss{border-color:#b4656f;background:linear-gradient(180deg,#3d2129,#211418)}
+.route-line{color:var(--muted);border-top:1px dashed #4a3b28;padding-top:12px}
+.ch-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.target{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.target b{font-size:24px;color:#e8c87a}
+.program{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+.slot.empty{border:2px dashed #5a4a33;border-radius:10px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:6px}
+.slot.empty span{font-size:30px;color:var(--gold)}
+.slot-btns{display:flex;gap:6px;justify-content:center;margin-top:6px}.slot-btns button{padding:2px 12px}
+.hand,.reward-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+.card{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;padding:9px;width:100%;min-height:235px;background:linear-gradient(180deg,#efe0bd,#d9c69c);color:#302521;border:2px solid #8a744a;border-radius:10px;transition:transform .15s,box-shadow .15s}
+.card:hover:not(:disabled){transform:translateY(-4px)}
+.card.sel{outline:3px solid #e8c87a;box-shadow:0 0 22px rgba(232,200,122,.55);transform:translateY(-6px)}
+.card-top{display:flex;justify-content:space-between;font-size:12px}
+.cat{color:#fff;background:var(--cc);padding:2px 8px;border-radius:3px;letter-spacing:.2em}
+.rar{letter-spacing:.2em;color:#6b5636}
+.card-art svg{width:100%;height:86px;display:block;border-radius:5px;border:1px solid #8a744a}
+.card-name{font-size:18px;font-weight:700}
+.card-heat{color:#7a2e3a;font-weight:700}
+.card-desc{font-size:13px;line-height:1.55;flex:1}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px}.card-tags i{font-style:normal;font-size:11px;border:1px solid #8a744a;border-radius:20px;padding:1px 7px;color:#5a4630}
+.card .order{position:absolute;top:-10px;right:-8px;background:#7a2e3a;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid #e8c87a}
+.rar-rare{border-color:#5a7a9c}.rar-epic{border-color:#8a5aa0;box-shadow:inset 0 0 0 2px #c9a8e0}
+.rar-legendary{border-color:#c9a227;box-shadow:inset 0 0 0 2px #f0d878,0 0 14px rgba(201,162,39,.4)}
+.rar-forbidden{border-color:#7a1f2b;background:linear-gradient(180deg,#e8d8c8,#c8a898);box-shadow:inset 0 0 0 2px #7a1f2b}
+.preview{background:#1c1712;border:1px solid #4a3b28;border-radius:8px;padding:13px 16px;line-height:1.8}
+.preview strong{color:#e8c87a;font-size:22px}
+.combo-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.combo-chips span{background:var(--pine);border:1px solid #7fa6a0;padding:3px 11px;border-radius:20px;font-size:13px}
+.actions-row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;align-items:center}
+.result{background:#263d35;border:1px solid #7fa6a0;border-radius:8px;padding:14px 18px;margin:14px 0;line-height:1.8}
+.result b{font-size:22px;color:#e8c87a;margin-right:14px}
+.new-combo{color:#a8e0c8;font-weight:700}
+.relic-card{display:flex;flex-direction:column;gap:7px;text-align:left;padding:18px;min-height:170px;background:linear-gradient(180deg,#2e2a3d,#1e1a26)}
+.relic-card b{font-size:20px}.relic-card small{color:var(--gold);letter-spacing:.25em}.relic-card em{color:#e8c87a;font-style:normal}
+.shop-item p{text-align:center;color:#e8c87a}
+.event-text{font-size:18px;line-height:2}
+.choices{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.stats{line-height:2.1;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#241d17;border:1px solid var(--gold);border-radius:10px;max-width:860px;width:100%;max-height:86vh;overflow:auto;padding:20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.codex{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.codex-item{border:1px solid #4a3b28;padding:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.6}
+.codex-item.locked{opacity:.5}.codex-item em{color:var(--gold);font-style:normal}
+.deck-list{display:flex;flex-wrap:wrap;gap:8px}.deck-list span{border:1px solid #4a3b28;padding:4px 10px;border-radius:20px}
+@media(max-width:760px){
+  main{padding:12px 8px 50px}.panel{padding:14px}
+  .program{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .slot{min-width:0}.slot.empty{min-height:130px}
+  .program .card{min-height:138px;padding:5px;overflow:hidden}
+  .program .card-art svg{height:40px}
+  .program .card-name{font-size:12px;line-height:1.25}.program .card-heat{font-size:11px}
+  .program .card-desc{display:none}.program .card-tags{display:none}
+  .program .card-top{font-size:10px}.program .rar{display:none}
+  .slot-btns button{padding:1px 7px;font-size:12px}
+  .hand{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
+  .card{min-height:215px}.card-art svg{height:70px}
+  .hud{gap:6px}.hud-stats{gap:9px;font-size:13px}.brand{font-size:13px}
+  .target{align-items:flex-start;text-align:left}
+  .actions-row .big{flex:1}
+}
+</style></head><body><div id="app"></div><script>'use strict';
+/* MIDNIGHT FREQUENCY 午夜电台：失控频道 — data + engine + UI (single source) */
+const MF = (() => {
+/* ---------- utils / rng ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>{n=Math.floor(n);if(Math.abs(n)<1000)return ''+n;const u=['K','M','B','T','Qa','Qi'];let i=-1;let x=n;while(Math.abs(x)>=1000&&i<u.length-1){x/=1000;i++;}return (x>=100?x.toFixed(0):x.toFixed(1).replace(/\.0$/,''))+u[i];};
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rngNext(st){st.rng=(st.rng+0x6D2B79F5)>>>0;let t=st.rng;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
+const ri=(st,a,b)=>a+Math.floor(rngNext(st)*(b-a+1));
+const pick=(st,arr)=>arr[Math.floor(rngNext(st)*arr.length)];
+function shuffle(st,arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rngNext(st)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let uidC=1; const uid=()=>'i'+(uidC++)+'_'+Date.now().toString(36);
+
+/* ---------- registries ---------- */
+const CATS={sound:{name:'声音',en:'SOUND',color:'#7fa6a0'},character:{name:'人物',en:'CHARACTER',color:'#c9a86a'},event:{name:'事件',en:'EVENT',color:'#b4656f'},location:{name:'地点',en:'LOCATION',color:'#7d8fb0'},object:{name:'物件',en:'OBJECT',color:'#a98fc0'}};
+const RAR={common:{name:'普通',w:46,price:35},uncommon:{name:'优秀',w:28,price:55},rare:{name:'稀有',w:15,price:85},epic:{name:'史诗',w:7,price:130},legendary:{name:'传说',w:3,price:200},forbidden:{name:'禁忌',w:1,price:160}};
+const TAGS=['雨','雷','电流','机械','自然','节奏','静默','失踪者','记者','司机','艺术家','旅客','老人','恐惧','悲伤','怀旧','希望','孤独','午夜','雨夜','地下','废弃','城市','森林','梦境','记忆','时间','月亮','平行世界','禁忌','神秘','故障','海洋','镜子','信件'];
+/* effect kinds: heat / mult / xmult / perTag / perCat / coins / calm / risk / first / last / retrigger / copyPrev */
+function effText(e){
+  if(!e)return '';
+  switch(e.k){
+    case 'heat':return `热度 +${e.v}`;
+    case 'mult':return `倍率 +${e.v}`;
+    case 'xmult':return `倍率 ×${e.v}`;
+    case 'perTag':return `节目中每张带「${e.t}」的牌，热度 +${e.v}`;
+    case 'perCat':return `节目中每张${CATS[e.t].name}牌，热度 +${e.v}`;
+    case 'coins':return `获得 ${e.v} 收听币`;
+    case 'calm':return `信号异常 −${e.v}，热度 +${e.v*3}`;
+    case 'risk':return `信号异常 +${e.v}，倍率 ×${e.x}`;
+    case 'first':return `若位于节目首位，倍率 +${e.v}`;
+    case 'last':return `若位于节目末位，倍率 ×${e.v}`;
+    case 'retrigger':return `重新触发节目中第一张牌的基础热度`;
+    case 'copyPrev':return `复制前一张牌的基础热度`;
+    case 'distinct':return `节目中每种不同类别，热度 +${e.v}`;
+    default:return '';
+  }
+}
+/* [name, heat, rarity, tags, effect, motif, lore] */
+const RAW={
+sound:[
+['雨声',10,'common',['雨','雨夜','自然'],{k:'perTag',t:'雨',v:6},'rain','整座城市都在雨里屏住呼吸。'],
+['雷鸣',14,'common',['雷','恐惧','自然'],{k:'heat',v:12},'bolt','雷声落下时，信号灯会自己亮起。'],
+['心跳声',9,'common',['节奏','恐惧','神秘'],{k:'perCat',t:'character',v:7},'pulse','它不属于任何一位听众。'],
+['海浪声',11,'common',['海洋','自然','孤独'],{k:'calm',v:3},'wave','涨潮时，无人海岸会收到回信。'],
+['脚步声',8,'common',['神秘','恐惧','午夜'],{k:'first',v:1},'steps','脚步停在演播室门外，从不敲门。'],
+['时钟滴答',10,'uncommon',['时间','机械','节奏'],{k:'perTag',t:'时间',v:8},'clock','每一秒都被某个人借走过。'],
+['电流杂音',12,'uncommon',['电流','故障','机械'],{k:'perTag',t:'机械',v:8},'static','杂音里藏着没说完的话。'],
+['列车轰鸣',16,'uncommon',['机械','城市','旅客'],{k:'heat',v:16},'train','末班车从未在时刻表上出现。'],
+['风铃',9,'common',['自然','怀旧','希望'],{k:'calm',v:4},'bell','没有风的夜晚，它响得最清楚。'],
+['低语',13,'rare',['神秘','恐惧','禁忌'],{k:'risk',v:4,x:1.4},'whisper','不要把听到的内容复述出来。'],
+['钢琴残响',15,'uncommon',['艺术家','怀旧','悲伤'],{k:'perTag',t:'怀旧',v:9},'piano','最后一个音，弹了四十年。'],
+['汽笛',13,'common',['海洋','城市','孤独'],{k:'heat',v:10},'horn','港口的人说，那是雾在说话。'],
+['钟楼报时',18,'rare',['时间','城市','午夜'],{k:'mult',v:1},'tower','第十三下钟声，只在广播里存在。'],
+['磁带倒带声',12,'uncommon',['机械','记忆','故障'],{k:'retrigger'},'tape','倒回去的声音，比原声更真实。'],
+['呼吸声',10,'rare',['神秘','静默','恐惧'],{k:'perTag',t:'静默',v:12},'breath','监听耳机里，有人陪你呼吸。'],
+['猫叫',8,'common',['自然','城市','希望'],{k:'coins',v:6},'cat','听众说，这只猫只在午夜出现。'],
+['玻璃碎裂',15,'uncommon',['恐惧','城市','故障'],{k:'heat',v:18},'glass','碎裂声之后，总有一面镜子变空。'],
+['远处合唱',20,'epic',['艺术家','神秘','希望'],{k:'xmult',v:1.5},'choir','合唱团的名单上，没有活人的名字。'],
+['静默三秒',6,'epic',['静默','午夜','神秘'],{k:'last',v:1.8},'silence','三秒的空白，比任何声音都响。'],
+['频率尖啸',22,'forbidden',['禁忌','电流','故障'],{k:'risk',v:8,x:2},'scream','调到这个频率的人，再没调回来。']],
+character:[
+['午夜司机',14,'common',['司机','午夜','城市'],{k:'perTag',t:'城市',v:7},'driver','他的车只载不看后视镜的乘客。'],
+['失踪记者',16,'rare',['记者','失踪者','神秘'],{k:'perTag',t:'失踪者',v:12},'reporter','她的最后一篇稿子，写的是今晚。'],
+['退休侦探',15,'uncommon',['老人','城市','记忆'],{k:'coins',v:10},'detective','他退休后，只接广播里的案子。'],
+['无名歌手',17,'uncommon',['艺术家','孤独','悲伤'],{k:'perTag',t:'悲伤',v:9},'singer','她的歌没有歌名，只有编号。'],
+['未来旅客',20,'epic',['旅客','时间','平行世界'],{k:'xmult',v:1.5},'traveler','他带来的报纸，日期是明天。'],
+['失忆老人',13,'uncommon',['老人','记忆','怀旧'],{k:'perTag',t:'记忆',v:10},'elder','他记得所有人，唯独忘了自己。'],
+['守夜人',14,'common',['午夜','孤独','希望'],{k:'calm',v:5},'watchman','他守的不是大楼，是频率。'],
+['电台工程师',15,'uncommon',['机械','电流','城市'],{k:'perCat',t:'object',v:8},'engineer','他说设备没坏，是信号太强。'],
+['盲眼占卜师',18,'rare',['神秘','月亮','梦境'],{k:'mult',v:1},'seer','她看不见你，但知道你坐在哪。'],
+['逃票少年',11,'common',['旅客','城市','希望'],{k:'first',v:1},'boy','他逃的不是票，是终点站。'],
+['夜班护士',14,'common',['城市','希望','孤独'],{k:'calm',v:4},'nurse','她值夜班时，病房的收音机自己开。'],
+['影院放映员',16,'uncommon',['艺术家','记忆','怀旧'],{k:'perTag',t:'怀旧',v:9},'projectionist','他放的最后一部电影，没有观众。'],
+['送信人',13,'uncommon',['信件','旅客','神秘'],{k:'coins',v:9},'postman','有些信，收件人已经不在了。'],
+['双胞胎姐妹',19,'rare',['神秘','镜子','记忆'],{k:'copyPrev'},'twins','她们说话时，总是慢半拍重叠。'],
+['流浪诗人',15,'uncommon',['艺术家','孤独','海洋'],{k:'perTag',t:'孤独',v:9},'poet','他的诗只在电波里发表。'],
+['调酒师',14,'common',['城市','午夜','悲伤'],{k:'coins',v:8},'bartender','他调的酒，名字都是频率。'],
+['守墓人',16,'rare',['老人','废弃','静默'],{k:'perTag',t:'静默',v:11},'keeper','墓园里最安静的，是收音机。'],
+['广播剧演员',18,'rare',['艺术家','记忆','城市'],{k:'mult',v:1},'actor','他演过所有人，包括你。'],
+['失眠的孩子',12,'epic',['梦境','孤独','月亮'],{k:'perTag',t:'梦境',v:12},'child','他数羊时，羊会回头看他。'],
+['他自己',10,'forbidden',['禁忌','平行世界','镜子'],{k:'risk',v:10,x:2.2},'self','节目单上，主持人的名字是你。']],
+event:[
+['神秘来电',18,'rare',['神秘','午夜','禁忌'],{k:'risk',v:5,x:1.6},'call','来电显示，是电台自己的号码。'],
+['城市停电',16,'uncommon',['城市','电流','恐惧'],{k:'heat',v:20},'blackout','停电时，只有这家电台还亮着。'],
+['时间倒流',24,'epic',['时间','平行世界','记忆'],{k:'retrigger'},'rewind','倒流的只有声音，记忆没有。'],
+['暴雨封城',18,'uncommon',['雨','雨夜','城市'],{k:'perTag',t:'雨',v:10},'storm','所有路都通向同一个路口。'],
+['离奇失踪',17,'rare',['失踪者','神秘','恐惧'],{k:'perTag',t:'失踪者',v:12},'missing','失踪名单上，每天多一个名字。'],
+['平行世界接通',26,'legendary',['平行世界','电流','禁忌'],{k:'xmult',v:2},'portal','另一个世界的你，正在主持同一档节目。'],
+['月食',19,'rare',['月亮','神秘','静默'],{k:'perTag',t:'月亮',v:12},'eclipse','月食时，信号最干净。'],
+['全城失眠',16,'uncommon',['城市','午夜','梦境'],{k:'perCat',t:'character',v:8},'insomnia','今晚，所有人都在听。'],
+['旧报纸重印',13,'common',['记忆','城市','信件'],{k:'coins',v:10},'news','头条是四十年前的那一夜。'],
+['电梯停在13层',17,'rare',['城市','恐惧','地下'],{k:'heat',v:24},'elevator','这栋楼，只有十二层。'],
+['所有钟停摆',20,'epic',['时间','静默','神秘'],{k:'mult',v:2},'stopped','停摆的时刻，正是开播时间。'],
+['陌生人敲门',15,'uncommon',['恐惧','午夜','神秘'],{k:'first',v:2},'knock','敲门声和节目节奏完全一致。'],
+['梦境广播',21,'epic',['梦境','月亮','神秘'],{k:'perTag',t:'梦境',v:13},'dreamcast','睡着的人，也能听见。'],
+['信号重播',16,'rare',['故障','记忆','电流'],{k:'copyPrev'},'replay','重播的节目，比首播多一句话。'],
+['听众来信暴增',14,'common',['信件','城市','希望'],{k:'coins',v:14},'letters','信封上没有地址，只有频率。'],
+['街道消失',22,'epic',['城市','平行世界','废弃'],{k:'xmult',v:1.6},'vanish','地图上少了一条街，没人记得它。'],
+['影子先行',17,'rare',['神秘','镜子','恐惧'],{k:'last',v:1.6},'shadow','你的影子，先一步走进演播室。'],
+['昨日重演',19,'rare',['时间','记忆','怀旧'],{k:'perTag',t:'记忆',v:11},'yesterday','昨天发生的事，今天又发生了一遍。'],
+['频率漂移',15,'uncommon',['故障','电流','神秘'],{k:'risk',v:3,x:1.4},'drift','刻度盘自己在动。'],
+['最后一期节目',30,'forbidden',['禁忌','失踪者','午夜'],{k:'risk',v:12,x:2.5},'finale','没人知道那一期发生了什么。']],
+location:[
+['地下车站',16,'uncommon',['地下','城市','旅客'],{k:'perTag',t:'旅客',v:9},'station','这站不在任何线路图上。'],
+['废弃医院',17,'rare',['废弃','恐惧','静默'],{k:'heat',v:22},'hospital','走廊尽头的灯，还亮着。'],
+['古老剧院',16,'uncommon',['艺术家','怀旧','城市'],{k:'perTag',t:'艺术家',v:9},'theatre','散场四十年，掌声还没停。'],
+['无人海岸',15,'uncommon',['海洋','孤独','静默'],{k:'perTag',t:'孤独',v:10},'coast','沙滩上只有一串脚印，通向海里。'],
+['梦境森林',19,'rare',['梦境','森林','月亮'],{k:'perTag',t:'梦境',v:11},'forest','树木的年轮里，刻着节目单。'],
+['未来都市',21,'epic',['平行世界','城市','电流'],{k:'xmult',v:1.5},'future','那座城市的电台，还在播你的节目。'],
+['旧电台大楼',14,'common',['城市','怀旧','废弃'],{k:'perCat',t:'object',v:7},'building','大楼记得每一期节目。'],
+['雨夜天台',13,'common',['雨夜','雨','城市'],{k:'perTag',t:'雨',v:8},'rooftop','天台上有一把椅子，永远是湿的。'],
+['地下档案馆',17,'rare',['地下','记忆','信件'],{k:'coins',v:12},'archive','档案按频率编号，不按年份。'],
+['废弃游乐园',16,'uncommon',['废弃','怀旧','恐惧'],{k:'heat',v:20},'park','摩天轮在没电的夜晚自己转。'],
+['灯塔',15,'uncommon',['海洋','希望','孤独'],{k:'calm',v:5},'lighthouse','它的光，照的是信号不是海。'],
+['午夜食堂',13,'common',['午夜','城市','希望'],{k:'coins',v:9},'diner','菜单上有一道菜，叫“昨晚”。'],
+['空无一人的地铁',16,'rare',['地下','静默','城市'],{k:'perTag',t:'静默',v:11},'metro','报站声报的，是不存在的站。'],
+['镜子走廊',19,'epic',['镜子','平行世界','神秘'],{k:'copyPrev'},'mirrors','走廊尽头的你，慢了一步。'],
+['钟楼顶层',18,'rare',['时间','城市','月亮'],{k:'mult',v:1},'belfry','从这里能听见全城的钟。'],
+['海底电台',23,'legendary',['海洋','禁忌','电流'],{k:'xmult',v:1.8},'undersea','它的信号，从海底升上来。'],
+['雪原小屋',14,'uncommon',['孤独','静默','希望'],{k:'calm',v:6},'cabin','小屋里只有一台收音机，和一杯热茶。'],
+['老电影院',15,'common',['怀旧','艺术家','记忆'],{k:'perTag',t:'怀旧',v:8},'cinema','银幕上放的，是观众的昨天。'],
+['天文台',19,'rare',['月亮','神秘','时间'],{k:'perTag',t:'月亮',v:11},'observatory','望远镜对准的，是一颗不存在的星。'],
+['彼岸车站',26,'forbidden',['禁忌','平行世界','旅客'],{k:'risk',v:9,x:2.1},'beyond','从这里出发的车，不回头。']],
+object:[
+['旧照片',12,'uncommon',['记忆','怀旧','信件'],{k:'perTag',t:'记忆',v:10},'photo','照片里的人，比现在多一个。'],
+['怀表',16,'rare',['时间','记忆','机械'],{k:'retrigger'},'watch','它走的是另一个世界的时间。'],
+['破损收音机',14,'uncommon',['机械','故障','电流'],{k:'perTag',t:'电流',v:9},'radio','修好它的人，都听见了不该听的。'],
+['旧录音带',15,'rare',['记忆','机械','神秘'],{k:'copyPrev'},'cassette','B面录的，是还没发生的事。'],
+['黑色钥匙',17,'rare',['神秘','地下','禁忌'],{k:'heat',v:24},'key','它开的门，不在任何墙上。'],
+['神秘信件',13,'uncommon',['信件','神秘','失踪者'],{k:'coins',v:11},'letter','信是写给你的，落款是你的笔迹。'],
+['黄金话筒',22,'legendary',['艺术家','城市','希望'],{k:'mult',v:2},'mic','对着它说话，全城都听得见。'],
+['银色天线',15,'uncommon',['电流','机械','城市'],{k:'perCat',t:'sound',v:8},'antenna','它接收的信号，来自明天。'],
+['未寄出的明信片',11,'common',['信件','怀旧','旅客'],{k:'coins',v:8},'postcard','邮戳日期，是下个星期。'],
+['破碎的镜子',16,'rare',['镜子','恐惧','平行世界'],{k:'last',v:1.6},'mirror','碎片里的你，在笑。'],
+['红色电话',18,'epic',['神秘','午夜','禁忌'],{k:'risk',v:5,x:1.7},'phone','它响的时候，不要接。或者，接。'],
+['节目单',10,'common',['城市','记忆','信件'],{k:'distinct',v:6},'schedule','节目单上，有一档不存在的节目。'],
+['听众徽章',11,'common',['城市','希望','艺术家'],{k:'coins',v:9},'badge','徽章编号，是你的生日。'],
+['磁带盒',12,'common',['机械','记忆','故障'],{k:'heat',v:14},'box','盒子里装的，不是磁带。'],
+['老式耳机',13,'uncommon',['机械','静默','孤独'],{k:'perTag',t:'静默',v:9},'headphones','戴上它，能听见自己的心跳延迟。'],
+['月亮胸针',16,'rare',['月亮','神秘','艺术家'],{k:'perTag',t:'月亮',v:10},'brooch','它在月食时发烫。'],
+['空白磁带',14,'epic',['静默','记忆','禁忌'],{k:'xmult',v:1.6},'blank','空白的磁带，播放时最吵。'],
+['电台台标',12,'uncommon',['城市','怀旧','电流'],{k:'perCat',t:'location',v:8},'logo','台标的图案，每天都不一样。'],
+['失踪者名单',18,'epic',['失踪者','信件','恐惧'],{k:'perTag',t:'失踪者',v:13},'list','名单最后一行，留着空白。'],
+['频率刻度盘',20,'legendary',['电流','时间','平行世界'],{k:'mult',v:2},'dial','刻度之外，还有刻度。']]};
+const CARDS=[];const CARD_BY_ID={};const CARD_BY_NAME={};
+for(const cat of Object.keys(RAW)){RAW[cat].forEach((r,i)=>{
+  const c={id:cat+'_'+i,name:r[0],category:cat,heat:r[1],rarity:r[2],tags:r[3],effect:r[4],motif:r[5],lore:r[6],
+    desc:effText(r[4]),price:RAR[r[2]].price};
+  CARDS.push(c);CARD_BY_ID[c.id]=c;CARD_BY_NAME[c.name]=c;
+});}
+const EVOLVE={'雨声':'暴雨','旧照片':'记忆碎片','怀表':'停摆时间','神秘来电':'彼岸来电','地下车站':'彼岸车站','旧录音带':'未播出的录音'};
+
+/* ---------- combos (100) ---------- */
+/* types: cards(names) tagPair tagCount catCount catPair firstCat lastCat adjCat seqCat distinctCat sameCat stateInst stateCoins allTags */
+const COMBOS=[];
+function combo(name,tier,type,cond,reward,clue){COMBOS.push({id:'cb'+COMBOS.length,name,tier,type,cond,reward,clue:clue||'',desc:comboDesc(type,cond)+' → '+rewardText(reward)});}
+function rewardText(r){return {heat:'热度 +'+r.v,mult:'倍率 +'+r.v,xmult:'倍率 ×'+r.v,coins:'收听币 +'+r.v,calm:'异常 −'+r.v+'，热度 +'+(r.v*4),risk:'异常 +'+r.v2+'，倍率 ×'+r.v,retrigger:'重触发首张牌基础热度'}[r.k]||'';}
+function comboDesc(type,c){
+  switch(type){
+    case 'cards':return c.names.join(' + ')+(c.tag?' +「'+c.tag+'」标签':'');
+    case 'tagPair':return `「${c.a}」与「${c.b}」各至少 1 张`;
+    case 'tagCount':return `至少 ${c.n} 张带「${c.a}」的牌`;
+    case 'catCount':return `至少 ${c.n} 张${CATS[c.a].name}牌`;
+    case 'catPair':return `${CATS[c.a].name}与${CATS[c.b].name}各至少 ${c.n||1} 张`;
+    case 'firstCat':return `首位是${CATS[c.a].name}牌`;
+    case 'lastCat':return `末位是${CATS[c.a].name}牌`;
+    case 'adjCat':return `${CATS[c.a].name}紧挨在${CATS[c.b].name}之前`;
+    case 'seqCat':return `顺序出现${CATS[c.a].name}→${CATS[c.b].name}→${CATS[c.c].name}`;
+    case 'distinctCat':return `至少 ${c.n} 种不同类别`;
+    case 'sameCat':return `至少 ${c.n} 张同类别牌`;
+    case 'stateInst':return `信号异常 ≥ ${c.n}`;
+    case 'stateCoins':return `持有收听币 ≥ ${c.n}`;
+    case 'allTags':return `节目合计覆盖至少 ${c.n} 种标签`;
+    default:return '';
+  }
+}
+/* 7 prototypes from spec */
+combo('末班幽灵','rare','cards',{names:['午夜司机','地下车站','雨声']},{k:'mult',v:1.5});
+combo('记忆回响','rare','cards',{names:['旧照片','失忆老人'],tag:'怀旧'},{k:'retrigger'});
+combo('电子风暴','rare','cards',{names:['雷鸣','电流杂音'],tag:'机械'},{k:'heat',v:45});
+combo('禁忌来电','epic','cards',{names:['神秘来电'],tag:'禁忌'},{k:'risk',v:1.8,v2:6});
+combo('最后的观众','epic','cards',{names:['无人海岸','心跳声'],tag:'失踪者'},{k:'mult',v:1.5});
+combo('时间悖论','epic','cards',{names:['怀表','时间倒流','旧录音带']},{k:'retrigger'});
+combo('梦境深处','epic','tagPair',{a:'月亮',b:'梦境'},{k:'xmult',v:1.4});
+/* 40 tag pairs */
+[['雨夜电波','雨','电流'],['机械心跳','机械','节奏'],['城市孤独','城市','孤独'],['怀旧信件','怀旧','信件'],['失踪档案','失踪者','记忆'],['月下梦境','月亮','梦境'],['地下回声','地下','静默'],['废弃剧场','废弃','艺术家'],['海洋来信','海洋','信件'],['时间旅客','时间','旅客'],['恐惧广播','恐惧','午夜'],['希望信号','希望','电流'],['镜中世界','镜子','平行世界'],['禁忌频率','禁忌','故障'],['森林低语','森林','神秘'],['老人与钟','老人','时间'],['记者手记','记者','信件'],['司机夜话','司机','午夜'],['悲伤旋律','悲伤','艺术家'],['雨中城市','雨','城市'],['雷雨之夜','雷','雨夜'],['静默海岸','静默','海洋'],['记忆碎片','记忆','怀旧'],['梦境列车','梦境','旅客'],['故障天线','故障','机械'],['神秘听众','神秘','孤独'],['午夜食堂客','午夜','希望'],['平行来信','平行世界','信件'],['月亮邮差','月亮','信件'],['地下档案','地下','记忆'],['废弃车站','废弃','旅客'],['城市心跳','城市','节奏'],['恐惧镜面','恐惧','镜子'],['时间信件','时间','信件'],['海洋梦境','海洋','梦境'],['禁忌档案','禁忌','失踪者'],['电流梦境','电流','梦境'],['怀旧车站','怀旧','旅客'],['孤独灯塔','孤独','海洋'],['神秘机械','神秘','机械']
+].forEach((x,i)=>combo(x[0],i<22?'common':(i<34?'rare':'epic'),'tagPair',{a:x[1],b:x[2]},
+  i%5===0?{k:'mult',v:0.5}:i%5===1?{k:'heat',v:20}:i%5===2?{k:'heat',v:28}:i%5===3?{k:'coins',v:8}:{k:'calm',v:3}));
+/* 15 category combos */
+[['声音三重奏','sound',3],['人物群像','character',3],['事件连锁','event',2],['地点巡礼','location',3],['物件陈列','object',3],
+ ['声音四重奏','sound',4],['人物满座','character',4],['事件爆发','event',3],['五地同播','location',4],['物件矩阵','object',4]
+].forEach((x,i)=>combo(x[0],i<5?'common':'rare','catCount',{a:x[1],n:x[2]},i<5?{k:'mult',v:0.5}:{k:'xmult',v:1.25}));
+[['声画同步','sound','character'],['事发地点','event','location'],['人物与信物','character','object'],['声景合一','sound','location'],['事件信物','event','object']
+].forEach(x=>combo(x[0],'common','catPair',{a:x[1],b:x[2],n:2},{k:'heat',v:24}));
+/* 20 position / adjacency / sequence */
+[['开场白','firstCat',{a:'character'}],['声音开场','firstCat',{a:'sound'}],['事件开场','firstCat',{a:'event'}],['地点定场','firstCat',{a:'location'}],['物件开场','firstCat',{a:'object'}],
+ ['人物收尾','lastCat',{a:'character'}],['余音绕梁','lastCat',{a:'sound'}],['事件落幕','lastCat',{a:'event'}],['地点定格','lastCat',{a:'location'}],['信物收尾','lastCat',{a:'object'}]
+].forEach(x=>combo(x[0],'common',x[1],x[2],{k:'heat',v:14}));
+[['人物听声','character','sound'],['声入地点','sound','location'],['事件引人物','event','character'],['物件触发事件','object','event'],['地点藏物件','location','object']
+].forEach(x=>combo(x[0],'rare','adjCat',{a:x[1],b:x[2]},{k:'mult',v:0.5}));
+[['故事三幕','character','event','location'],['声景叙事','sound','location','character'],['信物引爆','object','event','sound'],['人物归途','character','location','object'],['事件回声','event','sound','character']
+].forEach(x=>combo(x[0],'rare','seqCat',{a:x[1],b:x[2],c:x[3]},{k:'xmult',v:1.2}));
+/* 18 repeat / state / hidden */
+[['同频共振','sameCat',{n:4}],['满堂同类','sameCat',{n:5}],['五类齐聚','distinctCat',{n:5}],['四类拼图','distinctCat',{n:4}],
+ ['标签织网','allTags',{n:12}],['标签星图','allTags',{n:14}],['轻微干扰','stateInst',{n:25}],['异常广播','stateInst',{n:50}],
+ ['现实渗透','stateInst',{n:75}],['富足电台','stateCoins',{n:120}],['听众金库','stateCoins',{n:250}]
+].forEach((x,i)=>combo(x[0],i<4?'rare':'epic',x[1],x[2],i%3===0?{k:'xmult',v:1.25}:i%3===1?{k:'mult',v:1}:{k:'heat',v:40}));
+[['雨幕之下','tagCount',{a:'雨',n:3}],['机械军团','tagCount',{a:'机械',n:3}],['记忆长河','tagCount',{a:'记忆',n:3}],['午夜全场','tagCount',{a:'午夜',n:3}],
+ ['禁忌仪式','tagCount',{a:'禁忌',n:2}],['梦境全境','tagCount',{a:'梦境',n:3}],['失踪者集会','tagCount',{a:'失踪者',n:3}]
+].forEach((x,i)=>combo(x[0],i>=4?'hidden':'rare',x[1],x[2],{k:'xmult',v:1.3},i>=4?'线索：让同一种气息，填满整个节目。':''));
+/* fix hidden tier naming: tier hidden counts as rare+ */
+/* tier distribution: 40 common / 30 rare / 20 epic / 10 hidden */
+[['标签星图','hidden'],['现实渗透','hidden'],['满堂同类','hidden'],['听众金库','hidden'],['禁忌仪式','hidden'],['梦境全境','hidden'],['失踪者集会','hidden'],
+ ['声音四重奏','epic'],['人物满座','epic'],['事件爆发','epic'],['五地同播','epic'],['物件矩阵','epic'],['故事三幕','hidden'],['信物引爆','epic'],['五类齐聚','hidden'],['四类拼图','hidden'],['雨夜电波','rare'],['机械心跳','rare']
+].forEach(([n,t])=>{const c=COMBOS.find(x=>x.name===n);if(c){c.tier=t;if(t==='hidden'&&!c.clue)c.clue='线索：把某种极端状态推到尽头。';}});
+const COMBO_BY_ID={};COMBOS.forEach(c=>COMBO_BY_ID[c.id]=c);
+
+/* ---------- relics (60) ---------- */
+/* kinds applied in engine/shop: heatFlat catHeat tagHeat multFlat comboHeat comboMult coins calm discount hand actions slot instShield bossX xInst */
+const RELIC_NAMES=['旧式天线','黄金话筒','破损怀表','禁忌录音带','银质耳机','节目监制手册','听众来信箱','备用发电机','信号放大器','静电手套','老式调音台','月亮台历','雨夜雨伞','列车时刻表','侦探的笔记本','歌手的谱架','工程师工具箱','占卜师的水晶','护士的夜灯','放映员的胶片','邮差的皮包','诗人的钢笔','调酒师的量杯','守墓人的提灯','演员的面具','孩子的八音盒','司机的后视镜','记者的录音笔','老人的相册','守夜人的茶杯','海螺听筒','灯塔的透镜','食堂的菜单','地铁的月票','镜子碎片','钟楼的齿轮','海底的贝壳','雪原的火柴','影院的票根','天文台的星图','彼岸的车票','照片的底片','钥匙串','红色听筒','节目单存根','徽章盒','磁带收纳架','胸针盒','空白磁带包','台标徽章','名单的封套','刻度盘旋钮','频率水晶','午夜咖啡','信号屏蔽帘','异常记录本','听众热线','备用话筒','电台的钥匙','最后一页台本'];
+const RELIC_KINDS=[
+ {k:'tagHeat',t:'电流',v:6,d:'带「电流」的牌热度 +6'},{k:'comboMult',v:0.5,d:'每个触发的组合额外倍率 +0.5'},
+ {k:'multFlat',v:1,d:'每次广播倍率 +1'},{k:'instShield',v:2,d:'每次广播异常增加减少 2（最低 0）'},
+ {k:'catHeat',t:'sound',v:5,d:'声音牌热度 +5'},{k:'comboHeat',v:12,d:'每个触发的组合热度 +12'},
+ {k:'coins',v:6,d:'每次广播获得 6 收听币'},{k:'calm',v:2,d:'每次广播异常 −2'},
+ {k:'discount',v:0.15,d:'商店价格 −15%'},{k:'heatFlat',v:18,d:'每次广播热度 +18'},
+ {k:'catHeat',t:'character',v:5,d:'人物牌热度 +5'},{k:'tagHeat',t:'记忆',v:6,d:'带「记忆」的牌热度 +6'},
+ {k:'bossX',v:1.3,d:'Boss 战倍率 ×1.3'},{k:'xInst',v:1.35,d:'异常 ≥50 时倍率 ×1.35'},
+ {k:'hand',v:1,d:'手牌上限 +1'},{k:'actions',v:1,d:'每晚节目行动 +1'},
+ {k:'slot',v:1,d:'节目卡槽 +1'},{k:'catHeat',t:'event',v:6,d:'事件牌热度 +6'},
+ {k:'catHeat',t:'location',v:5,d:'地点牌热度 +5'},{k:'catHeat',t:'object',v:5,d:'物件牌热度 +5'}];
+const RELICS=RELIC_NAMES.map((name,i)=>{
+  const base=RELIC_KINDS[i%RELIC_KINDS.length];
+  const scale=i>=40?1.6:(i>=20?1.3:1);
+  const e=Object.assign({},base);
+  if(typeof e.v==='number'&&e.k!=='hand'&&e.k!=='actions'&&e.k!=='slot')e.v=Math.round(e.v*scale*10)/10;
+  const rarity=i<24?'common':i<42?'rare':i<54?'epic':(i<58?'legendary':'forbidden');
+  return {id:'relic_'+i,name,rarity,effect:e,desc:base.d+(scale>1?'（强化版 ×'+scale+'）':''),
+    lore:'它在电台的抽屉里躺了很多年，今晚轮到你使用它。',price:Math.round((70+i*2)*(rarity==='legendary'?2.2:rarity==='epic'?1.6:1))};
+});
+const RELIC_BY_ID={};RELICS.forEach(r=>RELIC_BY_ID[r.id]=r);
+
+/* ---------- bosses (10) ---------- */
+const BOSSES=[
+ {id:'silent',name:'静默听众',rule:'soundHalf',desc:'声音牌基础热度减半。',lore:'他从不说话，只在节目结束时鼓掌一次。'},
+ {id:'thief',name:'时间窃贼',rule:'actionTax',desc:'进入 Boss 战时失去 1 次节目行动（最低保留 1）。',lore:'他偷走的不是时间，是你的下一次机会。'},
+ {id:'amnesiac',name:'失忆者',rule:'eventWeak',desc:'事件牌效果减半（热度类）。',lore:'他记得所有节目，唯独忘了自己是谁。'},
+ {id:'jammer',name:'信号干扰者',rule:'firstDisabled',desc:'节目首位的牌不触发效果（基础热度保留）。',lore:'干扰声里，藏着他自己的节目。'},
+ {id:'void',name:'虚空听众',rule:'multCap',desc:'加法倍率上限为 +4。',lore:'他听的不是节目，是节目之间的空白。'},
+ {id:'collector',name:'收藏家',rule:'objectWeak',desc:'物件牌基础热度减半。',lore:'他收藏所有播出过的声音。'},
+ {id:'mirror',name:'镜中主持人',rule:'lastDisabled',desc:'节目末位的牌不触发效果（基础热度保留）。',lore:'他的节目单，和你的一模一样。'},
+ {id:'static',name:'静电君主',rule:'instTax',desc:'每次广播异常 +6，但倍率 ×1.25。',lore:'王冠是天线，权杖是话筒。'},
+ {id:'archivist',name:'档案员',rule:'heatTax',desc:'最终热度 −15%，但胜利奖励翻倍。',lore:'他把你的节目，提前归档了。'},
+ {id:'final',name:'最后一期',rule:'finale',desc:'禁忌牌倍率效果增强，异常增加翻倍。',lore:'这一期节目，曾经让电台消失。'}];
+const BOSS_BY_ID={};BOSSES.forEach(b=>BOSS_BY_ID[b.id]=b);
+
+/* ---------- hosts (10) ---------- */
+const HOSTS=[
+ {id:'keeper',name:'林守夜',title:'最后的守夜人',passive:{k:'calm',v:2},desc:'每次广播异常 −2。',unlock:0,deckBias:'location',lore:'他守了这座电台三十年，今晚把钥匙交给你。'},
+ {id:'reporter',name:'沈记者',title:'失踪记者的妹妹',passive:{k:'comboHeat',v:10},desc:'每个组合热度 +10。',unlock:0,deckBias:'character',lore:'她来找姐姐留下的最后一篇稿子。'},
+ {id:'engineer',name:'老周',title:'电台工程师',passive:{k:'catHeat',t:'object',v:6},desc:'物件牌热度 +6。',unlock:0,deckBias:'object',lore:'设备没坏，他说，是信号太强了。'},
+ {id:'singer',name:'无名歌手',title:'午夜歌者',passive:{k:'catHeat',t:'sound',v:6},desc:'声音牌热度 +6。',unlock:0,deckBias:'sound',lore:'她的歌没有歌名，只有编号。'},
+ {id:'driver',name:'夜班司机',title:'末班车司机',passive:{k:'coins',v:5},desc:'每次广播获得 5 收听币。',unlock:30,deckBias:'location',lore:'他的车只载不看后视镜的乘客。'},
+ {id:'seer',name:'盲眼占卜师',title:'频率占卜师',passive:{k:'multFlat',v:1},desc:'每次广播倍率 +1。',unlock:60,deckBias:'event',lore:'她看不见你，但知道你坐在哪。'},
+ {id:'actor',name:'广播剧演员',title:'千面之声',passive:{k:'comboMult',v:0.5},desc:'每个组合额外倍率 +0.5。',unlock:90,deckBias:'character',lore:'他演过所有人，包括你。'},
+ {id:'child',name:'失眠的孩子',title:'梦境听众',passive:{k:'tagHeat',t:'梦境',v:8},desc:'带「梦境」的牌热度 +8。',unlock:130,deckBias:'event',lore:'他数羊时，羊会回头看他。'},
+ {id:'traveler',name:'未来旅客',title:'来自明天的听众',passive:{k:'actions',v:1},desc:'每晚节目行动 +1。',unlock:180,deckBias:'event',lore:'他带来的报纸，日期是明天。'},
+ {id:'self',name:'他自己',title:'镜中主持人',passive:{k:'xInst',v:1.4},desc:'异常 ≥50 时倍率 ×1.4。',unlock:260,deckBias:'event',lore:'节目单上，主持人的名字是你。'}];
+const HOST_BY_ID={};HOSTS.forEach(h=>HOST_BY_ID[h.id]=h);
+
+/* ---------- events (30) ---------- */
+const EVENTS=[
+ ['旧报纸','四十年前的头条，写着今晚的节目单。',[['仔细阅读','archive',0],['烧掉它','calm',8],['卖给收藏家','coins',45]]],
+ ['神秘来信','信封上只有频率，没有地址。',[['拆开','card',0],['原样退回','calm',6],['交给档案馆','archive',0]]],
+ ['听众热线','电话响了，来电显示是电台自己。',[['接听','riskCard',0],['拔掉电话线','calm',10]]],
+ ['备用发电机','它还能再撑一晚。',[['检修设备','upgrade',0],['拆零件卖钱','coins',40]]],
+ ['失物招领','一箱没人认领的物件。',[['翻找','relic',0],['全部捐出','coins',30]]],
+ ['雨夜访客','访客浑身湿透，说来还伞。',[['请他进来','beyond',0],['隔门道谢','calm',5]]],
+ ['节目单空白页','明天的节目单，有一页是空白的。',[['写下自己的名字','beyond',0],['撕掉那页','guard',0]]],
+ ['老主播的录音','磁带上写着：不要在午夜播放。',[['播放','riskCard',0],['封存','archive',0]]],
+ ['听众捐款','一位匿名听众寄来一笔钱。',[['收下','coins',60],['退回并致谢','calm',8]]],
+ ['设备异响','调音台自己在动。',[['顺着它调','beyond',0],['关机重启','guard',0]]],
+ ['街角的收音机','路边的收音机在播你的节目，慢了三秒。',[['调到同一频率','risk',10],['走开','calm',5]]],
+ ['失踪者家属','他们来问，那一夜到底播了什么。',[['如实相告','archive',0],['保持沉默','guard',0]]],
+ ['午夜食堂','老板说，今晚这顿不要钱。',[['坐下吃','calm',12],['打包带走','coins',25]]],
+ ['地下档案馆','管理员不在，门开着。',[['查阅档案','archiveCard',0],['只看目录','coins',35]]],
+ ['镜子里的演播室','镜中的你，正在做另一档节目。',[['和他对视','beyond',0],['蒙上镜子','guard',0]]],
+ ['听众徽章','有人寄回一枚四十年前的徽章。',[['佩戴','relic',0],['收藏出售','coins',50]]],
+ ['频率拍卖','一个神秘频率正在拍卖。',[['出价','buyCard',50],['旁观','coins',20]]],
+ ['暴雨夜','雨大得听不见自己的声音。',[['冒雨检修天线','upgrade',0],['留在室内','calm',8]]],
+ ['旧照片墙','墙上多了一张你没见过的合影。',[['取下研究','archive',0],['当作没看见','calm',6]]],
+ ['孩子的来电','孩子说，他在梦里听见了你的节目。',[['陪他聊聊','beyond',0],['劝他早睡','guard',0]]],
+ ['信号碎片','地上有一块发光的碎片。',[['拾起','fragment',0],['交给工程师','coins',40]]],
+ ['重复的夜晚','今晚和昨晚，一模一样。',[['打破循环','risk',8],['顺其自然','calm',6]]],
+ ['无名歌手登门','她说想在节目里唱最后一首。',[['邀请她上节目','card',0],['婉拒','guard',0]]],
+ ['电台的猫','猫叼来一张节目单。',[['照单播出','beyond',0],['喂它小鱼干','calm',7]]],
+ ['听众的梦','多位听众做了同一个梦。',[['在节目里讨论','beyond',0],['私下记录','archive',0]]],
+ ['停电预警','今晚全城可能停电。',[['准备备用电源','guard',0],['赌一把','coins',45]]],
+ ['旧钥匙','抽屉深处有一把黑色钥匙。',[['试着开门','relic',0],['锁回抽屉','calm',8]]],
+ ['未来的节目单','日期是下个星期，节目已经排满。',[['提前准备','upgrade',0],['撕掉','guard',0]]],
+ ['最后一页台本','台本的最后一页，写着你的名字。',[['读下去','beyond',0],['合上台本','archive',0]]],
+ ['守夜人的茶','茶还热着，人不在。',[['喝下','calm',10],['等他回来','guard',0]]]
+].map((e,i)=>({id:'ev'+i,title:e[0],text:e[1],choices:e[2].map(c=>({label:c[0],kind:c[1],v:c[2]}))}));
+
+/* ---------- run state ---------- */
+const TARGETS=[800,1500,2800,5200,9800];
+function weightedCard(st,pool){
+  let tot=0;for(const c of pool)tot+=RAR[c.rarity].w;
+  let r=rngNext(st)*tot;
+  for(const c of pool){r-=RAR[c.rarity].w;if(r<=0)return c;}
+  return pool[pool.length-1];
+}
+function inst(cardId){return {uid:uid(),cardId,upgrade:0,bonus:0};}
+function cardOf(it){return CARD_BY_ID[it.cardId];}
+function displayName(it){const c=cardOf(it);let n=c.name;if(it.upgrade>=2&&EVOLVE[c.name])n=EVOLVE[c.name];return n+(it.upgrade?(' +'+it.upgrade):'');}
+function relicFx(st,kind){let s=0;for(const id of st.relics){const e=RELIC_BY_ID[id].effect;if(e.k===kind)s+=e.v;}return s;}
+function hostFx(st,kind){const h=HOST_BY_ID[st.hostId];return h&&h.passive.k===kind?h.passive.v:0;}
+function handLimit(st){return 8+relicFx(st,'hand');}
+function slotCount(st){return 5+relicFx(st,'slot');}
+function nightActions(st){return 6+relicFx(st,'actions')+hostFx(st,'actions');}
+function newRun(hostId,seed){
+  const st={version:1,seed:seed>>>0,rng:(seed>>>0)||12345,hostId,night:1,stage:0,phase:'map',
+    actions:0,coins:60,instability:0,deck:[],draw:[],hand:[],discard:[],exhaust:[],relics:[],
+    route:{guard:0,archive:0,beyond:0},stats:{broadcasts:0,combos:0,bestHeat:0,discovered:{}},
+    mapOptions:[],challenge:null,shop:null,event:null,reward:null,log:[],tutorial:0,over:null,lastResult:null};
+  const host=HOST_BY_ID[hostId];
+  const bias=CARDS.filter(c=>c.category===host.deckBias&&(c.rarity==='common'||c.rarity==='uncommon'));
+  const base=CARDS.filter(c=>c.rarity==='common'||c.rarity==='uncommon');
+  const counts={};
+  for(let i=0;i<20;i++){
+    let c=weightedCard(st,i<7?bias:base);
+    let guard=0;while((counts[c.id]||0)>=2&&guard++<20)c=weightedCard(st,base);
+    counts[c.id]=(counts[c.id]||0)+1;st.deck.push(inst(c.id));
+  }
+  st.actions=nightActions(st);
+  genMap(st);
+  return st;
+}
+function genMap(st){
+  if(st.stage>=2){st.mapOptions=[{type:'boss'}];return;}
+  const pool=st.stage===0?['normal','event','shop','rest']:['elite','normal','event','shop'];
+  const a=pick(st,pool);let b=pick(st,pool);let g=0;while(b===a&&g++<10)b=pick(st,pool);
+  st.mapOptions=[{type:a},{type:b}];
+}
+function bossFor(st){return BOSSES[(st.night-1+ (st.seed%3))%BOSSES.length];}
+function startNode(st,type){
+  if(type==='shop'){st.phase='shop';genShop(st);return;}
+  if(type==='event'){st.phase='event';st.event=pick(st,EVENTS);return;}
+  if(type==='rest'){st.phase='rest';return;}
+  const mult=type==='elite'?1.7:type==='boss'?2.6:1;
+  st.challenge={type,target:Math.round(TARGETS[st.night-1]*mult),progress:0,bossId:type==='boss'?bossFor(st).id:null};
+  if(type==='boss'&&st.challenge.bossId==='thief')st.actions=Math.max(1,st.actions-1);
+  st.draw=shuffle(st,st.deck);st.hand=[];st.discard=[];st.exhaust=[];
+  drawUp(st);st.phase='challenge';
+}
+function drawUp(st){
+  while(st.hand.length<handLimit(st)){
+    if(!st.draw.length){if(!st.discard.length)break;st.draw=shuffle(st,st.discard);st.discard=[];}
+    st.hand.push(st.draw.pop());
+  }
+}
+function redraw(st){
+  if(st.actions<=0||st.phase!=='challenge')return false;
+  st.actions--;st.discard.push(...st.hand);st.hand=[];drawUp(st);return true;
+}
+/* ---------- combo matching ---------- */
+function matchCombo(cb,prog,st){
+  const defs=prog.map(cardOf);const c=cb.cond;
+  const hasTag=t=>defs.some(d=>d.tags.includes(t));
+  const tagCards=t=>defs.filter(d=>d.tags.includes(t)).length;
+  const catCards=t=>defs.filter(d=>d.category===t).length;
+  switch(cb.type){
+    case 'cards':return c.names.every(n=>defs.some(d=>d.name===n))&&(!c.tag||hasTag(c.tag));
+    case 'tagPair':{const na=tagCards(c.a),nb=tagCards(c.b);return na>=1&&nb>=1&&(na+nb)>=3&&defs.some((d,i)=>d.tags.includes(c.a)&&defs.some((e,j)=>j!==i&&e.tags.includes(c.b)));}
+    case 'tagCount':return tagCards(c.a)>=c.n;
+    case 'catCount':return catCards(c.a)>=c.n;
+    case 'catPair':return catCards(c.a)>=(c.n||1)&&catCards(c.b)>=(c.n||1);
+    case 'firstCat':return defs.length>0&&defs[0].category===c.a;
+    case 'lastCat':return defs.length>0&&defs[defs.length-1].category===c.a;
+    case 'adjCat':return defs.some((d,i)=>i<defs.length-1&&d.category===c.a&&defs[i+1].category===c.b);
+    case 'seqCat':{let stage=0;for(const d of defs){if(stage===0&&d.category===c.a)stage=1;else if(stage===1&&d.category===c.b)stage=2;else if(stage===2&&d.category===c.c)return true;}return false;}
+    case 'distinctCat':return new Set(defs.map(d=>d.category)).size>=c.n;
+    case 'sameCat':return ['sound','character','event','location','object'].some(t=>catCards(t)>=c.n);
+    case 'stateInst':return st.instability>=c.n;
+    case 'stateCoins':return st.coins>=c.n;
+    case 'allTags':return new Set(defs.flatMap(d=>d.tags)).size>=c.n;
+    default:return false;
+  }
+}
+/* ---------- settlement engine (deterministic, UI-independent) ---------- */
+function compute(st,prog,opts){
+  opts=opts||{};const dry=!!opts.dry;
+  const boss=st.challenge&&st.challenge.bossId?BOSS_BY_ID[st.challenge.bossId]:null;
+  const log=[];let heatAdd=0,multAdd=0;const xmults=[];let coins=0,instDelta=0;
+  const defs=prog.map(cardOf);
+  let base=0;
+  prog.forEach((it,i)=>{
+    const d=defs[i];let h=(d.heat+it.bonus)*(1+0.5*it.upgrade);
+    if(boss&&boss.rule==='soundHalf'&&d.category==='sound')h*=0.5;
+    if(boss&&boss.rule==='objectWeak'&&d.category==='object')h*=0.5;
+    base+=h;
+  });
+  base=Math.round(base);
+  const disabled=i=>boss&&((boss.rule==='firstDisabled'&&i===0)||(boss.rule==='lastDisabled'&&i===prog.length-1));
+  let effects=0;const MAXE=1000;
+  const applyReward=(r,src)=>{
+    if(effects++>MAXE)return;
+    if(r.k==='heat'){heatAdd+=r.v;log.push(src+'：热度 +'+r.v);}
+    else if(r.k==='mult'){multAdd+=r.v;log.push(src+'：倍率 +'+r.v);}
+    else if(r.k==='xmult'){xmults.push(r.v);log.push(src+'：倍率 ×'+r.v);}
+    else if(r.k==='coins'){coins+=r.v;log.push(src+'：收听币 +'+r.v);}
+    else if(r.k==='calm'){instDelta-=r.v;heatAdd+=r.v*4;log.push(src+'：异常 −'+r.v+'，热度 +'+(r.v*4));}
+    else if(r.k==='risk'){instDelta+=r.v2;xmults.push(r.v);log.push(src+'：异常 +'+r.v2+'，倍率 ×'+r.v);}
+    else if(r.k==='retrigger'){const v=prog.length?Math.round((defs[0].heat+prog[0].bonus)*(1+0.5*prog[0].upgrade)):0;heatAdd+=v;log.push(src+'：重触发「'+defs[0].name+'」热度 +'+v);}
+  };
+  prog.forEach((it,i)=>{
+    if(disabled(i)){log.push('「'+defs[i].name+'」被 Boss 规则压制，效果未触发。');return;}
+    const d=defs[i],e=d.effect,scale=1+0.5*it.upgrade;
+    let v=e.v!==undefined?Math.round(e.v*scale*10)/10:undefined;
+    if(boss&&boss.rule==='eventWeak'&&d.category==='event'&&e.k==='heat')v=Math.round(v/2);
+    if(boss&&boss.rule==='finale'&&d.rarity==='forbidden'&&e.k==='risk'){e.x&&(v=v);}
+    switch(e.k){
+      case 'heat':heatAdd+=v;log.push('「'+d.name+'」热度 +'+v);break;
+      case 'mult':multAdd+=v;log.push('「'+d.name+'」倍率 +'+v);break;
+      case 'xmult':xmults.push(e.v);log.push('「'+d.name+'」倍率 ×'+e.v);break;
+      case 'perTag':{const n=defs.filter(x=>x.tags.includes(e.t)).length;heatAdd+=v*n;log.push('「'+d.name+'」按「'+e.t+'」×'+n+' 热度 +'+(v*n));break;}
+      case 'perCat':{const n=defs.filter(x=>x.category===e.t).length;heatAdd+=v*n;log.push('「'+d.name+'」按'+CATS[e.t].name+'×'+n+' 热度 +'+(v*n));break;}
+      case 'distinct':{const n=new Set(defs.map(x=>x.category)).size;heatAdd+=v*n;log.push('「'+d.name+'」类别×'+n+' 热度 +'+(v*n));break;}
+      case 'coins':coins+=v;log.push('「'+d.name+'」收听币 +'+v);break;
+      case 'calm':instDelta-=v;heatAdd+=v*3;log.push('「'+d.name+'」异常 −'+v+'，热度 +'+(v*3));break;
+      case 'risk':{let x=e.x;let dv=v;if(boss&&boss.rule==='finale'&&d.rarity==='forbidden'){x=Math.round(x*1.3*100)/100;dv=v*2;}
+        instDelta+=dv;xmults.push(x);log.push('「'+d.name+'」异常 +'+dv+'，倍率 ×'+x);break;}
+      case 'first':if(i===0){multAdd+=v;log.push('「'+d.name+'」位于首位，倍率 +'+v);}break;
+      case 'last':if(i===prog.length-1){xmults.push(e.v);log.push('「'+d.name+'」位于末位，倍率 ×'+e.v);}break;
+      case 'retrigger':applyReward({k:'retrigger'},'「'+d.name+'」');break;
+      case 'copyPrev':if(i>0){const pv=Math.round((defs[i-1].heat+prog[i-1].bonus)*(1+0.5*prog[i-1].upgrade));heatAdd+=pv;log.push('「'+d.name+'」复制前牌热度 +'+pv);}break;
+    }
+  });
+  const matched=COMBOS.filter(cb=>matchCombo(cb,prog,st));
+  for(const cb of matched){const r=Object.assign({},cb.reward);if(r.k==='heat')r.v=Math.round(r.v*(1+0.7*(st.night-1)));applyReward(r,'组合「'+cb.name+'」');}
+  /* relics + host */
+  heatAdd+=relicFx(st,'heatFlat');
+  for(const id of st.relics){const e=RELIC_BY_ID[id].effect;
+    if(e.k==='catHeat')heatAdd+=e.v*defs.filter(d=>d.category===e.t).length;
+    if(e.k==='tagHeat')heatAdd+=e.v*defs.filter(d=>d.tags.includes(e.t)).length;
+    if(e.k==='comboHeat')heatAdd+=e.v*matched.length;
+    if(e.k==='comboMult')multAdd+=e.v*matched.length;
+    if(e.k==='multFlat')multAdd+=e.v;
+    if(e.k==='coins')coins+=e.v;
+    if(e.k==='calm')instDelta-=e.v;
+    if(e.k==='bossX'&&boss)xmults.push(e.v);
+    if(e.k==='xInst'&&st.instability>=50)xmults.push(e.v);
+  }
+  const hp=HOST_BY_ID[st.hostId].passive;
+  if(hp.k==='calm')instDelta-=hp.v;
+  if(hp.k==='comboHeat')heatAdd+=hp.v*matched.length;
+  if(hp.k==='comboMult')multAdd+=hp.v*matched.length;
+  if(hp.k==='catHeat')heatAdd+=hp.v*defs.filter(d=>d.category===hp.t).length;
+  if(hp.k==='tagHeat')heatAdd+=hp.v*defs.filter(d=>d.tags.includes(hp.t)).length;
+  if(hp.k==='coins')coins+=hp.v;
+  if(hp.k==='multFlat')multAdd+=hp.v;
+  if(hp.k==='xInst'&&st.instability>=50)xmults.push(hp.v);
+  /* instability level bonus */
+  if(st.instability>=75){xmults.push(1.5);log.push('现实渗透：倍率 ×1.5');}
+  else if(st.instability>=50){xmults.push(1.25);log.push('异常广播：倍率 ×1.25');}
+  else if(st.instability>=25){multAdd+=0.5;log.push('轻微信号干扰：倍率 +0.5');}
+  if(boss&&boss.rule==='instTax'){instDelta+=6;xmults.push(1.25);log.push('静电君主：异常 +6，倍率 ×1.25');}
+  if(boss&&boss.rule==='multCap'&&multAdd>4){multAdd=4;log.push('虚空听众：加法倍率被压制至 +4');}
+  const shield=relicFx(st,'instShield');
+  if(instDelta>0&&shield)instDelta=Math.max(0,instDelta-shield);
+  const totalHeat=Math.max(0,Math.round(base+heatAdd));
+  let mult=(1+multAdd);for(const x of xmults)mult*=x;
+  let final=Math.floor(totalHeat*mult);
+  if(boss&&boss.rule==='heatTax')final=Math.floor(final*0.85);
+  return {base,heatAdd:Math.round(heatAdd),totalHeat,multAdd:Math.round(multAdd*10)/10,xmults,mult:Math.round(mult*100)/100,
+    final,coins:Math.round(coins),instDelta:Math.round(instDelta),matched:matched.map(c=>c.id),log,effects};
+}
+function broadcast(st,selectedUids){
+  if(st.phase!=='challenge'||st.actions<=0)return null;
+  const prog=selectedUids.map(u=>st.hand.find(h=>h.uid===u)).filter(Boolean);
+  if(!prog.length||prog.length>slotCount(st))return null;
+  st.actions--;st.stats.broadcasts++;
+  const res=compute(st,prog);
+  st.hand=st.hand.filter(h=>!selectedUids.includes(h.uid));
+  st.discard.push(...prog);
+  st.coins+=res.coins;
+  st.instability=clamp(st.instability+res.instDelta,0,100);
+  st.challenge.progress+=res.final;
+  st.stats.bestHeat=Math.max(st.stats.bestHeat,res.final);
+  st.stats.combos+=res.matched.length;
+  const newCombos=[];
+  for(const id of res.matched){if(!st.stats.discovered[id])newCombos.push(id);st.stats.discovered[id]=(st.stats.discovered[id]||0)+1;}
+  if(st.instability>=100){st.instability=70;st.route.beyond+=2;res.log.push('频率失控！异常事件爆发，异常回落至 70，彼岸路线加深。');}
+  st.lastResult=Object.assign({},res,{newCombos,progNames:prog.map(displayName)});
+  drawUp(st);
+  if(st.challenge.progress>=st.challenge.target){completeChallenge(st);}
+  else if(st.actions<=0){st.phase='over';st.over={win:false,reason:'节目行动耗尽，挑战未完成。信号在午夜中断了。'};}
+  return res;
+}
+function completeChallenge(st){
+  const t=st.challenge.type;
+  let coins=Math.round((t==='boss'?90:t==='elite'?65:45)*(1+0.35*(st.night-1)));
+  if(st.challenge.bossId==='archivist')coins*=2;
+  st.coins+=coins;
+  const choices=[];
+  for(let i=0;i<3;i++)choices.push({kind:'card',cardId:weightedCard(st,CARDS).id});
+  if(t!=='normal'){const pool=RELICS.filter(r=>!st.relics.includes(r.id));if(pool.length)choices.push({kind:'relic',relicId:pick(st,pool).id});}
+  st.reward={coins,choices,type:t};
+  st.phase='reward';
+}
+function takeReward(st,idx){
+  const ch=idx>=0?st.reward.choices[idx]:null;
+  if(ch&&ch.kind==='card')st.deck.push(inst(ch.cardId));
+  if(ch&&ch.kind==='relic')st.relics.push(ch.relicId);
+  if(!ch)st.coins+=20;
+  st.reward=null;advance(st);
+}
+function advance(st){
+  if(st.challenge&&st.challenge.type==='boss'){
+    if(st.night>=5){finishRun(st,true);return;}
+    st.night++;st.stage=0;st.actions=nightActions(st);
+  }else st.stage++;
+  st.challenge=null;
+  if(st.actions<=0&&st.stage>=2){st.phase='over';st.over={win:false,reason:'行动耗尽，无法迎战 Boss。'};return;}
+  genMap(st);st.phase='map';
+}
+function finishRun(st,win){
+  let ending;
+  const r=st.route;
+  if(win&&st.instability>=85&&r.beyond>=3)ending={title:'隐藏结局 · 频率本身',text:'你不再主持节目。你就是频率。每一个午夜，都有人调到你这里。'};
+  else if(r.beyond>=r.guard&&r.beyond>=r.archive&&r.beyond>0)ending={title:'结局 C · 彼岸频率',text:'你主动打开了那扇门。另一个世界的节目表上，写着你的名字。'};
+  else if(r.archive>=r.guard&&r.archive>0)ending={title:'结局 B · 记忆档案馆',text:'你找回了最后一期节目的真相，也找回了这座城市被遗忘的历史。'};
+  else ending={title:'结局 A · 最后的守夜人',text:'信号恢复稳定。电台的灯，还会在每个午夜亮起。'};
+  const fragments=Math.round(st.night*12+st.stats.combos*0.5+(win?80:0));
+  st.phase='over';st.over={win,ending,fragments,reason:win?'五夜节目全部完成。':''};
+}
+/* ---------- shop / event / rest ---------- */
+function genShop(st){
+  const disc=1-relicFx(st,'discount');
+  const items=[];
+  for(let i=0;i<3;i++){const c=weightedCard(st,CARDS);items.push({kind:'card',cardId:c.id,price:Math.round(c.price*disc),sold:false});}
+  const pool=RELICS.filter(r=>!st.relics.includes(r.id));
+  if(pool.length){const r=pick(st,pool);items.push({kind:'relic',relicId:r.id,price:Math.round(r.price*disc),sold:false});}
+  items.push({kind:'stabilize',price:Math.round(40*disc),sold:false});
+  items.push({kind:'upgrade',price:Math.round(55*disc),sold:false});
+  items.push({kind:'remove',price:Math.round(50*disc),sold:false});
+  st.shop={items,rerolls:0};
+}
+function buyShop(st,idx){
+  const it=st.shop.items[idx];if(!it||it.sold||st.coins<it.price)return false;
+  st.coins-=it.price;it.sold=true;
+  if(it.kind==='card')st.deck.push(inst(it.cardId));
+  else if(it.kind==='relic')st.relics.push(it.relicId);
+  else if(it.kind==='stabilize')st.instability=clamp(st.instability-25,0,100);
+  else if(it.kind==='upgrade'&&st.deck.length){const t=pick(st,st.deck);t.upgrade++;}
+  else if(it.kind==='remove'&&st.deck.length>8){const t=pick(st,st.deck);st.deck=st.deck.filter(d=>d.uid!==t.uid);}
+  return true;
+}
+function applyEventChoice(st,idx){
+  const ch=st.event.choices[idx];let msg='';
+  const gainCard=()=>{const c=weightedCard(st,CARDS);st.deck.push(inst(c.id));return '获得卡牌「'+c.name+'」。';};
+  switch(ch.kind){
+    case 'coins':st.coins+=ch.v;msg='获得 '+ch.v+' 收听币。';break;
+    case 'calm':st.instability=clamp(st.instability-ch.v,0,100);st.route.guard++;msg='信号稳定下来，异常 −'+ch.v+'。';break;
+    case 'risk':st.instability=clamp(st.instability+ch.v,0,100);st.route.beyond++;msg='异常 +'+ch.v+'，你离彼岸更近了。';break;
+    case 'card':msg=gainCard();break;
+    case 'riskCard':st.instability=clamp(st.instability+8,0,100);st.route.beyond++;msg=gainCard()+' 异常 +8。';break;
+    case 'archiveCard':st.route.archive++;msg=gainCard();break;
+    case 'relic':{const pool=RELICS.filter(r=>!st.relics.includes(r.id));if(pool.length){const r=pick(st,pool);st.relics.push(r.id);msg='获得遗物「'+r.name+'」。';}else{st.coins+=50;msg='获得 50 收听币。';}break;}
+    case 'upgrade':if(st.deck.length){const t=pick(st,st.deck);t.upgrade++;msg='「'+displayName(t)+'」强化了。';}break;
+    case 'guard':st.route.guard++;st.instability=clamp(st.instability-5,0,100);msg='你守住了频率。异常 −5。';break;
+    case 'archive':st.route.archive++;msg='一段被遗忘的历史被记录下来。';break;
+    case 'beyond':st.route.beyond++;st.instability=clamp(st.instability+5,0,100);msg='你向彼岸迈了一步。异常 +5。';break;
+    case 'fragment':st.coins+=35;msg='碎片在手中发烫，换得 35 收听币。';break;
+    case 'buyCard':if(st.coins>=ch.v){st.coins-=ch.v;msg=gainCard();}else msg='收听币不足，拍卖师摇了摇头。';break;
+    default:msg='什么也没发生。';
+  }
+  st.event=null;st.lastEventMsg=msg;advance(st);return msg;
+}
+function restChoice(st,kind){
+  if(kind==='actions')st.actions+=2;
+  else if(kind==='calm')st.instability=clamp(st.instability-20,0,100);
+  else if(kind==='upgrade'&&st.deck.length){const t=pick(st,st.deck);t.upgrade++;}
+  advance(st);
+}
+
+/* ---------- UI ---------- */
+const isBrowser=typeof document!=='undefined';
+let S=null,selected=[],meta=null,audioCtx=null,muted=false,busy=false;
+const $=s=>document.querySelector(s);
+function loadMeta(){try{meta=JSON.parse(localStorage.getItem('mf_meta')||'null')||{fragments:0,discovered:{},wins:0,runs:0};}catch(e){meta={fragments:0,discovered:{},wins:0,runs:0};}}
+function saveMeta(){try{localStorage.setItem('mf_meta',JSON.stringify(meta));}catch(e){}}
+function saveRun(){try{if(S&&S.phase!=='over')localStorage.setItem('mf_run',JSON.stringify(S));else localStorage.removeItem('mf_run');}catch(e){}}
+function loadRun(){try{const r=JSON.parse(localStorage.getItem('mf_run')||'null');return r&&r.version===1?r:null;}catch(e){return null;}}
+function beep(f,d,type,g){if(muted||!isBrowser)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audioCtx.createOscillator(),gn=audioCtx.createGain();o.type=type||'sine';o.frequency.value=f;
+  gn.gain.setValueAtTime(g||0.05,audioCtx.currentTime);gn.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+(d||0.15));
+  o.connect(gn).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||0.15));}catch(e){}}
+function artSVG(c,seedExtra){
+  const h=hashStr(c.id+(seedExtra||''));
+  const rnd=i=>{let x=(h^(i*2654435761))>>>0;x=Math.imul(x^(x>>>15),2246822519);return ((x^(x>>>13))>>>0)/4294967296;};
+  const PALS={sound:['#1d2f33','#3d2b35','#7fa6a0'],character:['#2b2118','#4a2e35','#c9a86a'],event:['#331f2b','#1d2733','#b4656f'],
+    location:['#1d2733','#263d35','#7d8fb0'],object:['#2b2438','#33261d','#a98fc0']};
+  const pal=PALS[c.category]||PALS.object;
+  const ink='#14100e',paper='#e4d5b7',gold='#c9a86a',accent=pal[2];
+  const stars=Array.from({length:16},(_,i)=>`<circle cx="${(rnd(i)*100).toFixed(1)}" cy="${(rnd(i+40)*46).toFixed(1)}" r="${(0.5+rnd(i+80)*0.9).toFixed(1)}" fill="${paper}" opacity="${(0.25+rnd(i+9)*0.6).toFixed(2)}"/>`).join('');
+  const skyline=(y,col,op)=>{let s='';let x=-4;let i=0;while(x<104){const w=8+rnd(i+200)*12,hh=12+rnd(i+300)*26;
+    s+=`<rect x="${x.toFixed(0)}" y="${(y-hh).toFixed(0)}" width="${w.toFixed(0)}" height="${hh.toFixed(0)}" fill="${col}" opacity="${op}"/>`;
+    for(let wy=y-hh+4;wy<y-4;wy+=6)for(let wx=x+2;wx<x+w-3;wx+=5)if(rnd(wx*7+wy)>0.62)s+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="2.4" height="3" fill="#e8c87a" opacity=".85"/>`;
+    x+=w+1.5;i++;}return s;};
+  const figure=(x,y,s,prop)=>`<g transform="translate(${x} ${y}) scale(${s})">
+    <circle cx="0" cy="-16" r="7.5" fill="${ink}"/><path d="M-10 22 Q-9 -6 0 -8 Q9 -6 10 22Z" fill="${ink}"/>
+    <path d="M-10 22 Q0 16 10 22 L10 24 L-10 24Z" fill="${ink}"/>${prop||''}</g>`;
+  const rain=n=>Array.from({length:n},(_,i)=>{const x=rnd(i+500)*104,y=rnd(i+600)*70;return `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x-4).toFixed(0)}" y2="${(y+13).toFixed(0)}" stroke="#a8c8c0" stroke-width="1.3" opacity=".65"/>`;}).join('');
+  const waves=(y,col)=>`<path d="M0 ${y} Q 16 ${y-9} 32 ${y} T 64 ${y} T 96 ${y} T 128 ${y} V100 H0Z" fill="${col}" opacity=".8"/>
+    <path d="M0 ${y+9} Q 16 ${y+1} 32 ${y+9} T 64 ${y+9} T 96 ${y+9}" stroke="#a8c8c0" fill="none" stroke-width="1.6" opacity=".7"/>`;
+  const clockFace=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e9dcbc" stroke="${gold}" stroke-width="3"/>
+    ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${(cx+Math.sin(a)*(r-4)).toFixed(1)}" y1="${(cy-Math.cos(a)*(r-4)).toFixed(1)}" x2="${(cx+Math.sin(a)*(r-1.5)).toFixed(1)}" y2="${(cy-Math.cos(a)*(r-1.5)).toFixed(1)}" stroke="${ink}" stroke-width="1.6"/>`;}).join('')}
+    <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-r*0.62}" stroke="${ink}" stroke-width="2.6"/>
+    <line x1="${cx}" y1="${cy}" x2="${cx+r*0.5}" y2="${cy+r*0.24}" stroke="#7a2e3a" stroke-width="2.2"/>
+    <circle cx="${cx}" cy="${cy}" r="2.4" fill="${ink}"/>`;
+  const train=(y)=>`<rect x="8" y="${y}" width="84" height="30" rx="5" fill="#1c232e" stroke="${gold}" stroke-width="1.6"/>
+    ${[16,34,52].map(x=>`<rect x="${x}" y="${y+6}" width="13" height="12" fill="#e8c87a" opacity=".92"/>`).join('')}
+    <rect x="72" y="${y+6}" width="13" height="12" fill="#542b35"/>
+    <circle cx="24" cy="${y+34}" r="5" fill="${ink}" stroke="${gold}"/><circle cx="76" cy="${y+34}" r="5" fill="${ink}" stroke="${gold}"/>
+    <line x1="0" y1="${y+41}" x2="100" y2="${y+41}" stroke="${gold}" stroke-width="2"/>
+    ${Array.from({length:9},(_,i)=>`<line x1="${4+i*12}" y1="${y+41}" x2="${1+i*12}" y2="${y+46}" stroke="#5a4630" stroke-width="2.4"/>`).join('')}`;
+  const cassette=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-30" y="-19" width="60" height="38" rx="4" fill="#1c232e" stroke="${gold}" stroke-width="1.8"/>
+    <rect x="-24" y="-13" width="48" height="15" fill="#e9dcbc"/><circle cx="-13" cy="-5" r="6" fill="none" stroke="${ink}" stroke-width="2.4"/>
+    <circle cx="13" cy="-5" r="6" fill="none" stroke="${ink}" stroke-width="2.4"/><line x1="-13" y1="-5" x2="13" y2="-5" stroke="${ink}" stroke-width="1.4"/>
+    <path d="M-18 16 L-10 6 H10 L18 16Z" fill="#33261d"/></g>`;
+  const radio=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><line x1="14" y1="-14" x2="34" y2="-40" stroke="${gold}" stroke-width="2.2"/><circle cx="34" cy="-40" r="2.6" fill="${gold}"/>
+    <rect x="-30" y="-15" width="60" height="36" rx="5" fill="#3a2a20" stroke="${gold}" stroke-width="1.8"/>
+    <circle cx="-14" cy="3" r="11" fill="none" stroke="${paper}" stroke-width="2"/><circle cx="-14" cy="3" r="5" fill="none" stroke="${paper}"/>
+    <rect x="2" y="-9" width="22" height="9" fill="#e8c87a"/><circle cx="8" cy="10" r="4" fill="${gold}"/><circle cx="20" cy="10" r="4" fill="${gold}"/></g>`;
+  const envelope=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-24" y="-15" width="48" height="30" fill="#e9dcbc" stroke="#8a744a"/>
+    <path d="M-24 -15 L0 3 L24 -15" fill="none" stroke="#8a744a" stroke-width="1.8"/><circle cx="17" cy="-8" r="4.5" fill="#7a2e3a"/></g>`;
+  const door=(x,y,open)=>`<rect x="${x-16}" y="${y-38}" width="32" height="62" fill="#0e0b09" stroke="${gold}" stroke-width="2"/>
+    <rect x="${x-13}" y="${y-35}" width="26" height="56" fill="${open?'#e8c87a':'#241a14'}" opacity="${open?0.9:1}"/>
+    ${open?figure(x,y+6,0.85):`<circle cx="${x+9}" cy="${y-6}" r="2.4" fill="${gold}"/>`}`;
+  const m=c.motif||'';
+  let scene='';
+  if(m==='rain'||/storm/.test(m))scene=skyline(84,'#141a24',0.9)+rain(26)+`<ellipse cx="30" cy="90" rx="18" ry="3.4" fill="none" stroke="#a8c8c0" opacity=".7"/><ellipse cx="72" cy="94" rx="13" ry="2.6" fill="none" stroke="#a8c8c0" opacity=".6"/>`+figure(58,66,1.05,`<path d="M-16 -20 Q0 -34 16 -20 Q8 -25 0 -20 Q-8 -25 -16 -20Z" fill="#542b35"/><line x1="0" y1="-27" x2="3" y2="-4" stroke="${gold}" stroke-width="1.8"/>`);
+  else if(m==='bolt')scene=`<ellipse cx="34" cy="22" rx="26" ry="12" fill="#141a24"/><ellipse cx="64" cy="18" rx="24" ry="11" fill="#1c232e"/>
+    <polygon points="54,24 40,56 50,56 42,84 68,48 56,48 66,24" fill="#f0d878" stroke="#c9a227"/>`+skyline(96,'#10141c',1)+rain(14);
+  else if(/pulse|breath|whisper|scream|static|drift|silence/.test(m)){
+    const amp=m==='silence'?2:m==='scream'?26:15;
+    const pts=Array.from({length:41},(_,i)=>`${(i*2.5).toFixed(0)},${(52+Math.sin(i*1.7)*(amp*(0.4+rnd(i+700)*0.9))).toFixed(0)}`).join(' ');
+    scene=`<polyline points="${pts}" fill="none" stroke="${accent}" stroke-width="2.6"/>
+    <polyline points="${pts}" fill="none" stroke="${paper}" stroke-width="0.9" opacity=".6" transform="translate(0 7)"/>`+radio(50,84,0.72);
+  }
+  else if(/wave|coast|sea|undersea/.test(m))scene=waves(66,'#22455c')+waves(80,'#18344a')+`<path d="M14 66 Q30 50 44 64" stroke="${paper}" fill="none" stroke-width="2" opacity=".7"/>`+figure(78,58,0.9);
+  else if(m==='lighthouse')scene=`<polygon points="50,30 96,14 96,44" fill="#e8c87a" opacity=".28"/><path d="M40 92 L46 30 H56 L62 92Z" fill="#e9dcbc"/>
+    <path d="M43 66 L59 66 L60 78 L42 78Z" fill="#7a2e3a"/><rect x="44" y="20" width="14" height="11" fill="#e8c87a" stroke="${ink}"/>`+waves(88,'#18344a');
+  else if(m==='horn')scene=skyline(88,'#141a24',0.9)+`<path d="M30 78 L38 44 H46 L54 78Z" fill="#1c232e" stroke="${gold}"/><ellipse cx="42" cy="42" rx="9" ry="4" fill="${gold}"/>
+    ${[14,22,30].map(r=>`<path d="M${42+r} ${42-r*0.6} A ${r} ${r} 0 0 1 ${42+r} ${42+r*0.6}" fill="none" stroke="${accent}" stroke-width="2" opacity=".8"/>`).join('')}`;
+  else if(/steps|knock/.test(m))scene=door(50,66,false)+[0,1,2,3].map(i=>`<ellipse cx="${30+i*11}" cy="${92-i*3}" rx="4.4" ry="2.6" fill="${paper}" opacity="${0.35+i*0.16}" transform="rotate(-18 ${30+i*11} ${92-i*3})"/>`).join('');
+  else if(/clock|watch|tower|belfry|stopped/.test(m))scene=`<rect x="36" y="8" width="28" height="88" fill="#1c232e" stroke="#39465c"/><polygon points="32,10 50,-4 68,10" fill="#542b35"/>`+clockFace(50,36,17)+`<rect x="45" y="66" width="10" height="30" fill="#0e0b09"/>`;
+  else if(/train|station|metro|beyond/.test(m))scene=`<path d="M0 30 Q50 12 100 30" stroke="${gold}" fill="none" stroke-width="2" opacity=".7"/>`+train(44)+figure(84,34,0.62);
+  else if(m==='bell')scene=`<rect x="18" y="14" width="64" height="58" fill="#1c232e" stroke="${gold}"/><line x1="50" y1="14" x2="50" y2="72" stroke="${gold}"/><line x1="18" y1="43" x2="82" y2="43" stroke="${gold}"/>
+    <line x1="50" y1="14" x2="50" y2="30" stroke="${paper}"/><path d="M42 44 Q42 30 50 30 Q58 30 58 44 L61 48 H39Z" fill="${gold}"/><circle cx="50" cy="51" r="3" fill="${gold}"/>
+    <path d="M28 88 Q36 76 46 84 L54 84 Q62 76 68 88Z" fill="${ink}"/><circle cx="62" cy="78" r="6" fill="${ink}"/><polygon points="57,74 58,67 62,72" fill="${ink}"/><polygon points="63,72 67,67 68,74" fill="${ink}"/>`;
+  else if(m==='cat')scene=skyline(82,'#141a24',0.95)+`<rect x="0" y="82" width="100" height="18" fill="${ink}"/>
+    <path d="M36 84 Q42 66 56 70 L66 70 Q76 64 78 84Z" fill="#0a0806"/><circle cx="72" cy="63" r="8" fill="#0a0806"/>
+    <polygon points="66,58 67,49 72,55" fill="#0a0806"/><polygon points="74,55 79,49 80,58" fill="#0a0806"/>
+    <circle cx="69" cy="63" r="1.5" fill="#e8c87a"/><circle cx="75" cy="63" r="1.5" fill="#e8c87a"/>
+    <path d="M38 82 Q24 78 26 64" stroke="#0a0806" stroke-width="5" fill="none"/>`;
+  else if(/piano|choir|singer|actor|poet/.test(m))scene=`<path d="M0 0 H26 Q18 50 24 100 H0Z" fill="#542b35"/><path d="M100 0 H74 Q82 50 76 100 H100Z" fill="#542b35"/>
+    <polygon points="50,6 30,92 70,92" fill="#e8c87a" opacity=".2"/>`+figure(50,64,1.25,`<line x1="8" y1="-4" x2="14" y2="14" stroke="${gold}" stroke-width="2"/><circle cx="7" cy="-7" r="4" fill="${gold}"/>`)
+    +`<rect x="26" y="88" width="48" height="8" fill="#e9dcbc"/>${Array.from({length:12},(_,i)=>`<rect x="${28+i*4}" y="88" width="2" height="5" fill="${ink}"/>`).join('')}`;
+  else if(/tape|cassette|box|blank|replay|rewind/.test(m))scene=cassette(50,48,1.25)+`<path d="M14 84 Q50 70 86 84" stroke="${accent}" fill="none" stroke-width="2" stroke-dasharray="4 4"/>`;
+  else if(/glass|mirror|mirrors|brooch/.test(m))scene=`<ellipse cx="50" cy="50" rx="27" ry="38" fill="#39465c" stroke="${gold}" stroke-width="3.4"/>
+    <ellipse cx="50" cy="50" rx="21" ry="32" fill="#4a5a74"/>`+figure(50,58,1.05)+
+    `<path d="M34 26 L46 44 L40 58 M46 44 L62 38 M46 44 L56 64" stroke="${paper}" stroke-width="1.3" opacity=".75" fill="none"/>`;
+  else if(m==='call'||m==='phone')scene=`<rect x="30" y="58" width="42" height="26" rx="5" fill="#7a1f2b" stroke="#4a1219"/>
+    <path d="M28 58 Q28 40 44 40 H58 Q74 40 74 58 L66 58 Q66 48 58 48 H44 Q36 48 36 58Z" fill="#8f2735"/>
+    <circle cx="51" cy="71" r="8" fill="#e9dcbc"/><circle cx="51" cy="71" r="3" fill="${ink}"/>
+    ${[16,24].map(r=>`<path d="M${51+r} ${40-r*0.5} A ${r} ${r} 0 0 1 ${51+r} ${40+r*0.5}" fill="none" stroke="${accent}" stroke-width="2"/>`).join('')}`;
+  else if(m==='blackout')scene=skyline(96,'#0a0d12',1)+`<rect x="44" y="52" width="13" height="44" fill="#141a24" stroke="#39465c"/>
+    <rect x="48" y="58" width="5" height="6" fill="#e8c87a"/><circle cx="50" cy="46" r="9" fill="#e8c87a" opacity=".3"/>`;
+  else if(m==='eclipse')scene=`<circle cx="50" cy="42" r="24" fill="#0e0b09"/><circle cx="50" cy="42" r="26" fill="none" stroke="#e8c87a" stroke-width="2.6"/>
+    <circle cx="50" cy="42" r="31" fill="none" stroke="#e8c87a" stroke-width="1" opacity=".45"/>`+skyline(96,'#10141c',1);
+  else if(m==='insomnia')scene=[14,40,66].map(x=>`<rect x="${x}" y="26" width="22" height="62" fill="#141a24" stroke="#39465c"/>`+
+    [0,1,2,3].map(j=>`<rect x="${x+4}" y="${34+j*14}" width="6" height="8" fill="#e8c87a" opacity="${0.55+((j+x)%3)*0.2}"/><rect x="${x+13}" y="${34+j*14}" width="6" height="8" fill="${(j+x)%2?'#e8c87a':'#26303e'}"/>`).join('')).join('');
+  else if(/news|schedule|list|archive/.test(m))scene=`<rect x="24" y="16" width="52" height="70" fill="#e9dcbc" transform="rotate(-3 50 50)"/>
+    <rect x="30" y="23" width="40" height="9" fill="${ink}"/>${[0,1,2,3,4].map(i=>`<line x1="30" y1="${40+i*9}" x2="${70-(i%3)*8}" y2="${40+i*9}" stroke="#5a4630" stroke-width="2.4"/>`).join('')}
+    <circle cx="64" cy="72" r="8" fill="none" stroke="#7a2e3a" stroke-width="2.2"/>`;
+  else if(m==='elevator')scene=`<rect x="26" y="12" width="48" height="84" fill="#1c232e" stroke="${gold}" stroke-width="2"/>
+    <line x1="50" y1="12" x2="50" y2="96" stroke="${gold}" stroke-width="2"/><rect x="40" y="18" width="20" height="13" fill="#0e0b09"/>
+    <text x="50" y="29" text-anchor="middle" font-size="11" fill="#e0656f" font-family="Georgia">13</text>`+figure(50,72,0.95);
+  else if(/dreamcast|dream|child|seer/.test(m))scene=`<path d="M62 14 A26 26 0 1 0 62 66 A20 20 0 1 1 62 14Z" fill="#e9dcbc"/>
+    <path d="M8 88 Q30 72 52 86 T100 84 V100 H0Z" fill="#1e332b"/>`+figure(30,70,0.95)+
+    `${[10,17,24].map(r=>`<path d="M${30+r} ${52-r*0.6} A ${r} ${r} 0 0 1 ${30+r} ${52+r*0.6}" fill="none" stroke="${accent}" stroke-width="1.8" opacity=".85"/>`).join('')}`;
+  else if(/letters|letter|postcard|postman/.test(m))scene=envelope(38,42,-8)+envelope(62,62,7)+envelope(46,80,-3);
+  else if(m==='vanish')scene=skyline(92,'#141a24',0.95)+`<rect x="40" y="30" width="22" height="62" fill="${pal[0]}" stroke="${accent}" stroke-dasharray="4 4" opacity=".85"/>`;
+  else if(m==='shadow')scene=`<rect x="0" y="78" width="100" height="22" fill="${ink}"/>`+figure(36,58,1.15)+
+    `<g transform="translate(66 58) scale(1.15) skewX(-14)" opacity=".55"><circle cx="0" cy="-16" r="7.5" fill="#000"/><path d="M-10 22 Q-9 -6 0 -8 Q9 -6 10 22Z" fill="#000"/></g>`;
+  else if(m==='yesterday')scene=`<rect x="26" y="18" width="48" height="64" fill="#e9dcbc"/><rect x="26" y="18" width="48" height="14" fill="#7a2e3a"/>
+    ${[0,1,2].map(r=>[0,1,2,3].map(col=>`<rect x="${31+col*11}" y="${38+r*13}" width="8" height="9" fill="${r===1&&col===2?'#7a2e3a':'#cbb894'}"/>`).join('')).join('')}`;
+  else if(m==='finale')scene=`<path d="M0 0 H30 Q20 52 28 100 H0Z" fill="#542b35"/><path d="M100 0 H70 Q80 52 72 100 H100Z" fill="#542b35"/>
+    <polygon points="50,4 28,96 72,96" fill="#e8c87a" opacity=".22"/>`+radio(50,72,0.95);
+  else if(m==='missing')scene=`<rect x="26" y="14" width="48" height="72" fill="#e9dcbc" transform="rotate(2 50 50)"/>
+    <circle cx="50" cy="40" r="13" fill="none" stroke="#5a4630" stroke-width="2.4"/><text x="50" y="47" text-anchor="middle" font-size="17" fill="#7a2e3a" font-family="Georgia">?</text>
+    ${[0,1,2].map(i=>`<line x1="34" y1="${62+i*8}" x2="66" y2="${62+i*8}" stroke="#5a4630" stroke-width="2.2"/>`).join('')}`;
+  else if(m==='portal')scene=`<ellipse cx="50" cy="50" rx="24" ry="38" fill="#10141c" stroke="${accent}" stroke-width="3"/>
+    <ellipse cx="50" cy="50" rx="16" ry="29" fill="none" stroke="${gold}" stroke-width="1.6" stroke-dasharray="5 4"/>`+figure(50,58,1.0)+skyline(98,'#0a0d12',0.9);
+  else if(m==='hospital')scene=`<rect x="22" y="30" width="56" height="62" fill="#1c232e" stroke="#39465c"/>
+    <rect x="45" y="16" width="10" height="26" fill="#b4656f"/><rect x="37" y="24" width="26" height="10" fill="#b4656f"/>
+    ${[0,1,2].map(r=>[0,1,2,3].map(col=>`<rect x="${28+col*13}" y="${46+r*15}" width="7" height="9" fill="${(r+col)%3?'#26303e':'#e8c87a'}"/>`).join('')).join('')}`;
+  else if(/theatre|cinema|projectionist/.test(m))scene=`<rect x="14" y="18" width="72" height="46" fill="#e9dcbc" stroke="${gold}" stroke-width="2"/>
+    <polygon points="86,78 66,40 86,30" fill="#e8c87a" opacity=".3"/>`+figure(38,52,0.95)+
+    `${[0,1,2,3,4].map(i=>`<circle cx="${18+i*16}" cy="80" r="7" fill="#542b35"/>`).join('')}`;
+  else if(m==='forest')scene=[6,24,44,64,82].map((x,i)=>`<path d="M${x} 96 L${x+10} ${30+i*5} L${x+20} 96Z" fill="#16281f" stroke="#33503f"/>
+    <rect x="${x+8}" y="88" width="4" height="10" fill="#302521"/>`).join('')+`<ellipse cx="50" cy="90" rx="42" ry="7" fill="${paper}" opacity=".14"/>`;
+  else if(m==='future')scene=[8,30,54,76].map((x,i)=>`<path d="M${x} 96 L${x+4} ${26+i*8} H${x+16} L${x+20} 96Z" fill="#16202e" stroke="${accent}"/>
+    <line x1="${x+10}" y1="${26+i*8}" x2="${x+10}" y2="96" stroke="${accent}" opacity=".6"/>`).join('')+
+    `<ellipse cx="50" cy="20" rx="26" ry="6" fill="none" stroke="${gold}"/>`;
+  else if(/building|rooftop/.test(m))scene=`<rect x="30" y="26" width="40" height="70" fill="#1c232e" stroke="#39465c"/>
+    <line x1="50" y1="26" x2="50" y2="4" stroke="${gold}" stroke-width="2.4"/><circle cx="50" cy="4" r="3" fill="#e0656f"/>
+    ${[12,20,28].map(r=>`<path d="M${50-r} ${4+r*0.55} A ${r} ${r} 0 0 1 ${50+r} ${4+r*0.55}" fill="none" stroke="${accent}" stroke-width="1.7" opacity=".8"/>`).join('')}
+    ${[0,1,2,3].map(r=>[0,1,2].map(col=>`<rect x="${37+col*11}" y="${36+r*15}" width="6" height="8" fill="${(r*3+col)%4?'#26303e':'#e8c87a'}"/>`).join('')).join('')}`+(m==='rooftop'?rain(16):'');
+  else if(m==='park')scene=`<circle cx="50" cy="46" r="32" fill="none" stroke="${gold}" stroke-width="2.6"/>
+    ${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;const x=50+Math.cos(a)*32,y=46+Math.sin(a)*32;
+      return `<line x1="50" y1="46" x2="${x.toFixed(0)}" y2="${y.toFixed(0)}" stroke="${gold}" opacity=".7"/><rect x="${(x-5).toFixed(0)}" y="${(y-2).toFixed(0)}" width="10" height="9" fill="#542b35" stroke="${gold}"/>`;}).join('')}
+    <path d="M36 96 L50 46 L64 96" stroke="${gold}" fill="none" stroke-width="2.4"/>`;
+  else if(m==='diner')scene=`<rect x="14" y="42" width="72" height="50" fill="#241a14" stroke="${gold}"/>
+    <rect x="20" y="24" width="60" height="16" rx="8" fill="#542b35" stroke="#e8c87a"/>
+    <text x="50" y="36" text-anchor="middle" font-size="10" fill="#e8c87a" font-family="Georgia" letter-spacing="3">DINER</text>
+    ${[22,40,58].map(x=>`<rect x="${x}" y="52" width="14" height="22" fill="#e8c87a" opacity=".88"/>`).join('')}`;
+  else if(m==='cabin')scene=`<polygon points="22,52 50,28 78,52" fill="#e9dcbc"/><rect x="30" y="52" width="40" height="38" fill="#33261d"/>
+    <rect x="44" y="62" width="12" height="14" fill="#e8c87a"/><rect x="62" y="34" width="7" height="16" fill="#241a14"/>
+    ${Array.from({length:22},(_,i)=>`<circle cx="${(rnd(i+800)*100).toFixed(0)}" cy="${(rnd(i+900)*80).toFixed(0)}" r="1.5" fill="${paper}" opacity=".85"/>`).join('')}
+    <path d="M0 92 Q50 82 100 92 V100 H0Z" fill="#d9d2c0"/>`;
+  else if(m==='observatory')scene=`<path d="M24 58 A26 26 0 0 1 76 58Z" fill="#39465c" stroke="${gold}"/>
+    <rect x="22" y="58" width="56" height="34" fill="#1c232e"/><rect x="46" y="30" width="9" height="28" fill="#0e0b09" transform="rotate(24 50 44)"/>
+    <line x1="56" y1="18" x2="76" y2="6" stroke="${gold}" stroke-width="5"/>`;
+  else if(m==='photo')scene=`<rect x="24" y="14" width="52" height="66" fill="#e9dcbc" transform="rotate(-4 50 47)"/>
+    <rect x="30" y="20" width="40" height="40" fill="#39465c" transform="rotate(-4 50 47)"/>`+figure(44,50,0.9)+figure(60,52,0.8)+
+    `<line x1="34" y1="70" x2="64" y2="68" stroke="#5a4630" stroke-width="2.2"/>`;
+  else if(m==='key')scene=`<circle cx="36" cy="38" r="17" fill="none" stroke="${gold}" stroke-width="6"/>
+    <line x1="48" y1="50" x2="80" y2="82" stroke="${gold}" stroke-width="7"/>
+    <line x1="68" y1="70" x2="80" y2="60" stroke="${gold}" stroke-width="6"/>
+    <line x1="77" y1="79" x2="88" y2="70" stroke="${gold}" stroke-width="6"/>`+door(84,58,false);
+  else if(m==='mic')scene=`<line x1="50" y1="52" x2="50" y2="92" stroke="${gold}" stroke-width="4"/>
+    <path d="M34 92 H66" stroke="${gold}" stroke-width="5"/><rect x="40" y="12" width="20" height="34" rx="10" fill="#c9a227" stroke="#8a6d1a"/>
+    ${[18,26,34].map(y=>`<line x1="41" y1="${y}" x2="59" y2="${y}" stroke="#8a6d1a" stroke-width="1.6"/>`).join('')}
+    <path d="M34 34 A16 16 0 0 0 66 34" fill="none" stroke="${gold}" stroke-width="3"/>`;
+  else if(m==='antenna')scene=`<path d="M50 96 L38 34 H62Z" fill="none" stroke="${gold}" stroke-width="2.4"/>
+    <line x1="42" y1="66" x2="58" y2="66" stroke="${gold}"/><line x1="45" y1="50" x2="55" y2="50" stroke="${gold}"/>
+    <circle cx="50" cy="30" r="4" fill="#e0656f"/>
+    ${[14,24,34].map(r=>`<path d="M${50-r} ${30+r*0.5} A ${r} ${r} 0 0 1 ${50+r} ${30+r*0.5}" fill="none" stroke="${accent}" stroke-width="2" opacity=".85"/>`).join('')}`+skyline(98,'#10141c',0.9);
+  else if(m==='badge'||m==='logo')scene=`<circle cx="50" cy="48" r="30" fill="#33261d" stroke="${gold}" stroke-width="3"/>
+    <circle cx="50" cy="48" r="23" fill="none" stroke="${gold}"/><path d="M50 30 A18 18 0 1 0 50 66 A14 14 0 1 1 50 30Z" fill="#e9dcbc"/>
+    <path d="M38 74 L34 94 L46 86 L50 96 L54 86 L66 94 L62 74" fill="#7a2e3a"/>`;
+  else if(m==='headphones')scene=`<path d="M24 66 A28 30 0 0 1 76 66" fill="none" stroke="${gold}" stroke-width="6"/>
+    <rect x="16" y="58" width="16" height="28" rx="7" fill="#33261d" stroke="${gold}" stroke-width="2"/>
+    <rect x="68" y="58" width="16" height="28" rx="7" fill="#33261d" stroke="${gold}" stroke-width="2"/>`+figure(50,66,0.95);
+  else if(m==='dial')scene=`<path d="M14 78 A42 42 0 0 1 86 78" fill="none" stroke="${gold}" stroke-width="3"/>
+    ${Array.from({length:11},(_,i)=>{const a=Math.PI-(i/10)*Math.PI;const x=50+Math.cos(a)*42,y=78-Math.sin(a)*42;
+      return `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(50+Math.cos(a)*35).toFixed(0)}" y2="${(78-Math.sin(a)*35).toFixed(0)}" stroke="${paper}" stroke-width="2"/>`;}).join('')}
+    <line x1="50" y1="78" x2="76" y2="48" stroke="#e0656f" stroke-width="3.4"/><circle cx="50" cy="78" r="5" fill="${gold}"/>`;
+  else if(m==='radio')scene=radio(50,58,1.3)+skyline(98,'#10141c',0.85);
+  else if(c.category==='character'){
+    const props={
+      driver:`<circle cx="13" cy="6" r="8" fill="none" stroke="${gold}" stroke-width="2.4"/>`,
+      reporter:`<line x1="9" y1="-2" x2="15" y2="12" stroke="${gold}" stroke-width="2"/><rect x="5" y="-9" width="8" height="9" rx="3" fill="${gold}"/>`,
+      detective:`<path d="M-11 -19 H11 L7 -26 H-7Z" fill="${ink}"/><rect x="-13" y="-20" width="26" height="3" fill="${ink}"/>`,
+      elder:`<line x1="11" y1="-2" x2="14" y2="22" stroke="${gold}" stroke-width="2.4"/>`,
+      watchman:`<rect x="10" y="0" width="9" height="12" fill="#e8c87a" stroke="${gold}"/>`,
+      engineer:`<line x1="10" y1="2" x2="18" y2="-12" stroke="${gold}" stroke-width="2.2"/><circle cx="18" cy="-13" r="2.4" fill="#e0656f"/>`,
+      boy:`<rect x="-14" y="8" width="9" height="12" fill="#542b35" stroke="${gold}"/>`,
+      nurse:`<rect x="-3" y="-4" width="6" height="14" fill="#e9dcbc"/><rect x="-7" y="0" width="14" height="6" fill="#e9dcbc"/>`,
+      twins:`<g transform="translate(17 2) scale(0.92)"><circle cx="0" cy="-16" r="7.5" fill="${ink}" opacity=".75"/><path d="M-10 22 Q-9 -6 0 -8 Q9 -6 10 22Z" fill="${ink}" opacity=".75"/></g>`,
+      bartender:`<path d="M9 -2 H19 L14 8Z" fill="#a8c8c0" opacity=".85"/><line x1="14" y1="8" x2="14" y2="15" stroke="${paper}"/>`,
+      keeper:`<rect x="10" y="-2" width="9" height="13" fill="#e8c87a" stroke="${gold}"/><circle cx="14" cy="4" r="7" fill="#e8c87a" opacity=".35"/>`,
+      self:`<ellipse cx="16" cy="-2" rx="9" ry="15" fill="#39465c" stroke="${gold}"/>`
+    };
+    scene=skyline(92,'#141a24',0.85)+`<polygon points="50,8 26,96 74,96" fill="#e8c87a" opacity=".16"/>`+figure(50,62,1.5,props[m]||'');
+  }
+  else scene=skyline(92,'#141a24',0.9)+figure(50,62,1.3);
+  const moonX=16+rnd(1)*68,moonY=13+rnd(2)*16;
+  const rarityFrame=c.rarity==='forbidden'?'#7a1f2b':c.rarity==='legendary'?'#c9a227':c.rarity==='epic'?'#8a5aa0':'#b49a62';
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="g${h%997}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient>
+    <radialGradient id="v${h%991}" cx="0.5" cy="0.42" r="0.85"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/></radialGradient></defs>
+    <rect width="100" height="100" fill="url(#g${h%997})"/>${stars}
+    <circle cx="${moonX.toFixed(0)}" cy="${moonY.toFixed(0)}" r="9" fill="#e9dcbc" opacity=".92"/>
+    <circle cx="${(moonX+4.5).toFixed(0)}" cy="${(moonY-2.5).toFixed(0)}" r="8" fill="${pal[0]}" opacity=".5"/>
+    ${scene}
+    <rect width="100" height="100" fill="url(#v${h%991})"/>
+    <rect x="2.5" y="2.5" width="95" height="95" fill="none" stroke="${rarityFrame}" stroke-width="1.6" opacity=".85"/>
+    <path d="M2.5 14 V2.5 H14 M86 2.5 H97.5 V14 M97.5 86 V97.5 H86 M14 97.5 H2.5 V86" fill="none" stroke="${rarityFrame}" stroke-width="3"/>
+  </svg>`;
+}
+function cardHTML(it,opts){
+  opts=opts||{};const c=typeof it==='string'?CARD_BY_ID[it]:cardOf(it);
+  const up=typeof it==='string'?0:it.upgrade;
+  const name=typeof it==='string'?c.name:displayName(it);
+  const sel=opts.selected?' sel':'';
+  return `<button class="card rar-${c.rarity}${sel}" ${opts.onclick?`onclick="${opts.onclick}"`:''} ${opts.disabled?'disabled':''}>
+    <span class="card-top"><span class="cat" style="--cc:${CATS[c.category].color}">${CATS[c.category].name}</span><span class="rar">${RAR[c.rarity].name}</span></span>
+    <span class="card-art">${artSVG(c)}</span>
+    <span class="card-name">${name}</span>
+    <span class="card-heat">热度 ${Math.round(c.heat*(1+0.5*up))}</span>
+    <span class="card-desc">${c.desc}</span>
+    <span class="card-tags">${c.tags.map(t=>`<i>${t}</i>`).join('')}</span>
+    ${opts.order?`<span class="order">${opts.order}</span>`:''}
+  </button>`;
+}
+function instLabel(v){return v<25?'稳定信号':v<50?'轻微信号干扰':v<75?'异常广播':v<100?'现实渗透':'频率失控';}
+function headerHTML(){
+  if(!S)return '';
+  return `<header class="hud">
+    <div class="brand">MIDNIGHT FREQUENCY<span>午夜电台 · 失控频道</span></div>
+    <div class="hud-stats">
+      <span>第 ${S.night} 夜</span><span>行动 ${S.actions}</span><span>收听币 ${fmt(S.coins)}</span>
+      <span>牌库 ${S.deck.length}</span><span>遗物 ${S.relics.length}</span>
+      <span class="inst">异常 ${S.instability} · ${instLabel(S.instability)}<i class="bar"><b style="width:${S.instability}%"></b></i></span>
+    </div>
+    <div class="hud-btns"><button onclick="MF.uiCodex()">图鉴</button><button onclick="MF.uiDeck()">牌库</button>
+    <button onclick="MF.uiMute()">${muted?'开声':'静音'}</button><button onclick="MF.uiHome()">主菜单</button></div>
+  </header>`;
+}
+function render(){
+  if(!isBrowser)return;
+  const app=$('#app');
+  if(!S){app.innerHTML=homeHTML();return;}
+  let body='';
+  if(S.phase==='map')body=mapHTML();
+  else if(S.phase==='challenge')body=challengeHTML();
+  else if(S.phase==='reward')body=rewardHTML();
+  else if(S.phase==='shop')body=shopHTML();
+  else if(S.phase==='event')body=eventHTML();
+  else if(S.phase==='rest')body=restHTML();
+  else if(S.phase==='over')body=overHTML();
+  app.innerHTML=headerHTML()+'<main>'+body+'</main>';
+  saveRun();
+}
+function homeHTML(){
+  const saved=loadRun();
+  const hosts=HOSTS.map(h=>{
+    const unlocked=meta.fragments>=h.unlock;
+    return `<button class="host ${unlocked?'':'locked'}" ${unlocked?`onclick="MF.uiStart('${h.id}')"`:''}>
+      <span class="host-art">${artSVG({id:h.id,motif:h.id,category:'character'})}</span>
+      <b>${h.name}</b><small>${h.title}</small><span>${h.desc}</span>
+      <em>${unlocked?h.lore:'需要 '+h.unlock+' 信号碎片解锁（现有 '+meta.fragments+'）'}</em></button>`;
+  }).join('');
+  return `<main class="home">
+    <div class="dial" aria-hidden="true"><span>88.8</span><span>94.1</span><b>00:00</b><span>101.7</span><span>108.0</span></div>
+    <h1>MIDNIGHT<br>FREQUENCY</h1><h2>午夜电台：失控频道</h2>
+    <p class="tagline">编排声音、人物、事件、地点与物件，制作一档会改变现实的广播节目。<br>五夜 · 组合爆发 · 信号异常 · 三种结局</p>
+    ${saved?`<button class="big" onclick="MF.uiContinue()">继续第 ${saved.night} 夜的节目</button>`:''}
+    <p class="meta-line">信号碎片 ${meta.fragments} · 通关 ${meta.wins} 次 · 已发现组合 ${Object.keys(meta.discovered).length}/100</p>
+    <h3>选择今晚的主播</h3><div class="hosts">${hosts}</div>
+    <div class="how"><h3>怎么玩</h3><p>从 8 张手牌中按顺序选 1–${5} 张放进节目槽，点「开始广播」。热度 = 基础热度总和 × 倍率。标签、类别、位置、顺序都会触发组合；禁忌与异常能带来爆发，也会把你推向彼岸。每晚行动有限：广播和重抽各消耗 1 次。</p>
+    <label>种子（可选，留空随机）<input id="seed" inputmode="numeric" placeholder="例如 20261228"></label></div>
+  </main>`;
+}
+const NODE_INFO={normal:['普通节目','完成热度目标，获得收听币与选牌奖励。'],elite:['精英节目','目标更高，奖励含遗物。'],boss:['夜晚 Boss','专属规则压制构筑，提前看清再进。'],shop:['神秘商店','买牌、遗物、强化、移除或稳定信号。'],event:['随机事件','选择会影响路线、异常与构筑。'],rest:['休息站','恢复行动、降低异常或强化卡牌。']};
+function mapHTML(){
+  const boss=bossFor(S);
+  const opts=S.mapOptions.map((o,i)=>{
+    const info=NODE_INFO[o.type];
+    const extra=o.type==='boss'?`<p class="boss-warn">今晚 Boss：<b>${boss.name}</b> — ${boss.desc}</p>`:'';
+    const target=(o.type==='normal'||o.type==='elite'||o.type==='boss')?`<p>目标热度 ${fmt(Math.round(TARGETS[S.night-1]*(o.type==='elite'?1.7:o.type==='boss'?2.6:1)))}</p>`:'';
+    return `<button class="node node-${o.type}" onclick="MF.uiNode(${i})"><small>路线 ${i+1}</small><b>${info[0]}</b><p>${info[1]}</p>${target}${extra}</button>`;
+  }).join('');
+  return `<section class="panel"><h2>第 ${S.night} 夜 · ${S.stage>=2?'Boss 之夜':'选择路线'}（阶段 ${S.stage+1}/3）</h2>
+  <p class="sub">剩余行动 ${S.actions}。广播与重抽各消耗 1 次行动；商店、事件、休息不消耗。</p>
+  ${S.lastEventMsg?`<p class="notice">${S.lastEventMsg}</p>`:''}
+  <div class="nodes">${opts}</div>
+  <div class="route-line">路线倾向 — 守夜 ${S.route.guard} · 档案 ${S.route.archive} · 彼岸 ${S.route.beyond}</div></section>`;
+}
+function challengeHTML(){
+  const ch=S.challenge;const boss=ch.bossId?BOSS_BY_ID[ch.bossId]:null;
+  const prog=selected.map(u=>S.hand.find(h=>h.uid===u)).filter(Boolean);
+  const prev=prog.length?compute(S,prog,{dry:true}):null;
+  const pct=clamp(ch.progress/ch.target*100,0,100);
+  const tut=S.stats.broadcasts===0?'教学 1/3：点选卡牌放进节目槽，顺序就是播出顺序，然后开始广播。':
+    S.stats.broadcasts===1?'教学 2/3：看标签与类别——凑齐组合，倍率会明显涨。预览区会列出将触发的组合。':
+    S.stats.broadcasts===2?'教学 3/3：遗物与异常会改变结算。行动有限，重抽也要花 1 次。':'';
+  return `<section class="panel challenge">
+    <div class="ch-head"><div><h2>${ch.type==='boss'?'Boss · '+boss.name:ch.type==='elite'?'精英节目':'普通节目'}</h2>
+    ${boss?`<p class="boss-warn">${boss.desc}<span>${boss.lore}</span></p>`:''}</div>
+    <div class="target"><b>${fmt(ch.progress)} / ${fmt(ch.target)}</b><i class="bar big-bar"><b style="width:${pct}%"></b></i><span>剩余行动 ${S.actions}</span></div></div>
+    ${tut?`<p class="notice">${tut}</p>`:''}
+    <div class="program">${Array.from({length:slotCount(S)},(_,i)=>{
+      const it=prog[i];
+      return it?`<div class="slot filled">${cardHTML(it,{selected:true,order:i+1,onclick:`MF.uiToggle('${it.uid}')`})}
+        <div class="slot-btns"><button onclick="MF.uiMove(${i},-1)" aria-label="左移">←</button><button onclick="MF.uiMove(${i},1)" aria-label="右移">→</button></div></div>`
+        :`<div class="slot empty"><span>${i+1}</span><small>节目槽</small></div>`;
+    }).join('')}</div>
+    <div class="preview">${prev?`<b>预览</b> 基础 ${prev.totalHeat} × 倍率 ${prev.mult}（+${prev.multAdd}${prev.xmults.length?'，×'+prev.xmults.join(' ×'):''}）= <strong>${fmt(prev.final)}</strong>
+      ${prev.matched.length?`<div class="combo-chips">${prev.matched.map(id=>`<span>${COMBO_BY_ID[id].name}</span>`).join('')}</div>`:'<div class="sub">尚未触发组合——试试凑标签或类别。</div>'}
+      <div class="sub">异常变化 ${prev.instDelta>=0?'+':''}${prev.instDelta} · 收听币 +${prev.coins}</div>`
+      :'从手牌中选择 1–'+slotCount(S)+' 张牌编排节目。'}</div>
+    <div class="actions-row">
+      <button class="big" ${prog.length&&!busy?'':'disabled'} onclick="MF.uiBroadcast()">开始广播（消耗 1 行动）</button>
+      <button ${S.actions>0&&!busy?'':'disabled'} onclick="MF.uiRedraw()">重抽手牌（消耗 1 行动）</button>
+      <button onclick="MF.uiClear()">清空选择</button>
+    </div>
+    <div id="result">${S.lastResult&&S.lastResult._show?resultHTML(S.lastResult):''}</div>
+    <h3>手牌 ${S.hand.length} · 抽牌堆 ${S.draw.length} · 弃牌堆 ${S.discard.length}</h3>
+    <div class="hand">${S.hand.map(it=>{
+      const idx=selected.indexOf(it.uid);
+      return cardHTML(it,{selected:idx>=0,order:idx>=0?idx+1:0,onclick:`MF.uiToggle('${it.uid}')`});
+    }).join('')}</div>
+  </section>`;
+}
+function resultHTML(r){
+  return `<div class="result"><b>本档热度 ${fmt(r.final)}</b><span>基础 ${r.totalHeat} × ${r.mult}</span>
+  ${r.newCombos&&r.newCombos.length?`<p class="new-combo">新组合发现：${r.newCombos.map(id=>COMBO_BY_ID[id].name).join('、')}</p>`:''}
+  <details><summary>结算日志</summary><ul>${r.log.map(l=>`<li>${l}</li>`).join('')||'<li>无额外效果。</li>'}</ul></details></div>`;
+}
+function rewardHTML(){
+  const r=S.reward;
+  return `<section class="panel"><h2>节目完成</h2><p class="notice">获得 ${r.coins} 收听币。选择一项奖励，或跳过换 20 收听币。</p>
+  ${S.lastResult?resultHTML(S.lastResult):''}
+  <div class="reward-grid">${r.choices.map((ch,i)=>ch.kind==='card'
+    ?cardHTML(ch.cardId,{onclick:`MF.uiReward(${i})`})
+    :`<button class="relic-card" onclick="MF.uiReward(${i})"><small>遗物 · ${RAR[RELIC_BY_ID[ch.relicId].rarity].name}</small><b>${RELIC_BY_ID[ch.relicId].name}</b><span>${RELIC_BY_ID[ch.relicId].desc}</span></button>`).join('')}
+  </div><button class="big" onclick="MF.uiReward(-1)">跳过（+20 收听币）</button></section>`;
+}
+function shopHTML(){
+  const names={stabilize:['信号稳定服务','异常 −25'],upgrade:['卡牌强化','随机一张牌强化 +1'],remove:['卡牌移除','随机移除一张牌，精简牌库']};
+  return `<section class="panel"><h2>神秘商店</h2><p class="sub">收听币 ${fmt(S.coins)}。交易即时结算，不会重复扣款。</p>
+  <div class="reward-grid">${S.shop.items.map((it,i)=>{
+    if(it.kind==='card')return `<div class="shop-item">${cardHTML(it.cardId,{disabled:it.sold||S.coins<it.price,onclick:`MF.uiBuy(${i})`})}<p>${it.sold?'已售出':it.price+' 收听币'}</p></div>`;
+    if(it.kind==='relic'){const r=RELIC_BY_ID[it.relicId];return `<button class="relic-card" ${it.sold||S.coins<it.price?'disabled':''} onclick="MF.uiBuy(${i})"><small>遗物</small><b>${r.name}</b><span>${r.desc}</span><em>${it.sold?'已售出':it.price+' 收听币'}</em></button>`;}
+    const n=names[it.kind];return `<button class="relic-card" ${it.sold||S.coins<it.price?'disabled':''} onclick="MF.uiBuy(${i})"><small>服务</small><b>${n[0]}</b><span>${n[1]}</span><em>${it.sold?'已使用':it.price+' 收听币'}</em></button>`;
+  }).join('')}</div>
+  <button class="big" onclick="MF.uiLeaveShop()">离开商店</button></section>`;
+}
+function eventHTML(){
+  const e=S.event;
+  return `<section class="panel narrow"><small>随机事件</small><h2>${e.title}</h2><p class="event-text">${e.text}</p>
+  <div class="choices">${e.choices.map((c,i)=>`<button class="big ghost" onclick="MF.uiEvent(${i})">${c.label}</button>`).join('')}</div></section>`;
+}
+function restHTML(){
+  return `<section class="panel narrow"><h2>休息站</h2><p class="event-text">演播室的灯还亮着。趁信号稳定，喘口气。</p>
+  <div class="choices">
+    <button class="big ghost" onclick="MF.uiRest('actions')">恢复 2 次行动</button>
+    <button class="big ghost" onclick="MF.uiRest('calm')">稳定信号（异常 −20）</button>
+    <button class="big ghost" onclick="MF.uiRest('upgrade')">强化一张随机卡牌</button>
+  </div></section>`;
+}
+function overHTML(){
+  const o=S.over;
+  return `<section class="panel narrow over"><h2>${o.win?'五夜完成':'信号中断'}</h2>
+  ${o.ending?`<h3>${o.ending.title}</h3><p class="event-text">${o.ending.text}</p>`:''}
+  ${o.reason?`<p>${o.reason}</p>`:''}
+  <ul class="stats">
+    <li>到达第 ${S.night} 夜</li><li>广播 ${S.stats.broadcasts} 次</li>
+    <li>触发组合 ${S.stats.combos} 次（发现 ${Object.keys(S.stats.discovered).length} 种）</li>
+    <li>单档最高热度 ${fmt(S.stats.bestHeat)}</li><li>种子 ${S.seed}</li>
+    ${o.fragments?`<li>获得信号碎片 ${o.fragments}（局外解锁主播）</li>`:''}
+  </ul>
+  <button class="big" onclick="MF.uiHome()">回到主菜单</button></section>`;
+}
+function modalHTML(title,inner){
+  return `<div class="modal" onclick="if(event.target===this)MF.uiCloseModal()"><div class="modal-box">
+  <div class="modal-head"><h2>${title}</h2><button onclick="MF.uiCloseModal()">关闭</button></div>${inner}</div></div>`;
+}
+
+/* ---------- UI actions ---------- */
+function uiStart(hostId){
+  const seedEl=$('#seed');const raw=seedEl?seedEl.value.trim():'';
+  const seed=raw?parseInt(raw,10)>>>0:(Math.floor(Math.random()*1e9)>>>0);
+  S=newRun(hostId,seed);selected=[];meta.runs++;saveMeta();beep(440,0.2,'sine',0.06);render();
+}
+function uiContinue(){S=loadRun();selected=[];render();}
+function uiHome(){S=null;selected=[];render();}
+function uiMute(){muted=!muted;render();}
+function uiNode(i){
+  const type=S.mapOptions[i].type;S.lastEventMsg='';
+  if((type==='normal'||type==='elite'||type==='boss')&&S.actions<=0){
+    S.phase='over';S.over={win:false,reason:'节目行动耗尽，无法开始挑战。'};render();return;
+  }
+  startNode(S,type);selected=[];if(S.lastResult)S.lastResult._show=false;beep(330,0.15);render();
+}
+function uiToggle(u){
+  if(busy)return;
+  const i=selected.indexOf(u);
+  if(i>=0)selected.splice(i,1);
+  else if(selected.length<slotCount(S))selected.push(u);
+  beep(i>=0?300:520,0.07,'triangle',0.04);render();
+}
+function uiMove(i,dir){
+  const j=i+dir;if(j<0||j>=selected.length)return;
+  [selected[i],selected[j]]=[selected[j],selected[i]];render();
+}
+function uiClear(){selected=[];render();}
+function uiRedraw(){if(redraw(S)){selected=[];beep(240,0.2,'sawtooth',0.03);}render();}
+function uiBroadcast(){
+  if(busy||!selected.length)return;busy=true;render();
+  beep(180,0.35,'sawtooth',0.04);
+  setTimeout(()=>{
+    const res=broadcast(S,selected.slice());selected=[];busy=false;
+    if(res){beep(res.matched.length?880:560,0.3,'sine',0.07);
+      for(const id of res.matched)meta.discovered[id]=(meta.discovered[id]||0)+1;
+      saveMeta();
+      if(S.lastResult)S.lastResult._show=true;
+      if(S.phase==='over'&&S.over&&!S.over._counted){S.over._counted=true;
+        if(S.over.fragments)meta.fragments+=S.over.fragments;
+        if(S.over.win)meta.wins++;saveMeta();}
+    }
+    render();
+  },420);
+}
+function uiReward(i){takeReward(S,i);selected=[];beep(660,0.2);render();}
+function uiBuy(i){if(buyShop(S,i))beep(740,0.15);render();}
+function uiLeaveShop(){S.shop=null;advance(S);render();}
+function uiEvent(i){applyEventChoice(S,i);beep(500,0.2);render();}
+function uiRest(k){restChoice(S,k);render();}
+function uiCloseModal(){const m=$('.modal');if(m)m.remove();}
+function uiDeck(){
+  const counts={};for(const it of S.deck){const n=displayName(it);counts[n]=(counts[n]||0)+1;}
+  const inner=`<p>共 ${S.deck.length} 张。遗物：${S.relics.map(id=>RELIC_BY_ID[id].name).join('、')||'无'}</p>
+  <div class="deck-list">${Object.entries(counts).sort().map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div>`;
+  document.body.insertAdjacentHTML('beforeend',modalHTML('当前牌库',inner));
+}
+function uiCodex(){
+  const disc=Object.assign({},meta.discovered,S?S.stats.discovered:{});
+  const combos=COMBOS.map(cb=>{
+    const found=disc[cb.id];
+    if(cb.tier==='hidden'&&!found)return `<div class="codex-item locked"><b>？？？</b><span>${cb.clue}</span></div>`;
+    return `<div class="codex-item ${found?'':'locked'}"><b>${cb.name}</b><span>${cb.desc}</span><em>${found?'已触发 '+found+' 次':'未发现'}</em></div>`;
+  }).join('');
+  const inner=`<p>组合 ${Object.keys(disc).length}/100 · 卡牌 100 · 遗物 60 · Boss 10 · 主播 10 · 事件 30</p><div class="codex">${combos}</div>`;
+  document.body.insertAdjacentHTML('beforeend',modalHTML('组合图鉴',inner));
+}
+if(isBrowser){loadMeta();document.addEventListener('DOMContentLoaded',render);if(document.readyState!=='loading')render();}
+return {CARDS,COMBOS,RELICS,BOSSES,HOSTS,EVENTS,TAGS,CARD_BY_ID,COMBO_BY_ID,RELIC_BY_ID,BOSS_BY_ID,HOST_BY_ID,
+  newRun,startNode,broadcast,compute,redraw,takeReward,buyShop,applyEventChoice,restChoice,advance,matchCombo,
+  handLimit,slotCount,fmt,displayName,cardOf,inst,artSVG,cardHTML,
+  uiStart,uiContinue,uiHome,uiMute,uiNode,uiToggle,uiMove,uiClear,uiRedraw,uiBroadcast,uiReward,uiBuy,
+  uiLeaveShop,uiEvent,uiRest,uiDeck,uiCodex,uiCloseModal,
+  _setState:s=>{S=s;},_getState:()=>S};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MF;
+if(typeof window!=='undefined')window.MF=MF;
+</script></body></html>
