@@ -684,7 +684,7 @@ function finishRun(st,win){
   else if(r.beyond>=r.guard&&r.beyond>=r.archive&&r.beyond>0)ending={title:'结局 C · 彼岸频率',text:'你主动打开了那扇门。另一个世界的节目表上，写着你的名字。'};
   else if(r.archive>=r.guard&&r.archive>0)ending={title:'结局 B · 记忆档案馆',text:'你找回了最后一期节目的真相，也找回了这座城市被遗忘的历史。'};
   else ending={title:'结局 A · 最后的守夜人',text:'信号恢复稳定。电台的灯，还会在每个午夜亮起。'};
-  const fragments=Math.round(st.night*12+st.stats.combos*0.5+(win?80:0));
+  const fragments=Math.round(st.night*12+st.stats.combos*0.5+(win?80:0))+(st.bonusFragments||0);
   st.phase='over';st.over={win,ending,fragments,reason:win?'五夜节目全部完成。':''};
 }
 /* ---------- shop / event / rest ---------- */
@@ -748,7 +748,7 @@ function applyEventChoice(st,idx){
     case 'guard':st.route.guard++;st.instability=clamp(st.instability-5,0,100);msg='你守住了频率。异常 −5。';break;
     case 'archive':st.route.archive++;msg='一段被遗忘的历史被记录下来。';break;
     case 'beyond':st.route.beyond++;st.instability=clamp(st.instability+5,0,100);msg='你向彼岸迈了一步。异常 +5。';break;
-    case 'fragment':st.coins+=35;msg='碎片在手中发烫，换得 35 收听币。';break;
+    case 'fragment':st.bonusFragments=(st.bonusFragments||0)+5;msg='碎片在手中发烫。获得 5 信号碎片，局外结算时入账。';break;
     case 'buyCard':if(st.coins>=ch.v){st.coins-=ch.v;msg=gainCard();}else msg='收听币不足，拍卖师摇了摇头。';break;
     default:msg='什么也没发生。';
   }
@@ -1001,6 +1001,7 @@ function headerHTML(){
   </header>`;
 }
 function render(){
+  settleMeta();
   if(!isBrowser)return;
   const app=$('#app');
   if(!S){app.innerHTML=homeHTML();return;}
@@ -1157,6 +1158,15 @@ function uiStart(hostId){
 }
 function uiDiff(d){selDiff=d;render();}
 function uiContinue(){S=loadRun();selected=[];render();}
+function settleMeta(){
+  if(!S||S.phase!=='over'||!S.over||S.over._counted)return;
+  S.over._counted=true;
+  if(S.over.fragments==null)
+    S.over.fragments=Math.round(S.night*12+S.stats.combos*0.5)+(S.bonusFragments||0);
+  meta.fragments+=S.over.fragments;
+  if(S.over.win)meta.wins++;
+  saveMeta();
+}
 function uiHome(){S=null;selected=[];render();}
 function uiMute(){muted=!muted;render();}
 function uiNode(i){
@@ -1188,9 +1198,6 @@ function uiBroadcast(){
       for(const id of res.matched)meta.discovered[id]=(meta.discovered[id]||0)+1;
       saveMeta();
       if(S.lastResult)S.lastResult._show=true;
-      if(S.phase==='over'&&S.over&&!S.over._counted){S.over._counted=true;
-        if(S.over.fragments)meta.fragments+=S.over.fragments;
-        if(S.over.win)meta.wins++;saveMeta();}
     }
     render();
   },420);
