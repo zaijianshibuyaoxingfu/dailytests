@@ -302,7 +302,7 @@ const EVOLVE={'雨声':'暴雨','旧照片':'记忆碎片','怀表':'停摆时�
 /* types: cards(names) tagPair tagCount catCount catPair firstCat lastCat adjCat seqCat distinctCat sameCat stateInst stateCoins allTags */
 const COMBOS=[];
 function combo(name,tier,type,cond,reward,clue){COMBOS.push({id:'cb'+COMBOS.length,name,tier,type,cond,reward,clue:clue||'',desc:comboDesc(type,cond)+' → '+rewardText(reward)});}
-function rewardText(r){return {heat:'热度 +'+r.v,mult:'倍率 +'+r.v,xmult:'倍率 ×'+r.v,coins:'收听币 +'+r.v,calm:'异常 −'+r.v+'，热度 +'+(r.v*4),risk:'异常 +'+r.v2+'，倍率 ×'+r.v,retrigger:'重触发首张牌基础热度'}[r.k]||'';}
+function rewardText(r){return {heat:'热度 +'+r.v,mult:'倍率 +'+r.v,xmult:'倍率 ×'+r.v,coins:'收听币 +'+r.v,heatCoins:'热度 +'+r.v+'，收听币 +'+r.v2,calm:'异常 −'+r.v+'，热度 +'+(r.v*4),risk:'异常 +'+r.v2+'，倍率 ×'+r.v,retrigger:'重触发首张牌基础热度'}[r.k]||'';}
 function comboDesc(type,c){
   switch(type){
     case 'cards':return c.names.join(' + ')+(c.tag?' +「'+c.tag+'」标签':'');
@@ -361,6 +361,40 @@ combo('梦境深处','epic','tagPair',{a:'月亮',b:'梦境'},{k:'xmult',v:1.4})
 [['标签星图','hidden'],['现实渗透','hidden'],['满堂同类','hidden'],['听众金库','hidden'],['禁忌仪式','hidden'],['梦境全境','hidden'],['失踪者集会','hidden'],
  ['声音四重奏','epic'],['人物满座','epic'],['事件爆发','epic'],['五地同播','epic'],['物件矩阵','epic'],['故事三幕','hidden'],['信物引爆','epic'],['五类齐聚','hidden'],['四类拼图','hidden'],['雨夜电波','rare'],['机械心跳','rare']
 ].forEach(([n,t])=>{const c=COMBOS.find(x=>x.name===n);if(c){c.tier=t;if(t==='hidden'&&!c.clue)c.clue='线索：把某种极端状态推到尽头。';}});
+/* V1.4 balance overrides from audit (scripts/audit.js) */
+[['城市孤独',{cond:{a:'城市',b:'孤独',min:4},reward:{k:'heat',v:18}}],['富足电台',{cond:{n:200},reward:{k:'mult',v:0.75}}],
+ ['听众金库',{cond:{n:350}}],['标签织网',{cond:{n:13},reward:{k:'mult',v:0.75}}],
+ ['标签星图',{reward:{k:'heat',v:60}}],['四类拼图',{reward:{k:'mult',v:0.5}}],
+ ['轻微干扰',{reward:{k:'mult',v:0.5}}],['异常广播',{reward:{k:'mult',v:0.75}}],
+ ['现实渗透',{reward:{k:'xmult',v:1.5}}],
+ ['末班幽灵',{cond:{names:['午夜司机','地下车站'],tag:'雨夜'}}],
+ ['记忆回响',{reward:{k:'mult',v:1}}],
+ ['时间悖论',{cond:{names:['怀表','时间倒流']},reward:{k:'xmult',v:1.5}}],
+ ['最后的观众',{cond:{names:['无人海岸','心跳声'],tag:'孤独'}}],
+ ['电子风暴',{reward:{k:'heat',v:60}}],
+ ['记者手记',{cond:{a:'失踪者',b:'信件'}}],['森林低语',{cond:{a:'自然',b:'神秘'}}],
+ ['镜中世界',{cond:{a:'镜子',b:'神秘'}}],['禁忌频率',{reward:{k:'mult',v:0.5}}],
+ ['海洋来信',{reward:{k:'heatCoins',v:18,v2:8}}],['悲伤旋律',{reward:{k:'heatCoins',v:18,v2:8}}],
+ ['梦境列车',{reward:{k:'heat',v:28}}],['月亮邮差',{reward:{k:'heat',v:24}}],
+ ['时间信件',{reward:{k:'heat',v:28}}],['孤独灯塔',{reward:{k:'mult',v:0.5}}],
+ ['电流梦境',{cond:{a:'电流',b:'月亮'}}],
+ ['雨幕之下',{cond:{a:'雨',n:2}}],['梦境全境',{reward:{k:'xmult',v:1.6}}],
+ ['失踪者集会',{reward:{k:'xmult',v:1.6}}],['禁忌仪式',{reward:{k:'xmult',v:1.5}}],
+ ['开场白',{reward:{k:'heat',v:9}}],['声音开场',{reward:{k:'heat',v:9}}],['事件开场',{reward:{k:'heat',v:9}}],
+ ['地点定场',{reward:{k:'heat',v:9}}],['物件开场',{reward:{k:'heat',v:9}}],['人物收尾',{reward:{k:'heat',v:9}}],
+ ['余音绕梁',{reward:{k:'heat',v:9}}],['事件落幕',{reward:{k:'heat',v:9}}],['地点定格',{reward:{k:'heat',v:9}}],
+ ['信物收尾',{reward:{k:'heat',v:9}}],
+ ['怀旧信件',{reward:{k:'heatCoins',v:15,v2:6}}],['失踪档案',{reward:{k:'mult',v:0.75}}],
+ ['老人与钟',{reward:{k:'mult',v:0.75}}],['时间旅客',{reward:{k:'mult',v:0.75}}],
+ ['事件信物',{reward:{k:'mult',v:0.5}}],['地下档案',{reward:{k:'heatCoins',v:18,v2:8}}],
+ ['平行来信',{reward:{k:'heatCoins',v:18,v2:8}}],['神秘机械',{reward:{k:'heatCoins',v:18,v2:8}}],
+ ['海洋梦境',{reward:{k:'heatCoins',v:18,v2:8}}],['禁忌档案',{reward:{k:'xmult',v:1.5}}],
+ ['梦境列车',{reward:{k:'mult',v:0.75}}],['恐惧镜面',{reward:{k:'mult',v:0.75}}],
+ ['声画同步',{reward:{k:'heat',v:15}}],['事发地点',{reward:{k:'heat',v:15}}],['人物与信物',{reward:{k:'heat',v:15}}],
+ ['声景合一',{reward:{k:'heat',v:15}}],['事件信物',{reward:{k:'heat',v:15}}]
+].forEach(([n,patch])=>{const c=COMBOS.find(x=>x.name===n);if(!c)return;
+  if(patch.cond)c.cond=patch.cond;if(patch.reward)c.reward=patch.reward;
+  c.desc=comboDesc(c.type,c.cond)+' → '+rewardText(c.reward);});
 const COMBO_BY_ID={};COMBOS.forEach(c=>COMBO_BY_ID[c.id]=c);
 
 /* ---------- relics (60) ---------- */
@@ -452,11 +486,13 @@ const EVENTS=[
 
 /* ---------- run state ---------- */
 const TARGETS=[800,1500,2800,5200,9800];
-const DIFFS={easy:{name:'新手',scale:0.55,actions:2,desc:'目标更低、行动更多，适合第一次玩'},
- standard:{name:'标准',scale:0.9,actions:0,desc:'正常难度'},
- hard:{name:'挑战',scale:1.25,actions:0,desc:'目标更高，老手构筑'}};
+const DIFFS={easy:{name:'新手',scale:0.5,actions:2,desc:'目标更低、行动更多，适合第一次玩'},
+ standard:{name:'标准',scale:0.76,actions:0,desc:'正常难度'},
+ hard:{name:'挑战',scale:1.12,actions:0,desc:'目标更高，老手构筑'}};
+const ENDLESS_GROWTH=1.5;
+function nightBase(night){return night<=5?TARGETS[night-1]:TARGETS[4]*Math.pow(ENDLESS_GROWTH,night-5);}
 function targetFor(st,type){const m=type==='elite'?1.7:type==='boss'?2.6:1;
-  return Math.round(TARGETS[st.night-1]*m*(DIFFS[st.difficulty||'standard'].scale));}
+  return Math.round(nightBase(st.night)*m*(DIFFS[st.difficulty||'standard'].scale));}
 function weightedCard(st,pool){
   let tot=0;for(const c of pool)tot+=RAR[c.rarity].w;
   let r=rngNext(st)*tot;
@@ -471,8 +507,8 @@ function hostFx(st,kind){const h=HOST_BY_ID[st.hostId];return h&&h.passive.k===k
 function handLimit(st){return 8+relicFx(st,'hand');}
 function slotCount(st){return 5+relicFx(st,'slot');}
 function nightActions(st){return 6+(DIFFS[st.difficulty||'standard'].actions||0)+relicFx(st,'actions')+hostFx(st,'actions');}
-function newRun(hostId,seed,difficulty){
-  const st={version:1,seed:seed>>>0,rng:(seed>>>0)||12345,hostId,difficulty:difficulty||'standard',hints:0,night:1,stage:0,phase:'map',
+function newRun(hostId,seed,difficulty,mode){
+  const st={version:1,seed:seed>>>0,rng:(seed>>>0)||12345,hostId,difficulty:difficulty||'standard',mode:mode||'five',hints:0,night:1,stage:0,phase:'map',
     actions:0,coins:60,instability:0,deck:[],draw:[],hand:[],discard:[],exhaust:[],relics:[],
     route:{guard:0,archive:0,beyond:0},stats:{broadcasts:0,combos:0,bestHeat:0,discovered:{}},
     mapOptions:[],challenge:null,shop:null,event:null,reward:null,log:[],tutorial:0,over:null,lastResult:null};
@@ -524,7 +560,7 @@ function matchCombo(cb,prog,st){
   const catCards=t=>defs.filter(d=>d.category===t).length;
   switch(cb.type){
     case 'cards':return c.names.every(n=>defs.some(d=>d.name===n))&&(!c.tag||hasTag(c.tag));
-    case 'tagPair':{const na=tagCards(c.a),nb=tagCards(c.b);return na>=1&&nb>=1&&(na+nb)>=3&&defs.some((d,i)=>d.tags.includes(c.a)&&defs.some((e,j)=>j!==i&&e.tags.includes(c.b)));}
+    case 'tagPair':{const na=tagCards(c.a),nb=tagCards(c.b);return na>=1&&nb>=1&&(na+nb)>=(c.min||3)&&defs.some((d,i)=>d.tags.includes(c.a)&&defs.some((e,j)=>j!==i&&e.tags.includes(c.b)));}
     case 'tagCount':return tagCards(c.a)>=c.n;
     case 'catCount':return catCards(c.a)>=c.n;
     case 'catPair':return catCards(c.a)>=(c.n||1)&&catCards(c.b)>=(c.n||1);
@@ -562,6 +598,7 @@ function compute(st,prog,opts){
     else if(r.k==='mult'){multAdd+=r.v;log.push(src+'：倍率 +'+r.v);}
     else if(r.k==='xmult'){xmults.push(r.v);log.push(src+'：倍率 ×'+r.v);}
     else if(r.k==='coins'){coins+=r.v;log.push(src+'：收听币 +'+r.v);}
+    else if(r.k==='heatCoins'){heatAdd+=r.v;coins+=r.v2;log.push(src+'：热度 +'+r.v+'，收听币 +'+r.v2);}
     else if(r.k==='calm'){instDelta-=r.v;heatAdd+=r.v*4;log.push(src+'：异常 −'+r.v+'，热度 +'+(r.v*4));}
     else if(r.k==='risk'){instDelta+=r.v2;xmults.push(r.v);log.push(src+'：异常 +'+r.v2+'，倍率 ×'+r.v);}
     else if(r.k==='retrigger'){const v=prog.length?Math.round((defs[0].heat+prog[0].bonus)*(1+0.5*prog[0].upgrade)):0;heatAdd+=v;log.push(src+'：重触发「'+defs[0].name+'」热度 +'+v);}
@@ -589,8 +626,11 @@ function compute(st,prog,opts){
       case 'copyPrev':if(i>0){const pv=Math.round((defs[i-1].heat+prog[i-1].bonus)*(1+0.5*prog[i-1].upgrade));heatAdd+=pv;log.push('「'+d.name+'」复制前牌热度 +'+pv);}break;
     }
   });
+  /* V1.4 multi-attribute: rarity aura mult + upgrade mult (heat already scales) */
+  const AURA={common:0,uncommon:0.03,rare:0.06,epic:0.1,legendary:0.15,forbidden:0.12};
+  prog.forEach(it=>{multAdd+=(AURA[cardOf(it).rarity]||0)+0.1*it.upgrade;});
   const matched=COMBOS.filter(cb=>matchCombo(cb,prog,st));
-  for(const cb of matched){const r=Object.assign({},cb.reward);if(r.k==='heat')r.v=Math.round(r.v*(1+0.7*(st.night-1)));applyReward(r,'组合「'+cb.name+'」');}
+  for(const cb of matched){const r=Object.assign({},cb.reward);if(r.k==='heat'||r.k==='heatCoins')r.v=Math.round(r.v*(1+0.7*(st.night-1)));applyReward(r,'组合「'+cb.name+'」');}
   /* relics + host */
   heatAdd+=relicFx(st,'heatFlat');
   for(const id of st.relics){const e=RELIC_BY_ID[id].effect;
@@ -670,8 +710,10 @@ function takeReward(st,idx){
 }
 function advance(st){
   if(st.challenge&&st.challenge.type==='boss'){
-    if(st.night>=5){finishRun(st,true);return;}
+    if(st.night>=5&&st.mode!=='endless'){finishRun(st,true);return;}
     st.night++;st.stage=0;st.actions=nightActions(st);
+    if(st.mode==='endless'&&st.night>5)
+      st.instability=clamp(st.instability+Math.min(4+(st.night-5),12),0,100);
   }else st.stage++;
   st.challenge=null;
   if(st.actions<=0&&st.stage>=2){st.phase='over';st.over={win:false,reason:'行动耗尽，无法迎战 Boss。'};return;}
@@ -684,9 +726,13 @@ function finishRun(st,win){
   else if(r.beyond>=r.guard&&r.beyond>=r.archive&&r.beyond>0)ending={title:'结局 C · 彼岸频率',text:'你主动打开了那扇门。另一个世界的节目表上，写着你的名字。'};
   else if(r.archive>=r.guard&&r.archive>0)ending={title:'结局 B · 记忆档案馆',text:'你找回了最后一期节目的真相，也找回了这座城市被遗忘的历史。'};
   else ending={title:'结局 A · 最后的守夜人',text:'信号恢复稳定。电台的灯，还会在每个午夜亮起。'};
-  const fragments=Math.round(st.night*12+st.stats.combos*0.5+(win?80:0))+(st.bonusFragments||0);
-  st.phase='over';st.over={win,ending,fragments,reason:win?'五夜节目全部完成。':''};
+  const milestone=st.mode==='endless'?Math.max(0,st.night-5)*40:0;
+  const fragments=Math.round(st.night*12+st.stats.combos*0.5+(win?80:0))+milestone+(st.bonusFragments||0);
+  if(st.mode==='endless'&&!win)
+    ending={title:'无尽电台 · 停在第 '+st.night+' 夜',text:'频率没有终点，只有今晚先到这里。你的节目，会在下一个午夜继续。'};
+  st.phase='over';st.over={win,ending,fragments,reason:win?'五夜节目全部完成。':(st.mode==='endless'?'无尽模式结算。':'')};
 }
+function endRun(st){if(st.phase==='over')return false;finishRun(st,false);return true;}
 /* ---------- shop / event / rest ---------- */
 function genShop(st){
   const disc=1-relicFx(st,'discount');
@@ -763,7 +809,7 @@ function restChoice(st,kind){
 
 /* ---------- UI ---------- */
 const isBrowser=typeof document!=='undefined';
-let S=null,selected=[],meta=null,audioCtx=null,muted=false,busy=false,selDiff='easy';
+let S=null,selected=[],meta=null,audioCtx=null,muted=false,busy=false,selDiff='easy',selMode='five';
 const ASSETS=(typeof MF_ASSETS!=='undefined')?MF_ASSETS:{};
 const $=s=>document.querySelector(s);
 function loadMeta(){try{meta=JSON.parse(localStorage.getItem('mf_meta')||'null')||{fragments:0,discovered:{},wins:0,runs:0};}catch(e){meta={fragments:0,discovered:{},wins:0,runs:0};}}
@@ -993,7 +1039,7 @@ function headerHTML(){
   return `<header class="hud">
     <div class="brand">MIDNIGHT FREQUENCY<span>午夜电台 · 失控频道</span></div>
     <div class="hud-stats">
-      <span>第 ${S.night} 夜</span><span>行动 ${S.actions}</span><span>收听币 ${fmt(S.coins)}</span>
+      <span>第 ${S.night} 夜${S.mode==='endless'?' · 无尽':''}</span><span>行动 ${S.actions}</span><span>收听币 ${fmt(S.coins)}</span>
       <span class="inst">异常 ${S.instability} · ${instLabel(S.instability)}<i class="bar"><b style="width:${S.instability}%"></b></i></span>
     </div>
     <div class="hud-btns"><button onclick="MF.uiDeck()">牌库</button><button onclick="MF.uiRelics()">遗物</button><button onclick="MF.uiCodex()">图鉴</button>
@@ -1030,9 +1076,12 @@ function homeHTML(){
     ${ASSETS.city?`<div class="hero"><img src="${ASSETS.city}" alt="午夜城市"><div class="hero-shade"></div></div>`:''}
     <div class="dial" aria-hidden="true"><span>88.8</span><span>94.1</span><b>00:00</b><span>101.7</span><span>108.0</span></div>
     <h1>MIDNIGHT<br>FREQUENCY</h1><h2>午夜电台：失控频道</h2>
-    <p class="tagline">编排声音、人物、事件、地点与物件，制作一档会改变现实的广播节目。<br>五夜 · 组合爆发 · 信号异常 · 三种结局</p>
-    ${saved?`<button class="big" onclick="MF.uiContinue()">继续第 ${saved.night} 夜的节目</button>`:''}
+    <p class="tagline">编排声音、人物、事件、地点与物件，制作一档会改变现实的广播节目。<br>五夜 / 无尽 · 组合爆发 · 信号异常 · 三种结局</p>
+    ${saved?`<button class="big" onclick="MF.uiContinue()">继续第 ${saved.night} 夜的节目${saved.mode==='endless'?'（无尽模式）':''}</button>`:''}
     <p class="meta-line">信号碎片 ${meta.fragments} · 通关 ${meta.wins} 次 · 已发现组合 ${Object.keys(meta.discovered).length}/100</p>
+    <h3>选择模式</h3><div class="diffs">
+      <button class="diff ${selMode==='five'?'on':''}" onclick="MF.uiMode('five')"><b>五夜模式</b><span>五夜通关，三种结局</span></button>
+      <button class="diff ${selMode==='endless'?'on':''}" onclick="MF.uiMode('endless')"><b>无尽模式</b><span>夜晚无限延续，目标指数增长，拼分数与里程碑碎片</span></button></div>
     <h3>选择难度</h3><div class="diffs">${Object.entries(DIFFS).map(([k,d])=>`<button class="diff ${selDiff===k?'on':''}" onclick="MF.uiDiff('${k}')"><b>${d.name}${k==='easy'?'（推荐第一次玩）':''}</b><span>${d.desc}</span></button>`).join('')}</div>
     <h3>选择今晚的主播</h3><div class="hosts">${hosts}</div>
     <div class="how"><h3>怎么玩</h3><p>从 8 张手牌中按顺序选 1–${5} 张放进节目槽，点「开始广播」。热度 = 基础热度总和 × 倍率。标签、类别、位置、顺序都会触发组合；禁忌与异常能带来爆发，也会把你推向彼岸。每晚行动有限：广播和重抽各消耗 1 次。</p>
@@ -1053,7 +1102,8 @@ function mapHTML(){
   <p class="sub">剩余行动 ${S.actions}。广播与重抽各消耗 1 次行动；商店、事件、休息不消耗。</p>
   ${S.lastEventMsg?`<p class="notice">${S.lastEventMsg}</p>`:''}
   <div class="nodes">${opts}</div>
-  <div class="route-line">路线倾向 — 守夜 ${S.route.guard} · 档案 ${S.route.archive} · 彼岸 ${S.route.beyond}</div></section>`;
+  <div class="route-line">路线倾向 — 守夜 ${S.route.guard} · 档案 ${S.route.archive} · 彼岸 ${S.route.beyond}</div>
+  ${S.mode==='endless'?'<div class="actions-row"><button class="big ghost" onclick="MF.uiEndRun()">结束本局并结算（碎片按夜晚与里程碑发放）</button></div>':''}</section>`;
 }
 function challengeHTML(){
   const ch=S.challenge;const boss=ch.bossId?BOSS_BY_ID[ch.bossId]:null;
@@ -1134,7 +1184,7 @@ function restHTML(){
 }
 function overHTML(){
   const o=S.over;
-  return `<section class="panel narrow over"><h2>${o.win?'五夜完成':'信号中断'}</h2>
+  return `<section class="panel narrow over"><h2>${o.win?'五夜完成':S.mode==='endless'?'无尽结算 · 第 '+S.night+' 夜':'信号中断'}</h2>
   ${o.ending?`<h3>${o.ending.title}</h3><p class="event-text">${o.ending.text}</p>`:''}
   ${o.reason?`<p>${o.reason}</p>`:''}
   <ul class="stats">
@@ -1154,9 +1204,11 @@ function modalHTML(title,inner){
 function uiStart(hostId){
   const seedEl=$('#seed');const raw=seedEl?seedEl.value.trim():'';
   const seed=raw?parseInt(raw,10)>>>0:(Math.floor(Math.random()*1e9)>>>0);
-  S=newRun(hostId,seed,selDiff);selected=[];meta.runs++;saveMeta();beep(440,0.2,'sine',0.06);render();
+  S=newRun(hostId,seed,selDiff,selMode);selected=[];meta.runs++;saveMeta();beep(440,0.2,'sine',0.06);render();
 }
 function uiDiff(d){selDiff=d;render();}
+function uiMode(m){selMode=m;render();}
+function uiEndRun(){if(S&&endRun(S)){selected=[];beep(392,0.3,'triangle',0.06);}render();}
 function uiContinue(){S=loadRun();selected=[];render();}
 function settleMeta(){
   if(!S||S.phase!=='over'||!S.over||S.over._counted)return;
@@ -1214,6 +1266,7 @@ function attrRows(c,it){
     <li><span>类别</span>${CATS[c.category].name}</li>
     <li><span>稀有度</span>${RAR[c.rarity].name}</li>
     <li><span>基础热度</span>${c.heat}${up?' → 强化后 '+Math.round(c.heat*(1+0.5*up)):''}</li>
+    <li><span>倍率加成</span>稀有度光环 +${({common:0,uncommon:0.03,rare:0.06,epic:0.1,legendary:0.15,forbidden:0.12}[c.rarity])}${up?'，强化 +'+(0.1*up).toFixed(1):''}（强化同时提升热度、效果与倍率）</li>
     <li><span>强化等级</span>+${up}${up>=2&&EVOLVE[c.name]?'（已进化为「'+EVOLVE[c.name]+'」）':''}</li>
     <li><span>标签</span>${c.tags.join(' · ')}</li>
     <li><span>效果</span>${c.desc}</li>
@@ -1272,8 +1325,8 @@ function uiCodex(){
 if(isBrowser){loadMeta();document.addEventListener('DOMContentLoaded',render);if(document.readyState!=='loading')render();}
 return {CARDS,COMBOS,RELICS,BOSSES,HOSTS,EVENTS,TAGS,CARD_BY_ID,COMBO_BY_ID,RELIC_BY_ID,BOSS_BY_ID,HOST_BY_ID,
   newRun,startNode,broadcast,compute,redraw,takeReward,buyShop,applyEventChoice,restChoice,advance,matchCombo,resolvePending,cancelPending,
-  handLimit,slotCount,fmt,displayName,cardOf,inst,artSVG,cardHTML,
-  uiStart,uiDiff,uiContinue,uiHome,uiMute,uiNode,uiToggle,uiMove,uiClear,uiRedraw,uiBroadcast,uiReward,uiBuy,
+  handLimit,slotCount,fmt,displayName,cardOf,inst,artSVG,cardHTML,targetFor,nightBase,endRun,finishRun,
+  uiStart,uiDiff,uiMode,uiEndRun,uiContinue,uiHome,uiMute,uiNode,uiToggle,uiMove,uiClear,uiRedraw,uiBroadcast,uiReward,uiBuy,
   uiLeaveShop,uiEvent,uiRest,uiDeck,uiRelics,uiCardDetail,uiRelicDetail,uiPick,uiCancelPick,uiCodex,uiCloseModal,
   _setState:s=>{S=s;},_getState:()=>S};
 })();
