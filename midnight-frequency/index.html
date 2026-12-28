@@ -96,6 +96,13 @@ main{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
   .target{align-items:flex-start;text-align:left}
   .actions-row .big{flex:1}
 }
+.diffs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.diff{display:flex;flex-direction:column;gap:3px;padding:12px 20px;min-width:170px}
+.diff.on{border-color:#e8c87a;background:#43331f;box-shadow:0 0 16px rgba(232,200,122,.35)}
+.diff span{color:var(--muted);font-size:13px}
+.hint-btn{border-color:#7fa6a0;background:#263d35;font-size:16px;padding:12px 20px}
+.hint-msg{border-left-color:#e8c87a}
+.rec{color:#a8e0c8;font-size:13px;text-align:center}
 </style></head><body><div id="app"></div><script>'use strict';
 /* MIDNIGHT FREQUENCY 午夜电台：失控频道 — data + engine + UI (single source) */
 const MF = (() => {
@@ -402,6 +409,11 @@ const EVENTS=[
 
 /* ---------- run state ---------- */
 const TARGETS=[800,1500,2800,5200,9800];
+const DIFFS={easy:{name:'新手',scale:0.55,actions:2,desc:'目标更低、行动更多，适合第一次玩'},
+ standard:{name:'标准',scale:0.9,actions:0,desc:'正常难度'},
+ hard:{name:'挑战',scale:1.25,actions:0,desc:'目标更高，老手构筑'}};
+function targetFor(st,type){const m=type==='elite'?1.7:type==='boss'?2.6:1;
+  return Math.round(TARGETS[st.night-1]*m*(DIFFS[st.difficulty||'standard'].scale));}
 function weightedCard(st,pool){
   let tot=0;for(const c of pool)tot+=RAR[c.rarity].w;
   let r=rngNext(st)*tot;
@@ -415,9 +427,9 @@ function relicFx(st,kind){let s=0;for(const id of st.relics){const e=RELIC_BY_ID
 function hostFx(st,kind){const h=HOST_BY_ID[st.hostId];return h&&h.passive.k===kind?h.passive.v:0;}
 function handLimit(st){return 8+relicFx(st,'hand');}
 function slotCount(st){return 5+relicFx(st,'slot');}
-function nightActions(st){return 6+relicFx(st,'actions')+hostFx(st,'actions');}
-function newRun(hostId,seed){
-  const st={version:1,seed:seed>>>0,rng:(seed>>>0)||12345,hostId,night:1,stage:0,phase:'map',
+function nightActions(st){return 6+(DIFFS[st.difficulty||'standard'].actions||0)+relicFx(st,'actions')+hostFx(st,'actions');}
+function newRun(hostId,seed,difficulty){
+  const st={version:1,seed:seed>>>0,rng:(seed>>>0)||12345,hostId,difficulty:difficulty||'standard',hints:0,night:1,stage:0,phase:'map',
     actions:0,coins:60,instability:0,deck:[],draw:[],hand:[],discard:[],exhaust:[],relics:[],
     route:{guard:0,archive:0,beyond:0},stats:{broadcasts:0,combos:0,bestHeat:0,discovered:{}},
     mapOptions:[],challenge:null,shop:null,event:null,reward:null,log:[],tutorial:0,over:null,lastResult:null};
@@ -446,7 +458,7 @@ function startNode(st,type){
   if(type==='event'){st.phase='event';st.event=pick(st,EVENTS);return;}
   if(type==='rest'){st.phase='rest';return;}
   const mult=type==='elite'?1.7:type==='boss'?2.6:1;
-  st.challenge={type,target:Math.round(TARGETS[st.night-1]*mult),progress:0,bossId:type==='boss'?bossFor(st).id:null};
+  st.challenge={type,target:targetFor(st,type),progress:0,bossId:type==='boss'?bossFor(st).id:null};
   if(type==='boss'&&st.challenge.bossId==='thief')st.actions=Math.max(1,st.actions-1);
   st.draw=shuffle(st,st.deck);st.hand=[];st.discard=[];st.exhaust=[];
   drawUp(st);st.phase='challenge';
@@ -684,7 +696,7 @@ function restChoice(st,kind){
 
 /* ---------- UI ---------- */
 const isBrowser=typeof document!=='undefined';
-let S=null,selected=[],meta=null,audioCtx=null,muted=false,busy=false;
+let S=null,selected=[],meta=null,audioCtx=null,muted=false,busy=false,selDiff='easy',hintMsg='';
 const $=s=>document.querySelector(s);
 function loadMeta(){try{meta=JSON.parse(localStorage.getItem('mf_meta')||'null')||{fragments:0,discovered:{},wins:0,runs:0};}catch(e){meta={fragments:0,discovered:{},wins:0,runs:0};}}
 function saveMeta(){try{localStorage.setItem('mf_meta',JSON.stringify(meta));}catch(e){}}
@@ -949,6 +961,7 @@ function homeHTML(){
     <p class="tagline">编排声音、人物、事件、地点与物件，制作一档会改变现实的广播节目。<br>五夜 · 组合爆发 · 信号异常 · 三种结局</p>
     ${saved?`<button class="big" onclick="MF.uiContinue()">继续第 ${saved.night} 夜的节目</button>`:''}
     <p class="meta-line">信号碎片 ${meta.fragments} · 通关 ${meta.wins} 次 · 已发现组合 ${Object.keys(meta.discovered).length}/100</p>
+    <h3>选择难度</h3><div class="diffs">${Object.entries(DIFFS).map(([k,d])=>`<button class="diff ${selDiff===k?'on':''}" onclick="MF.uiDiff('${k}')"><b>${d.name}${k==='easy'?'（推荐第一次玩）':''}</b><span>${d.desc}</span></button>`).join('')}</div>
     <h3>选择今晚的主播</h3><div class="hosts">${hosts}</div>
     <div class="how"><h3>怎么玩</h3><p>从 8 张手牌中按顺序选 1–${5} 张放进节目槽，点「开始广播」。热度 = 基础热度总和 × 倍率。标签、类别、位置、顺序都会触发组合；禁忌与异常能带来爆发，也会把你推向彼岸。每晚行动有限：广播和重抽各消耗 1 次。</p>
     <label>种子（可选，留空随机）<input id="seed" inputmode="numeric" placeholder="例如 20261228"></label></div>
@@ -960,7 +973,7 @@ function mapHTML(){
   const opts=S.mapOptions.map((o,i)=>{
     const info=NODE_INFO[o.type];
     const extra=o.type==='boss'?`<p class="boss-warn">今晚 Boss：<b>${boss.name}</b> — ${boss.desc}</p>`:'';
-    const target=(o.type==='normal'||o.type==='elite'||o.type==='boss')?`<p>目标热度 ${fmt(Math.round(TARGETS[S.night-1]*(o.type==='elite'?1.7:o.type==='boss'?2.6:1)))}</p>`:'';
+    const target=(o.type==='normal'||o.type==='elite'||o.type==='boss')?`<p>目标热度 ${fmt(targetFor(S,o.type))}</p>`:'';
     return `<button class="node node-${o.type}" onclick="MF.uiNode(${i})"><small>路线 ${i+1}</small><b>${info[0]}</b><p>${info[1]}</p>${target}${extra}</button>`;
   }).join('');
   return `<section class="panel"><h2>第 ${S.night} 夜 · ${S.stage>=2?'Boss 之夜':'选择路线'}（阶段 ${S.stage+1}/3）</h2>
@@ -974,14 +987,15 @@ function challengeHTML(){
   const prog=selected.map(u=>S.hand.find(h=>h.uid===u)).filter(Boolean);
   const prev=prog.length?compute(S,prog,{dry:true}):null;
   const pct=clamp(ch.progress/ch.target*100,0,100);
-  const tut=S.stats.broadcasts===0?'教学 1/3：点选卡牌放进节目槽，顺序就是播出顺序，然后开始广播。':
+  const tut=S.stats.broadcasts===0?'教学 1/3：点选卡牌放进节目槽（顺序就是播出顺序），或直接点「智能编排」看一遍好组合长什么样，然后开始广播。':
     S.stats.broadcasts===1?'教学 2/3：看标签与类别——凑齐组合，倍率会明显涨。预览区会列出将触发的组合。':
     S.stats.broadcasts===2?'教学 3/3：遗物与异常会改变结算。行动有限，重抽也要花 1 次。':'';
   return `<section class="panel challenge">
     <div class="ch-head"><div><h2>${ch.type==='boss'?'Boss · '+boss.name:ch.type==='elite'?'精英节目':'普通节目'}</h2>
     ${boss?`<p class="boss-warn">${boss.desc}<span>${boss.lore}</span></p>`:''}</div>
-    <div class="target"><b>${fmt(ch.progress)} / ${fmt(ch.target)}</b><i class="bar big-bar"><b style="width:${pct}%"></b></i><span>剩余行动 ${S.actions}</span></div></div>
+    <div class="target"><b>${fmt(ch.progress)} / ${fmt(ch.target)}</b><i class="bar big-bar"><b style="width:${pct}%"></b></i><span>剩余行动 ${S.actions} · 还差 ${fmt(Math.max(0,ch.target-ch.progress))} 热度</span></div></div>
     ${tut?`<p class="notice">${tut}</p>`:''}
+    ${hintMsg?`<p class="notice hint-msg">${hintMsg}</p>`:''}
     <div class="program">${Array.from({length:slotCount(S)},(_,i)=>{
       const it=prog[i];
       return it?`<div class="slot filled">${cardHTML(it,{selected:true,order:i+1,onclick:`MF.uiToggle('${it.uid}')`})}
@@ -991,9 +1005,10 @@ function challengeHTML(){
     <div class="preview">${prev?`<b>预览</b> 基础 ${prev.totalHeat} × 倍率 ${prev.mult}（+${prev.multAdd}${prev.xmults.length?'，×'+prev.xmults.join(' ×'):''}）= <strong>${fmt(prev.final)}</strong>
       ${prev.matched.length?`<div class="combo-chips">${prev.matched.map(id=>`<span>${COMBO_BY_ID[id].name}</span>`).join('')}</div>`:'<div class="sub">尚未触发组合——试试凑标签或类别。</div>'}
       <div class="sub">异常变化 ${prev.instDelta>=0?'+':''}${prev.instDelta} · 收听币 +${prev.coins}</div>`
-      :'从手牌中选择 1–'+slotCount(S)+' 张牌编排节目。'}</div>
+      :'从手牌中选择 1–'+slotCount(S)+' 张牌编排节目。热度 = 基础热度 × 倍率；凑齐标签/类别组合，倍率会涨。没思路就点「智能编排」。'}</div>
     <div class="actions-row">
       <button class="big" ${prog.length&&!busy?'':'disabled'} onclick="MF.uiBroadcast()">开始广播（消耗 1 行动）</button>
+      <button class="hint-btn" ${!busy?'':'disabled'} onclick="MF.uiHint()">智能编排（帮我选好组合）</button>
       <button ${S.actions>0&&!busy?'':'disabled'} onclick="MF.uiRedraw()">重抽手牌（消耗 1 行动）</button>
       <button onclick="MF.uiClear()">清空选择</button>
     </div>
@@ -1014,9 +1029,13 @@ function rewardHTML(){
   const r=S.reward;
   return `<section class="panel"><h2>节目完成</h2><p class="notice">获得 ${r.coins} 收听币。选择一项奖励，或跳过换 20 收听币。</p>
   ${S.lastResult?resultHTML(S.lastResult):''}
-  <div class="reward-grid">${r.choices.map((ch,i)=>ch.kind==='card'
-    ?cardHTML(ch.cardId,{onclick:`MF.uiReward(${i})`})
-    :`<button class="relic-card" onclick="MF.uiReward(${i})"><small>遗物 · ${RAR[RELIC_BY_ID[ch.relicId].rarity].name}</small><b>${RELIC_BY_ID[ch.relicId].name}</b><span>${RELIC_BY_ID[ch.relicId].desc}</span></button>`).join('')}
+  <div class="reward-grid">${r.choices.map((ch,i)=>{
+    if(ch.kind!=='card')return `<button class="relic-card" onclick="MF.uiReward(${i})"><small>遗物 · ${RAR[RELIC_BY_ID[ch.relicId].rarity].name}</small><b>${RELIC_BY_ID[ch.relicId].name}</b><span>${RELIC_BY_ID[ch.relicId].desc}</span></button>`;
+    const deckTags={};S.deck.forEach(d=>cardOf(d).tags.forEach(t=>deckTags[t]=(deckTags[t]||0)+1));
+    const syn=CARD_BY_ID[ch.cardId].tags.reduce((a,t)=>a+(deckTags[t]||0),0);
+    const rec=syn>=6?'<p class="rec">推荐：和你现有牌库标签很搭</p>':'';
+    return `<div class="shop-item">${cardHTML(ch.cardId,{onclick:`MF.uiReward(${i})`})}${rec}</div>`;
+  }).join('')}
   </div><button class="big" onclick="MF.uiReward(-1)">跳过（+20 收听币）</button></section>`;
 }
 function shopHTML(){
@@ -1064,13 +1083,30 @@ function modalHTML(title,inner){
 function uiStart(hostId){
   const seedEl=$('#seed');const raw=seedEl?seedEl.value.trim():'';
   const seed=raw?parseInt(raw,10)>>>0:(Math.floor(Math.random()*1e9)>>>0);
-  S=newRun(hostId,seed);selected=[];meta.runs++;saveMeta();beep(440,0.2,'sine',0.06);render();
+  S=newRun(hostId,seed,selDiff);hintMsg='';selected=[];meta.runs++;saveMeta();beep(440,0.2,'sine',0.06);render();
+}
+function uiDiff(d){selDiff=d;render();}
+function uiHint(){
+  if(!S||S.phase!=='challenge'||busy)return;
+  const hand=S.hand,k=slotCount(S);let best=null;
+  const rec=(start,cur)=>{
+    if(cur.length){const r=compute(S,cur,{dry:true});
+      if(!best||r.final>best.r.final)best={cards:cur.slice(),r};}
+    if(cur.length===k)return;
+    for(let i=start;i<hand.length;i++){cur.push(hand[i]);rec(i+1,cur);cur.pop();}
+  };
+  rec(0,[]);
+  if(best){selected=best.cards.map(c=>c.uid);S.hints=(S.hints||0)+1;
+    const names=best.r.matched.map(id=>COMBO_BY_ID[id].name);
+    hintMsg='智能编排：这组预计 '+fmt(best.r.final)+' 热度'+(names.length?'，触发组合「'+names.join('、')+'」。看看它们共享了哪些标签，下次你就能自己凑了。':'。这手牌组合不多，先靠基础热度推进。')+'可以再手动调整顺序。';
+    beep(700,0.18,'triangle',0.05);}
+  render();
 }
 function uiContinue(){S=loadRun();selected=[];render();}
 function uiHome(){S=null;selected=[];render();}
 function uiMute(){muted=!muted;render();}
 function uiNode(i){
-  const type=S.mapOptions[i].type;S.lastEventMsg='';
+  const type=S.mapOptions[i].type;S.lastEventMsg='';hintMsg='';
   if((type==='normal'||type==='elite'||type==='boss')&&S.actions<=0){
     S.phase='over';S.over={win:false,reason:'节目行动耗尽，无法开始挑战。'};render();return;
   }
@@ -1131,7 +1167,7 @@ if(isBrowser){loadMeta();document.addEventListener('DOMContentLoaded',render);if
 return {CARDS,COMBOS,RELICS,BOSSES,HOSTS,EVENTS,TAGS,CARD_BY_ID,COMBO_BY_ID,RELIC_BY_ID,BOSS_BY_ID,HOST_BY_ID,
   newRun,startNode,broadcast,compute,redraw,takeReward,buyShop,applyEventChoice,restChoice,advance,matchCombo,
   handLimit,slotCount,fmt,displayName,cardOf,inst,artSVG,cardHTML,
-  uiStart,uiContinue,uiHome,uiMute,uiNode,uiToggle,uiMove,uiClear,uiRedraw,uiBroadcast,uiReward,uiBuy,
+  uiStart,uiDiff,uiHint,uiContinue,uiHome,uiMute,uiNode,uiToggle,uiMove,uiClear,uiRedraw,uiBroadcast,uiReward,uiBuy,
   uiLeaveShop,uiEvent,uiRest,uiDeck,uiCodex,uiCloseModal,
   _setState:s=>{S=s;},_getState:()=>S};
 })();
