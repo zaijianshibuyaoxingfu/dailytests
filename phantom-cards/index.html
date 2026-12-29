@@ -1,0 +1,2532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>幻牌对决 Phantom Cards</title>
+<meta name="description" content="四人卡牌自走棋：买牌、合成升星、七格站位、自动战斗。32张原创卡牌、24关单人闯关、完整图鉴，离线可玩。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0f1a;--bg2:#161a2e;--panel:#1c2138;--panel2:#232947;--line:#3a4166;
+  --gold:#e8c87a;--gold2:#b8913f;--text:#eef0ff;--muted:#9aa3c7;--red:#ff6b6b;--green:#7ed37e;
+  --frost:#5ec8e6;--flame:#ff7a45;--nature:#7ed37e;--shadow:#b48ce8;--neutral:#e8c87a;
+}
+html,body{margin:0;padding:0;background:radial-gradient(1200px 700px at 50% -10%,#26305c 0%,var(--bg) 55%);color:var(--text);
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:980px;margin:0 auto;padding:10px 10px 40px}
+.hidden{display:none!important}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 2px}
+.logo{font-size:22px;font-weight:800;letter-spacing:2px;background:linear-gradient(180deg,#ffe9b0,#c99b45);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:10px;letter-spacing:4px;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.btn{background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--text);border:1px solid var(--line);
+  border-radius:12px;padding:10px 16px;font-size:15px;font-weight:600;transition:transform .08s,border-color .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#f3d68a,#c99b45);color:#2a1f05;border-color:#ffe9b0}
+.btn.danger{background:linear-gradient(180deg,#5c2430,#3d1620);border-color:#8a3a4a}
+.btn.small{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:linear-gradient(180deg,rgba(35,41,71,.85),rgba(22,26,46,.92));border:1px solid var(--line);
+  border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.muted{color:var(--muted);font-size:13px}
+h2{margin:4px 0 10px;font-size:19px}h3{margin:10px 0 6px;font-size:15px}
+/* 主界面 */
+.hero{text-align:center;padding:34px 12px 8px}
+.hero .biglogo{font-size:52px;font-weight:900;letter-spacing:6px;line-height:1.1;
+  background:linear-gradient(180deg,#fff3cf 0%,#e8c87a 45%,#9a742f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(232,200,122,.25))}
+.hero .en{letter-spacing:8px;color:var(--muted);font-size:13px;margin-top:6px}
+.hero .tag{color:var(--muted);margin:14px auto 4px;max-width:520px;line-height:1.6;font-size:14px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:22px auto}
+.menu .btn{padding:18px 10px;font-size:17px;border-radius:16px}
+.menu .btn span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}
+.menu .btn.primary span{color:#5c4712}
+.faction-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.faction-chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;background:rgba(255,255,255,.04)}
+/* 卡牌 */
+.card{position:relative;border-radius:12px;padding:4px;user-select:none;touch-action:none;
+  background:linear-gradient(160deg,#4a5178,#232947 40%,#171c33);
+  border:1px solid #6b74a3;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+.card .inner{border-radius:9px;overflow:hidden;background:#10142a;height:100%;display:flex;flex-direction:column}
+.card .art{position:relative;flex:1;min-height:0}
+.card .art svg{width:100%;height:100%;display:block}
+.card{min-width:0}.card .namebar{display:flex;justify-content:space-between;align-items:center;gap:2px;padding:3px 5px;
+  background:linear-gradient(180deg,rgba(20,24,48,.95),rgba(12,15,32,.98));font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.card .stars{color:var(--gold);font-size:10px;letter-spacing:1px}
+.card .stats{display:flex;justify-content:space-between;padding:2px 5px 4px;background:rgba(12,15,32,.98);font-size:12px;font-weight:800}
+.card .atk{color:#ffb35c}.card .hpv{color:#ff8f8f}.card .cdv{color:var(--muted);font-weight:600;font-size:10px}
+.card .cost{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 30%,#fff3cf,#e8c87a 55%,#9a742f);color:#2a1f05;font-weight:900;font-size:14px;
+  display:flex;align-items:center;justify-content:center;border:1px solid #ffe9b0;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.card .factiontag{position:absolute;top:3px;right:3px;z-index:3;font-size:10px;padding:1px 6px;border-radius:999px;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35)}
+.card.f-frost{border-color:var(--frost)}.card.f-flame{border-color:var(--flame)}
+.card.f-nature{border-color:var(--nature)}.card.f-shadow{border-color:var(--shadow)}
+.card.f-neutral{border-color:var(--neutral)}
+.card.selected{outline:2px solid var(--gold);outline-offset:1px}
+.card.copy-target{outline:2px dashed var(--green);outline-offset:1px;animation:pulse 1s infinite}
+.card.dead{filter:grayscale(1) brightness(.5);opacity:.55}
+.card.summon-card{border-style:dashed}
+@keyframes pulse{50%{outline-offset:4px}}
+@keyframes popIn{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:popIn .35s ease}
+@keyframes fusionGlow{0%{box-shadow:0 0 0 rgba(232,200,122,0)}40%{box-shadow:0 0 34px rgba(232,200,122,.95);transform:scale(1.12)}100%{box-shadow:0 4px 14px rgba(0,0,0,.45)}}
+.fusion-anim{animation:fusionGlow .8s ease}
+@keyframes lungeR{40%{transform:translateX(14px) scale(1.05)}}
+@keyframes lungeL{40%{transform:translateX(-14px) scale(1.05)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.lunge-r{animation:lungeR .32s ease}.lunge-l{animation:lungeL .32s ease}.shake{animation:shake .3s ease}
+.float-num{position:absolute;z-index:9;font-weight:900;font-size:16px;pointer-events:none;
+  text-shadow:0 2px 6px #000;animation:floatUp 1s ease forwards;left:50%;top:18%}
+@keyframes floatUp{to{transform:translate(-50%,-44px);opacity:0}}
+.hpbar{height:7px;background:#2a0f14;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+.hpbar>i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffb35c);transition:width .3s}
+.shieldbar{height:4px;background:#12283a;border-radius:3px;overflow:hidden}
+.shieldbar>i{display:block;height:100%;background:#5ec8e6;transition:width .3s}
+/* 对战界面 */
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hud .stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:700}
+.hud .stat b{color:var(--gold);font-size:17px}
+.hud .spacer{flex:1}
+.players-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.pchip{border:1px solid var(--line);border-radius:12px;padding:7px 9px;background:rgba(255,255,255,.04);font-size:13px}
+.pchip.me{border-color:var(--gold)}
+.pchip.opp{border-color:var(--red)}
+.pchip.out{opacity:.45;filter:grayscale(.8)}
+.pchip .php{font-weight:900;color:#ff8f8f}
+.formation{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.slot{min-width:0;aspect-ratio:3/4.1;border:1.5px dashed #454e7d;border-radius:12px;position:relative;
+  display:flex;align-items:center;justify-content:center;color:#4c568a;font-size:11px;background:rgba(255,255,255,.02)}
+.slot .card{width:100%;height:100%}
+.slot.drop-hint{border-color:var(--gold);background:rgba(232,200,122,.12)}
+.slot-label{font-size:12px;color:var(--muted);margin:10px 0 5px;display:flex;justify-content:space-between;align-items:center}
+.bench{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;min-height:96px}
+.bench .card{flex:0 0 74px;height:100px}
+.bench.drop-hint{outline:2px dashed var(--gold);border-radius:12px}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shop .shop-item{display:flex;flex-direction:column;gap:6px}
+.shop .card{height:168px}
+.sellzone{border:1.5px dashed #8a3a4a;border-radius:12px;padding:10px;text-align:center;color:#ff9d9d;font-size:13px}
+.sellzone.drop-hint{background:rgba(255,107,107,.15);border-color:var(--red)}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.action-row .btn{flex:1;min-width:110px}
+.banner{background:linear-gradient(90deg,rgba(126,211,126,.18),rgba(126,211,126,.05));border:1px solid var(--green);
+  border-radius:12px;padding:10px 14px;margin:8px 0;font-weight:600}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;background:#232947;color:var(--text);
+  border:1px solid var(--gold);border-radius:12px;padding:10px 18px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);
+  animation:popIn .25s ease;max-width:92vw;text-align:center}
+/* 战斗 */
+.battle-side{margin:6px 0}
+.battle-side .slot{aspect-ratio:3/4.3}
+.vs{text-align:center;font-weight:900;letter-spacing:4px;color:var(--gold);margin:8px 0;font-size:15px}
+.battle-log{height:128px;overflow-y:auto;font-size:13px;line-height:1.65;background:rgba(0,0,0,.28);
+  border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.battle-log .lg-dmg{color:#ffb35c}.battle-log .lg-heal{color:var(--green)}.battle-log .lg-skill{color:#c9a8ff}
+.battle-log .lg-death{color:var(--red);font-weight:700}.battle-log .lg-summon{color:var(--frost)}
+/* 图鉴 */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:999px;padding:6px 13px;font-size:13px}
+.chip.on{background:var(--gold);color:#2a1f05;border-color:var(--gold);font-weight:700}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#12162c;color:var(--text);font-size:15px}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:10px}
+.codex-grid .card{height:150px;cursor:pointer}
+.detail-layout{display:grid;grid-template-columns:190px 1fr;gap:16px}
+.detail-layout .card{height:262px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.kv div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.kv b{display:block;color:var(--gold);font-size:16px}
+table.stars-table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.stars-table th,table.stars-table td{border:1px solid var(--line);padding:6px 9px;text-align:center}
+table.stars-table th{background:rgba(255,255,255,.05);color:var(--muted)}
+/* 闯关 */
+.level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.level{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.03);text-align:left;color:var(--text)}
+.level.locked{opacity:.45}
+.level .lstars{color:var(--gold);letter-spacing:2px}
+.level .lname{font-weight:700;margin:4px 0}
+/* 弹层 */
+.overlay{position:fixed;inset:0;background:rgba(5,7,16,.72);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:linear-gradient(180deg,#232947,#171c33);border:1px solid var(--line);border-bottom:none;
+  border-radius:20px 20px 0 0;width:min(680px,100%);max-height:88vh;overflow-y:auto;padding:18px;animation:sheetUp .25s ease}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
+.sheet .close-x{float:right}
+.result-big{text-align:center;font-size:34px;font-weight:900;letter-spacing:3px;margin:10px 0}
+.result-big.win{color:var(--gold)}.result-big.lose{color:var(--red)}.result-big.draw{color:var(--muted)}
+.drag-ghost{position:fixed;z-index:90;pointer-events:none;width:74px;height:100px;opacity:.9;transform:rotate(-3deg)}
+input[type=range]{width:160px;accent-color:var(--gold)}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);gap:10px;flex-wrap:wrap}
+@media (max-width:640px){
+  .hero .biglogo{font-size:40px}
+  .shop .card{height:146px}
+  .detail-layout{grid-template-columns:140px 1fr}
+  .detail-layout .card{height:196px}
+  .card .namebar{font-size:10px}
+  .card .stats{font-size:10px}
+  .players-strip{grid-template-columns:repeat(2,1fr)}
+  .menu{grid-template-columns:1fr 1fr}
+}
+@media (min-width:900px){
+  .prep-grid{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>需要启用 JavaScript 才能游玩《幻牌对决》。</noscript>
+<script>
+/* 《幻牌对决 Phantom Cards》数据配置：卡牌 / 商店概率 / 经济 / 闯关
+   数据与逻辑分离：本文件只含配置，不含战斗/UI 逻辑。
+   浏览器与 Node 共用（UMD）。 */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
+  else root.PC_DATA = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var CONFIG = {
+    startHp: 20,
+    startGold: 5,
+    roundIncome: 5,          // 第二轮起每轮基础收入；第一轮用开局金币不重复发
+    shopSize: 3,
+    formationSize: 7,
+    prepSeconds: 20,
+    tickMs: 100,
+    battleCapSeconds: 60,
+    copyCardRounds: [3, 7, 11], // 默认值：规格未定发放节奏，主聊定版
+    fusionRefund: 1,
+    // 商店费用概率（配置化）：阶段划分 1-4 前期 / 5-8 中期 / 9+ 后期
+    shopStages: [
+      { name: '前期', fromRound: 1, toRound: 4, costWeights: { 1: 45, 2: 30, 3: 15, 4: 8, 5: 2 } },
+      { name: '中期', fromRound: 5, toRound: 8, costWeights: { 1: 25, 2: 30, 3: 25, 4: 15, 5: 5 } },
+      { name: '后期', fromRound: 9, toRound: 999, costWeights: { 1: 10, 2: 20, 3: 30, 4: 25, 5: 15 } }
+    ],
+    poolCopiesPerCard: 14,   // 每位玩家独立牌池中每张卡的份数，耗尽自动补充
+    maxRounds: 40            // 安全上限，防止无限对局（正常远在此之前结束）
+  };
+
+  var FACTIONS = {
+    frost:  { name: '冰霜', color: '#5ec8e6', dark: '#123a4d', desc: '控制、减速、防御、稳定输出' },
+    flame:  { name: '烈焰', color: '#ff7a45', dark: '#4d1f10', desc: '爆发、攻击、灼烧、持续伤害' },
+    nature: { name: '自然', color: '#7ed37e', dark: '#1d4023', desc: '治疗、成长、召唤、持续强化' },
+    shadow: { name: '暗影', color: '#b48ce8', dark: '#2e1d4d', desc: '削弱、特殊机制、吸血、干扰' },
+    neutral:{ name: '中立', color: '#e8c87a', dark: '#453a1c', desc: '补充短板，跨阵营组合' }
+  };
+  var ROLES = {
+    attack: '攻击型', defense: '防御型', trick: '技巧型', summon: '召唤型', support: '辅助型'
+  };
+
+  /* 星级成长曲线：按职业差异化（起点 1.0/1.6/2.4，不同职业攻/血/技能/CD 各异） */
+  var GROWTH = {
+    attack:  { atk: [1, 1.7, 2.6], hp: [1, 1.5, 2.2], skill: [1, 1.5, 2.1], cd: [0, -0.1, -0.2] },
+    defense: { atk: [1, 1.4, 2.0], hp: [1, 1.8, 2.8], skill: [1, 1.5, 2.2], cd: [0, 0, -0.1] },
+    trick:   { atk: [1, 1.5, 2.2], hp: [1, 1.5, 2.2], skill: [1, 1.7, 2.5], cd: [0, -0.1, -0.2] },
+    summon:  { atk: [1, 1.4, 2.0], hp: [1, 1.6, 2.4], skill: [1, 1.6, 2.4], cd: [0, -0.1, -0.2] },
+    support: { atk: [1, 1.3, 1.8], hp: [1, 1.6, 2.4], skill: [1, 1.7, 2.6], cd: [0, -0.1, -0.2] }
+  };
+
+  function skill(name, trigger, desc, effects, cd) {
+    return { name: name, trigger: trigger, desc: desc, effects: effects, cd: cd || 0 };
+  }
+  function C(id, name, faction, role, cost, atk, hp, cd, motif, active, passive, story, combo, position) {
+    var g = GROWTH[role];
+    var stars = [0, 1, 2].map(function (i) {
+      return {
+        star: i + 1,
+        atk: Math.round(atk * g.atk[i]),
+        hp: Math.round(hp * g.hp[i]),
+        skillScale: g.skill[i],
+        cd: Math.max(1.2, Math.round((cd + g.cd[i]) * 10) / 10)
+      };
+    });
+    return {
+      id: id, name: name, faction: faction, role: role, cost: cost,
+      baseAtk: atk, baseHp: hp, baseCd: cd, motif: motif,
+      stars: stars, active: active, passive: passive,
+      story: story, combo: combo, position: position,
+      growthNote: '升星按' + ROLES[role] + '曲线成长：攻击×' + g.atk.join('/') +
+        '，生命×' + g.hp.join('/') + '，技能×' + g.skill.join('/') +
+        (g.cd[2] ? '，攻击CD三星' + g.cd[2] + '秒' : '') + '。永久成长在合成时继承，临时增益不继承。'
+    };
+  }
+
+  /* 效果类型（统一 EffectResolver 解析）：
+     damage 群体伤害=damage+allEnemies / heal / shield / slow / haste / silence /
+     burn(持续伤害) / atkBuff / defBuff / permGrow / tempGrow / summon /
+     counter(反击,被动onHit) / lifesteal(吸血,被动onAttack)                        */
+  var CARDS = [
+    /* ---------- 冰霜 frost ---------- */
+    C('F01','冰晶哨卫','frost','defense',1,2,12,2.5,'snowflake',
+      skill('寒气反制','onHit','受击时使攻击者减速30%，持续2秒',[{t:'slow',target:'attacker',v:0.3,dur:2}]),
+      skill('冰甲','battleStart','开战获得6点护盾并进入防御姿态（优先被攻击）',[{t:'shield',target:'self',v:6},{t:'defBuff',target:'self',dur:999}]),
+      '冻土边境的哨塔上，它已经站了三百年，雪落在肩上从不融化。','与霜语学徒相邻，治疗与护盾互补；低费后期仍可当减速墙。','阵型边缘，优先承伤'),
+    C('F02','霜语学徒','frost','support',1,3,10,2.0,'rune',
+      skill('霜语疗愈','periodic','每4秒治疗生命最低的友军5点',[{t:'heal',target:'lowestAlly',v:5}],4),
+      skill('寒意鼓舞','positional','左右相邻友军攻击+1',[{t:'atkBuff',target:'adjacentAllies',v:1,dur:999}]),
+      '她把每一句咒语都念得很轻，怕惊醒冰层下沉睡的东西。','放两名攻击型之间，相邻增益全程生效；1费后期价值不衰减。','阵型中央，两侧放输出'),
+    C('F03','极寒猎手','frost','attack',2,5,13,1.5,'bow',
+      skill('冻伤箭','onAttack','攻击使目标减速20%，持续1.5秒',[{t:'slow',target:'target',v:0.2,dur:1.5}]),
+      skill('猎手专注','onKill','击杀后永久攻击+1（本局保留，合成继承）',[{t:'permGrow',target:'self',atk:1,hp:0}]),
+      '他的箭从不瞄准心脏，只瞄准脚步——跑不掉的猎物终会倒下。','配烈焰灼烧：减速让灼烧跳满；击杀成长越打越强。','同侧对位敌方主力'),
+    C('F04','冰墙守望者','frost','defense',3,5,28,2.5,'shield',
+      skill('冰墙庇护','battleStart','开战为左右相邻友军提供10点护盾',[{t:'shield',target:'adjacentAllies',v:10}]),
+      skill('守望姿态','battleStart','进入防御姿态（优先被攻击），自身获得12点护盾',[{t:'defBuff',target:'self',dur:999},{t:'shield',target:'self',v:12}]),
+      '城墙会倒，他不会。人们说那面冰墙是他用一生冻出来的。','夹在两名脆皮核心之间，护盾+承伤双保。','核心单位相邻位'),
+    C('F05','暴雪编织者','frost','summon',4,6,22,2.0,'storm',
+      skill('编织暴雪','periodic','每6秒召唤1个冰晶碎片（占七格空位），并使全体敌人减速20%持续2秒',
+        [{t:'summon',summon:{name:'冰晶碎片',atk:5,hp:12,cd:1.5,motif:'snowflake'}},{t:'slow',target:'allEnemies',v:0.2,dur:2}],6),
+      skill('霜冻领域','battleStart','开战使全体敌人减速15%，持续3秒',[{t:'slow',target:'allEnemies',v:0.15,dur:3}]),
+      '她织的不是雪，是冬天本身。每一片雪花落下都有它的位置。','阵容留空位给召唤物；配自然召唤流铺满七格。','中后排，左右留空位'),
+    C('F06','霜冠女王','frost','attack',5,10,26,2.0,'crown',
+      skill('永冻新星','periodic','每5秒对全体敌人造成5点伤害并减速20%持续1.5秒',
+        [{t:'damage',target:'allEnemies',v:5},{t:'slow',target:'allEnemies',v:0.2,dur:1.5}],5),
+      skill('霜冠威严','onKill','击杀后永久攻击+2、生命+2（本局保留）',[{t:'permGrow',target:'self',atk:2,hp:2}]),
+      '她的王冠由第一场雪铸成，加冕那天，整个北方安静了下来。','需要防御型保护与治疗续航；成型后是团战核心。','阵型中央偏侧'),
+
+    /* ---------- 烈焰 flame ---------- */
+    C('R01','火苗精灵','flame','attack',1,5,9,1.5,'flame',
+      skill('点燃','onAttack','攻击使目标灼烧：每秒2点，持续3秒',[{t:'burn',target:'target',v:2,dur:3}]),
+      skill('余烬','onDeath','死亡时对全体敌人造成3点伤害',[{t:'damage',target:'allEnemies',v:3}]),
+      '它只有巴掌大，却总想把整片森林的冬天都烧掉。','1费灼烧源，配爆裂术士叠层；死了也不亏。','任意位置，前期主力'),
+    C('R02','熔岩盾卫','flame','defense',2,4,21,2.5,'shield',
+      skill('熔岩反击','onHit','受击反击攻击者3点伤害并使其灼烧（每秒1点，3秒）',
+        [{t:'counter',target:'attacker',v:3},{t:'burn',target:'attacker',v:1,dur:3}]),
+      skill('熔甲姿态','battleStart','进入防御姿态（优先被攻击）',[{t:'defBuff',target:'self',dur:999}]),
+      '他的盾牌从未冷却过，敌人的刀砍上去，先融化的是刀。','站边缘承伤，反击+灼烧惩罚快攻。','阵型边缘'),
+    C('R03','烈焰狂徒','flame','attack',2,8,13,1.5,'sword',
+      skill('越战越狂','onAttack','每次攻击后本场战斗攻击+1（临时成长，可叠加）',[{t:'tempGrow',target:'self',atk:1,hp:0}]),
+      skill('狂热','battleStart','开战加速20%，持续4秒',[{t:'haste',target:'self',v:0.2,dur:4}]),
+      '他说伤口是勋章，疼痛是鼓点。没人敢站在他的鼓点上。','需要护盾/治疗保他叠层；拖得越久越恐怖。','受保护的输出位'),
+    C('R04','爆裂术士','flame','trick',3,7,17,2.0,'orb',
+      skill('爆裂火球','periodic','每5秒对全体敌人造成6点伤害并灼烧（每秒2点，3秒）',
+        [{t:'damage',target:'allEnemies',v:6},{t:'burn',target:'allEnemies',v:2,dur:3}],5),
+      skill('引燃','onAttack','攻击使目标灼烧（每秒1点，2秒）',[{t:'burn',target:'target',v:1,dur:2}]),
+      '他的实验记录只有一句话：这次的爆炸比上次更圆。','群体灼烧核心，配冰霜减速让敌人站着烧。','中后排'),
+    C('R05','熔核巨像','flame','summon',4,8,32,3.0,'golem',
+      skill('熔核分裂','periodic','每7秒召唤1个熔岩小鬼（占七格空位）',
+        [{t:'summon',summon:{name:'熔岩小鬼',atk:6,hp:11,cd:1.5,motif:'flame'}}],7),
+      skill('崩塌','onDeath','死亡时召唤2个熔岩小鬼（占空位）并对全体敌人造成4点伤害',
+        [{t:'summon',summon:{name:'熔岩小鬼',atk:6,hp:11,cd:1.5,motif:'flame'},count:2},{t:'damage',target:'allEnemies',v:4}]),
+      '火山喷发那天它从岩浆里站起来，拍了拍身上的灰，决定去看看海。','留空位；死亡召唤让对手扣血计算占便宜（召唤物不计扣血）。','前排，左右留空位'),
+    C('R06','炎龙祭司','flame','support',5,10,30,2.0,'dragon',
+      skill('龙炎赐福','periodic','每6秒对全体敌人造成8点伤害，治疗全体友军6点',
+        [{t:'damage',target:'allEnemies',v:8},{t:'heal',target:'allAllies',v:6}],6),
+      skill('炎龙血脉','onAttack','攻击吸血30%',[{t:'lifesteal',v:0.3}]),
+      '她侍奉的炎龙早已沉睡，但龙息仍借她的手降临战场。','攻守一体的后期核心，配防御型站位更稳。','阵型中央'),
+
+    /* ---------- 自然 nature ---------- */
+    C('N01','苔原幼苗','nature','support',1,3,11,2.0,'sprout',
+      skill('萌芽','periodic','每4秒治疗左右相邻友军5点',[{t:'heal',target:'adjacentAllies',v:5}],4),
+      skill('扎根生长','onFuse','合成时永久生命+4（本局保留）',[{t:'permGrow',target:'self',atk:0,hp:4}]),
+      '它不知道自己会长成什么，只知道每天向阳多一寸。','1费相邻治疗，合成还涨血；夹在两个前排之间。','两名前排之间'),
+    C('N02','藤蔓守卫','nature','defense',2,5,24,2.5,'vine',
+      skill('藤蔓缠绕','onHit','受击使攻击者减速20%持续2秒，自身回复3点生命',
+        [{t:'slow',target:'attacker',v:0.2,dur:2},{t:'heal',target:'self',v:3}]),
+      skill('荆棘姿态','battleStart','进入防御姿态（优先被攻击），获得8点护盾',
+        [{t:'defBuff',target:'self',dur:999},{t:'shield',target:'self',v:8}]),
+      '森林的门没有锁，只有它。想过去的人都要先学会慢下来。','边缘承伤+自疗，克制快攻。','阵型边缘'),
+    C('N03','鹿灵射手','nature','trick',2,7,13,1.5,'deer',
+      skill('林间疾风','positional','左右相邻友军加速15%',[{t:'haste',target:'adjacentAllies',v:0.15,dur:999}]),
+      skill('灵鹿之息','onAttack','攻击后回复自身2点生命',[{t:'heal',target:'self',v:2}]),
+      '箭离弦时，林间所有的叶子都替她让开了路。','放两名慢攻核心之间，加速收益最大。','慢攻核心之间'),
+    C('N04','孢子召唤师','nature','summon',3,6,19,2.0,'mushroom',
+      skill('播撒孢子','periodic','每5秒召唤1个孢子仆从（占七格空位）',
+        [{t:'summon',summon:{name:'孢子仆从',atk:5,hp:13,cd:2.0,motif:'mushroom'}}],5),
+      skill('共生','battleStart','开战召唤1个孢子仆从（占空位）',
+        [{t:'summon',summon:{name:'孢子仆从',atk:5,hp:13,cd:2.0,motif:'mushroom'}}]),
+      '他咳嗽一声，整片空地就开满了小小的伞。','召唤流中坚，阵容别塞满，留2个空位。','中排，留空位'),
+    C('N05','古树长老','nature','support',4,6,32,2.5,'tree',
+      skill('年轮庇佑','periodic','每6秒治疗全体友军8点，全体友军攻击+1（本场）',
+        [{t:'heal',target:'allAllies',v:8},{t:'tempGrow',target:'allAllies',atk:1,hp:0}],6),
+      skill('深根','battleStart','开战获得15点护盾',[{t:'shield',target:'self',v:15}]),
+      '它记得每一场雨的名字。年轻人打架时，它只负责让大家活下去。','长线阵容发动机，配召唤物全场受益。','阵型中央'),
+    C('N06','森罗母树','nature','summon',5,9,38,3.0,'tree',
+      skill('孕育树人','periodic','每6秒召唤1个小树人（占七格空位）并治疗全体友军6点',
+        [{t:'summon',summon:{name:'小树人',atk:7,hp:18,cd:2.5,motif:'tree'}},{t:'heal',target:'allAllies',v:6}],6),
+      skill('万木同春','positional','左右相邻友军攻击+2、生命上限在本场+6',
+        [{t:'atkBuff',target:'adjacentAllies',v:2,dur:999},{t:'tempGrow',target:'adjacentAllies',atk:0,hp:6}]),
+      '整片森林都是她的孩子，包括那些拿着斧头来的——她也照样给他们遮荫。','召唤+光环双核，左右放主力吃增益。','阵型中央，留空位'),
+
+    /* ---------- 暗影 shadow ---------- */
+    C('S01','影子窃贼','shadow','trick',1,4,9,1.5,'mask',
+      skill('窃取锋芒','onAttack','攻击偷取目标1点攻击（本场，目标-1自身+1）',
+        [{t:'tempGrow',target:'target',atk:-1,hp:0},{t:'tempGrow',target:'self',atk:1,hp:0}]),
+      skill('暗巷步法','battleStart','开战加速25%，持续3秒',[{t:'haste',target:'self',v:0.25,dur:3}]),
+      '他偷过金币、王冠和一句没说出口的告白。最值钱的是最后一件。','1费削弱核心，专盯对位高攻单位。','对位敌方高攻'),
+    C('S02','暮色刺客','shadow','attack',2,6,12,1.5,'dagger',
+      skill('饮血刃','onAttack','攻击吸血30%',[{t:'lifesteal',v:0.3}]),
+      skill('暮色收割','onKill','击杀后永久攻击+1（本局保留）',[{t:'permGrow',target:'self',atk:1,hp:0}]),
+      '黄昏是她上班的时间。夜幕落下时，账本已经结清。','吸血续航+击杀成长，配护盾防集火。','同侧对位脆皮'),
+    C('S03','噬魂巫医','shadow','support',3,6,19,2.0,'skull',
+      skill('噬魂仪式','periodic','每5秒对生命最低的敌人造成8点伤害，治疗生命最低的友军8点',
+        [{t:'damage',target:'lowestEnemy',v:8},{t:'heal',target:'lowestAlly',v:8}],5),
+      skill('魂火','onAttack','攻击吸血25%',[{t:'lifesteal',v:0.25}]),
+      '他的药方只有一味：把别人的命，煎给自己人喝。','攻守转换枢纽，残局收割+抬血。','中后排'),
+    C('S04','暗幕守卫','shadow','defense',3,5,28,2.5,'shield',
+      skill('暗幕反击','onHit','受击使攻击者沉默2秒（无法触发技能）',
+        [{t:'silence',target:'attacker',dur:2}]),
+      skill('暗幕姿态','battleStart','进入防御姿态（优先被攻击），获得10点护盾',
+        [{t:'defBuff',target:'self',dur:999},{t:'shield',target:'self',v:10}]),
+      '他守的不是门，是门后那件不能被看见的东西。','沉默克制技能核心，站边缘承伤。','阵型边缘'),
+    C('S05','虚空编织者','shadow','summon',4,6,21,2.0,'void',
+      skill('虚空帷幕','periodic','每7秒使全体敌人沉默1.5秒并减速15%持续2秒',
+        [{t:'silence',target:'allEnemies',dur:1.5},{t:'slow',target:'allEnemies',v:0.15,dur:2}],7),
+      skill('影子残响','onDeath','死亡时召唤1个虚空影（占空位）',
+        [{t:'summon',summon:{name:'虚空影',atk:8,hp:14,cd:1.5,motif:'void'}}]),
+      '她把虚空织成布，又把布裁成夜晚。星星是布上的破洞。','群体干扰核心，克制技能流与召唤流。','中后排'),
+    C('S06','夜幕君王','shadow','attack',5,11,27,2.0,'crown',
+      skill('君王之噬','onAttack','攻击吸血45%',
+        [{t:'lifesteal',v:0.45}]),
+      skill('夜幕加冕','onKill','击杀后永久攻击+2（本局保留）',[{t:'permGrow',target:'self',atk:2,hp:0}]),
+      '他的王座在所有影子的交汇处。臣民们从未见过他，但都怕黑。','吸血站桩核心，需要防御型分担火力。','阵型中央偏侧'),
+
+    /* ---------- 中立 neutral ---------- */
+    C('U01','旅人剑客','neutral','attack',1,6,11,2.0,'sword',
+      skill('游历剑术','onFuse','合成时永久攻击+2（本局保留）',[{t:'permGrow',target:'self',atk:2,hp:0}]),
+      skill('风餐露宿','battleStart','开战获得4点护盾',[{t:'shield',target:'self',v:4}]),
+      '他的剑鞘上刻满地名，唯独没有家乡那一个。','1费合成收益高，前期凑对子不亏。','任意位置'),
+    C('U02','铁匠学徒','neutral','support',1,3,12,2.5,'hammer',
+      skill('淬火','positional','左右相邻友军攻击+1',[{t:'atkBuff',target:'adjacentAllies',v:1,dur:999}]),
+      skill('修补','periodic','每5秒为生命最低的友军提供6点护盾',[{t:'shield',target:'lowestAlly',v:6}],5),
+      '师傅说好铁要千锤百炼，他说那先从自己的耐心开始。','1费光环+护盾，后期夹在双核心之间仍有价值。','双核心之间'),
+    C('U03','巡夜人','neutral','defense',2,5,21,2.5,'lantern',
+      skill('更鼓反击','onHit','受击反击攻击者2点伤害',[{t:'counter',target:'attacker',v:2}]),
+      skill('巡夜姿态','battleStart','进入防御姿态（优先被攻击），获得6点护盾',
+        [{t:'defBuff',target:'self',dur:999},{t:'shield',target:'self',v:6}]),
+      '他敲的不是更鼓，是整座城的心跳。','通用坦克，任何阵容都能塞。','阵型边缘'),
+    C('U04','炼金师','neutral','trick',2,5,14,2.0,'flask',
+      skill('不稳定药剂','periodic','每4秒使一名随机友军本场攻击+2，并治疗其4点',
+        [{t:'tempGrow',target:'randomAlly',atk:2,hp:0},{t:'heal',target:'randomAlly',v:4}],4),
+      skill('试剂溅射','onDeath','死亡时治疗全体友军5点',[{t:'heal',target:'allAllies',v:5}]),
+      '他的实验室爆炸过七次，第八次他学会了先写遗嘱再调配。','随机强化，长线阵容收益高。','中后排'),
+    C('U05','佣兵队长','neutral','attack',3,9,21,2.0,'banner',
+      skill('冲锋号令','positional','左右相邻友军加速12%、攻击+1',
+        [{t:'haste',target:'adjacentAllies',v:0.12,dur:999},{t:'atkBuff',target:'adjacentAllies',v:1,dur:999}]),
+      skill('身先士卒','onAttack','每次攻击后本场攻击+1（临时成长）',[{t:'tempGrow',target:'self',atk:1,hp:0}]),
+      '他卖命，但从不卖队友。这是他开价最高的理由。','站位光环核心，左右放攻击型。','攻击型之间'),
+    C('U06','机关师','neutral','summon',3,6,18,2.0,'gear',
+      skill('部署炮塔','battleStart','开战召唤1座机关炮塔（占七格空位）',
+        [{t:'summon',summon:{name:'机关炮塔',atk:7,hp:16,cd:2.0,motif:'gear'}}]),
+      skill('紧急维修','periodic','每6秒治疗全体召唤物与自身6点（治疗全体友军5点）',
+        [{t:'heal',target:'allAllies',v:5}],6),
+      '她相信万物皆可修理，包括人心——只是零件比较难找。','开战即多一个单位，留空位；召唤物不计扣血。','中排，留空位'),
+    C('U07','圣光修女','neutral','support',4,6,26,2.0,'halo',
+      skill('圣光涌泉','periodic','每5秒治疗生命最低的友军16点并为其提供8点护盾',
+        [{t:'heal',target:'lowestAlly',v:16},{t:'shield',target:'lowestAlly',v:8}],5),
+      skill('安魂','battleStart','开战治疗全体友军4点',[{t:'heal',target:'allAllies',v:4}]),
+      '她祈祷时从不闭眼——要看着每一个人，确保没人掉队。','单点抬血天花板，保核心专用。','核心相邻位'),
+    C('U08','星图贤者','neutral','trick',5,11,28,2.0,'star',
+      skill('星陨','periodic','每6秒对全体敌人造成9点伤害，治疗全体友军5点',
+        [{t:'damage',target:'allEnemies',v:9},{t:'heal',target:'allAllies',v:5}],6),
+      skill('星图指引','positional','左右相邻友军加速15%',[{t:'haste',target:'adjacentAllies',v:0.15,dur:999}]),
+      '他说命运是星图，但星图可以重画。代价是先活过今晚。','后期全能核心，配慢攻大核加速。','慢攻核心之间')
+  ];
+
+  var CARD_MAP = {};
+  CARDS.forEach(function (c) { CARD_MAP[c.id] = c; });
+
+  /* ---------- 单人闯关：4 章 × 6 关 ----------
+     enemy: [cardId, star, slot]；budget 构筑金币；copyCards 复制卡数量；
+     modifier 敌方特殊规则（数据化，战斗引擎解析） */
+  function L(chapter, idx, name, budget, enemy, rule, goal, tip, reward, unlock, copyCards, modifier) {
+    return { id: 'c' + chapter + '-' + idx, chapter: chapter, idx: idx, name: name, budget: budget,
+      enemy: enemy, rule: rule, goal: goal, tip: tip, reward: reward, unlock: unlock,
+      copyCards: copyCards || 0, modifier: modifier || null };
+  }
+  var CHAPTERS = [
+    { n: 1, name: '第一章 · 基础试炼', desc: '教学购买、出售、合成、基础攻击' },
+    { n: 2, name: '第二章 · 阵营交锋', desc: '教学职业定位、阵营组合、站位' },
+    { n: 3, name: '第三章 · 秘术觉醒', desc: '教学永久成长、临时Buff、复制卡' },
+    { n: 4, name: '第四章 · 召唤之战', desc: '教学召唤物、七格空间、复杂技能联动' }
+  ];
+  var CAMPAIGN = [
+    L(1,1,'第一课：买下你的第一张牌',6,[['U01',1,3]],'用预算金币在商店买牌、上场7格内，击败敌方。','击败敌方阵容','商店买一张会全刷三张；先凑满上场人数。','首通奖励：星尘×10','解锁图鉴筛选',0),
+    L(1,2,'合成的力量',9,[['R01',1,2],['R01',1,4]],'两张相同一星合成二星并返还1金币。','击败敌方阵容','买到对子就合成，返还的金币继续买牌。','首通奖励：星尘×10','解锁合成提示',0),
+    L(1,3,'出售止损',10,[['F01',1,1],['U01',1,3],['R01',1,5]],'出售返还=累计成本-1；1费卡出售返还0。','击败敌方阵容','刷到更强的牌时，卖掉弱牌回笼金币。','首通奖励：星尘×15','解锁出售区',0),
+    L(1,4,'坦克在前',12,[['U03',1,0],['R03',1,3],['F02',1,6]],'防御型优先被攻击，站边缘承伤。','击败敌方阵容','把防御型放两端，输出放中间。','首通奖励：星尘×15','解锁站位提示',0),
+    L(1,5,'灼烧与减速',14,[['R02',1,0],['R04',1,3],['F02',1,6]],'灼烧持续掉血，减速拖慢攻击。','击败敌方阵容','冰霜减速+烈焰灼烧是经典组合。','首通奖励：星尘×20','解锁冰霜/烈焰图鉴',0),
+    L(1,6,'基础试炼·终考',16,[['F04',1,1],['R03',1,3],['S02',1,5],['N01',1,6]],'综合运用购买、合成、站位。','击败敌方阵容','优先合成二星核心，别把金币留着过夜。','首通奖励：星尘×30','解锁第二章',0),
+    L(2,1,'冰霜防线',16,[['F01',2,0],['F04',1,3],['F03',1,6]],'敌方冰霜阵容：护盾与减速。','击败敌方阵容','用爆发和灼烧穿透护盾，别和冰墙耗。','首通奖励：星尘×20','解锁阵营筛选',0),
+    L(2,2,'烈焰狂潮',17,[['R01',2,1],['R04',1,3],['R03',1,5]],'敌方群体灼烧，拖久必输。','击败敌方阵容','带治疗或速攻，抢在灼烧跳满前解决。','首通奖励：星尘×20','解锁职业筛选',0),
+    L(2,3,'自然生机',18,[['N02',2,0],['N05',1,3],['N03',1,6]],'敌方持续治疗与强化。','击败敌方阵容','沉默或集火治疗核心，别打坦克。','首通奖励：星尘×25','解锁自然图鉴',0),
+    L(2,4,'暗影突袭',19,[['S01',2,1],['S02',2,3],['S04',1,5]],'敌方偷攻、吸血、沉默。','击败敌方阵容','护盾保核心，站位避开对位偷攻。','首通奖励：星尘×25','解锁暗影图鉴',0),
+    L(2,5,'站位学',20,[['U05',2,3],['R03',2,2],['F03',2,4],['U02',1,0]],'敌方相邻光环拉满。','击败敌方阵容','你的光环卡也要夹在双输出之间。','首通奖励：星尘×30','解锁光环提示',0),
+    L(2,6,'阵营交锋·终考',22,[['F04',2,0],['R04',2,2],['N05',1,4],['S02',2,6]],'四阵营混编敌阵。','击败敌方阵容','中立卡补短板，圣光修女保核心。','首通奖励：星尘×40','解锁第三章',0),
+    L(3,1,'永久成长',20,[['F03',2,1],['S02',2,5],['U03',2,3]],'击杀成长本局保留、合成继承。','击败敌方阵容','让成长型卡牌拿到击杀，越打越强。','首通奖励：星尘×25','解锁成长说明',0),
+    L(3,2,'临时增益',21,[['R03',2,3],['U04',2,1],['N01',2,5]],'临时成长只在本场有效。','击败敌方阵容','叠层型敌人要速杀，别给它时间。','首通奖励：星尘×25','解锁Buff图标',0),
+    L(3,3,'复制卡初体验',18,[['F04',2,0],['R04',2,3],['F02',2,6]],'本关发放1张复制卡：复制任意己方普通卡（继承星级，不继承永久成长）。','击败敌方阵容','复制你最强的二星核心，立刻多一个主力。','首通奖励：星尘×30','解锁复制卡',1),
+    L(3,4,'复制三星',24,[['U05',2,3],['R03',2,2],['S03',2,4],['U02',2,6]],'复制三星仍是三星；复制卡成本0，出售不套利。','击败敌方阵容','先合成三星再复制，收益最大。','首通奖励：星尘×35','解锁复制技巧',1),
+    L(3,5,'沉默与反制',25,[['S05',1,3],['S04',2,0],['S02',2,6],['S01',2,1]],'敌方群体沉默克制技能流。','击败敌方阵容','靠普攻与站位光环打，别全押技能。','首通奖励：星尘×35','解锁反制提示',1),
+    L(3,6,'秘术觉醒·终考',27,[['F06',1,3],['F04',2,0],['F02',2,6],['F05',1,5]],'霜冠女王坐镇，溅射+减速。','击败敌方阵容','复制你的核心集火女王，治疗跟上。','首通奖励：星尘×50','解锁第四章',1),
+    L(4,1,'召唤入门',22,[['N04',2,3],['N02',2,0],['N01',2,6]],'召唤物占七格空位，死亡释放格子。','击败敌方阵容','你的阵容也要留空位给召唤物。','首通奖励：星尘×30','解锁召唤说明',1),
+    L(4,2,'七格之争',24,[['U06',2,1],['N04',2,5],['U03',2,3],['U04',2,6]],'双方都在抢七格空间。','击败敌方阵容','召唤流别塞满七格，留2个空位。','首通奖励：星尘×35','解锁空间提示',1),
+    L(4,3,'熔核崩塌',26,[['R05',2,3],['R02',2,0],['R04',2,6]],'熔核巨像死亡召唤2个小鬼。','击败敌方阵容','召唤物不计扣血，但会打人——群体伤害清场。','首通奖励：星尘×40','解锁清场提示',1),
+    L(4,4,'森罗万象',28,[['N06',1,3],['N05',2,1],['N04',2,5],['N02',2,0]],'母树持续召唤+治疗。','击败敌方阵容','速攻或沉默母树，拖入后期必输。','首通奖励：星尘×45','解锁终局提示',2),
+    L(4,5,'虚空帷幕',30,[['S05',2,3],['S06',1,5],['S04',2,0],['S03',2,6]],'群体沉默+吸血君王。','击败敌方阵容','复制核心双核输出，护盾防集火。','首通奖励：星尘×50','解锁双核打法',2),
+    L(4,6,'召唤之战·终考',34,[['N06',2,3],['R06',1,1],['F06',1,5],['U07',2,6]],'三大核心同场，机制拉满。','击败敌方阵容','预算充足：合成三星核心+复制，站位光环拉满。','首通奖励：星尘×80','解锁称号「幻牌大师」',2)
+  ];
+
+  return {
+    CONFIG: CONFIG, FACTIONS: FACTIONS, ROLES: ROLES, GROWTH: GROWTH,
+    CARDS: CARDS, CARD_MAP: CARD_MAP, CHAPTERS: CHAPTERS, CAMPAIGN: CAMPAIGN
+  };
+});
+
+/* 《幻牌对决 Phantom Cards》核心逻辑：经济/商店/合成/复制/站位/召唤/
+   目标选择/技能效果/确定性战斗/匹配/AI/对局。逻辑与 UI 分离，Node 可直接测试。 */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./data.js'));
+  else root.PC_CORE = factory(root.PC_DATA);
+})(typeof self !== 'undefined' ? self : this, function (DATA) {
+  'use strict';
+  var CONFIG = DATA.CONFIG, CARDS = DATA.CARDS, CARD_MAP = DATA.CARD_MAP;
+
+  /* ---------------- RNG（可记录种子、独立随机状态） ---------------- */
+  function hashSeed(s) {
+    s = String(s); var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function RNG(seed) { this.state = hashSeed(seed) || 1; this.seed = String(seed); }
+  RNG.prototype.next = function () {
+    this.state = (this.state + 0x6D2B79F5) >>> 0;
+    var t = this.state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  RNG.prototype.int = function (n) { return Math.floor(this.next() * n); };
+  RNG.prototype.pick = function (arr) { return arr[this.int(arr.length)]; };
+
+  var uidCounter = 1;
+  function nextUid() { return 'u' + (uidCounter++); }
+
+  /* ---------------- 卡牌实例 ----------------
+     基础属性(星级) / 永久成长(permAtk,permHp) / 临时增益(仅战斗单位内) 三者分开存储 */
+  function makeInstance(cardId, star, cost, opts) {
+    opts = opts || {};
+    return {
+      uid: nextUid(), cardId: cardId, star: star || 1,
+      permAtk: opts.permAtk || 0, permHp: opts.permHp || 0,
+      cost: cost || 0, isCopy: !!opts.isCopy, isSummon: false
+    };
+  }
+  function cardOf(inst) { return CARD_MAP[inst.cardId]; }
+  function instanceStats(inst) {
+    var c = cardOf(inst), s = c.stars[inst.star - 1];
+    return { atk: s.atk + inst.permAtk, hp: s.hp + inst.permHp, cd: s.cd, skillScale: s.skillScale };
+  }
+  function instancePower(inst) {
+    var st = instanceStats(inst), c = cardOf(inst);
+    var skillVal = c.cost * 2.2 + (c.role === 'summon' ? 4 : 0) + (c.role === 'support' ? 3.5 : 0) +
+      (c.role === 'defense' ? 3 : 0) + (c.role === 'trick' ? 2 : 0);
+    return st.atk * 1.15 + st.hp * 0.45 + skillVal + (inst.star - 1) * 3;
+  }
+
+  /* ---------------- EconomyManager：所有金币变化统一入口 ---------------- */
+  var EconomyManager = {
+    change: function (player, delta, reason, log) {
+      player.gold += delta;
+      if (player.gold < 0) player.gold = 0; // 防御：正常流程不会发生，测试会校验购买前余额
+      if (log) log.push({ type: 'gold', player: player.id, delta: delta, reason: reason, balance: player.gold });
+      return player.gold;
+    },
+    canAfford: function (player, amount) { return player.gold >= amount; }
+  };
+
+  /* ---------------- 玩家 ---------------- */
+  function createPlayer(id, name, opts) {
+    opts = opts || {};
+    var pool = {};
+    CARDS.forEach(function (c) { pool[c.id] = CONFIG.poolCopiesPerCard; });
+    return {
+      id: id, name: name, isBot: !!opts.isBot,
+      difficulty: opts.difficulty || 'normal', style: opts.style || 'mixed',
+      hp: CONFIG.startHp, gold: CONFIG.startGold, alive: true, rank: null, elimRound: null,
+      formation: [null, null, null, null, null, null, null], bench: [],
+      copyCards: 0, pool: pool, rng: new RNG(opts.seed || (id + '-pool')),
+      shop: [], lastBye: false,
+      stats: { buys: 0, sells: 0, fusions: 0, copies: 0, wins: 0, losses: 0, draws: 0, byes: 0, goldEarned: 0, goldSpent: 0 }
+    };
+  }
+  function allInstances(player) {
+    return player.formation.filter(Boolean).concat(player.bench);
+  }
+  function findInstance(player, uid) {
+    var all = allInstances(player);
+    for (var i = 0; i < all.length; i++) if (all[i].uid === uid) return all[i];
+    return null;
+  }
+  function removeInstance(player, uid) {
+    for (var i = 0; i < 7; i++) if (player.formation[i] && player.formation[i].uid === uid) {
+      var f = player.formation[i]; player.formation[i] = null; return f;
+    }
+    for (var j = 0; j < player.bench.length; j++) if (player.bench[j].uid === uid) {
+      return player.bench.splice(j, 1)[0];
+    }
+    return null;
+  }
+
+  /* ---------------- ShopManager：三卡、买后全刷、禁止主动刷新、独立牌池 ---------------- */
+  function stageForRound(round) {
+    for (var i = 0; i < CONFIG.shopStages.length; i++) {
+      var s = CONFIG.shopStages[i];
+      if (round >= s.fromRound && round <= s.toRound) return s;
+    }
+    return CONFIG.shopStages[CONFIG.shopStages.length - 1];
+  }
+  var ShopManager = {
+    stageForRound: stageForRound,
+    drawOne: function (player, round) {
+      var weights = stageForRound(round).costWeights;
+      var total = 0, costs = Object.keys(weights);
+      costs.forEach(function (k) { total += weights[k]; });
+      var roll = player.rng.next() * total, cost = 1;
+      for (var i = 0; i < costs.length; i++) {
+        roll -= weights[costs[i]];
+        if (roll <= 0) { cost = Number(costs[i]); break; }
+      }
+      var candidates = CARDS.filter(function (c) { return c.cost === cost; });
+      var available = candidates.filter(function (c) { return player.pool[c.id] > 0; });
+      if (!available.length) { // 牌池该费用耗尽：补充该玩家可抽集合，保持费用分布
+        candidates.forEach(function (c) { player.pool[c.id] = CONFIG.poolCopiesPerCard; });
+        available = candidates;
+      }
+      var picked = available[player.rng.int(available.length)];
+      player.pool[picked.id]--;
+      return picked.id;
+    },
+    refreshAfterBuy: function (player, round) {
+      player.shop = [this.drawOne(player, round), this.drawOne(player, round), this.drawOne(player, round)];
+      return player.shop;
+    },
+    /* 规则：不允许主动花费金币刷新商店 */
+    manualRefresh: function () { return { ok: false, error: '规则禁止主动刷新商店：购买一张后商店自动全刷' }; },
+    buy: function (player, shopIndex, round, log) {
+      if (shopIndex < 0 || shopIndex >= player.shop.length) return { ok: false, error: '商店位置无效' };
+      var cardId = player.shop[shopIndex];
+      var card = CARD_MAP[cardId];
+      if (!card) return { ok: false, error: '无效卡牌' };
+      if (!EconomyManager.canAfford(player, card.cost)) return { ok: false, error: '金币不足' };
+      EconomyManager.change(player, -card.cost, 'buy:' + cardId, log);
+      player.stats.buys++; player.stats.goldSpent += card.cost;
+      var inst = makeInstance(cardId, 1, card.cost);
+      player.bench.push(inst);
+      if (log) log.push({ type: 'buy', player: player.id, cardId: cardId, cost: card.cost, uid: inst.uid });
+      // 另外两张消失，立即全刷三张
+      this.refreshAfterBuy(player, round);
+      var fusions = FusionManager.tryAutoFuse(player, log);
+      return { ok: true, instance: inst, fusions: fusions };
+    },
+    sell: function (player, uid, log) {
+      var inst = findInstance(player, uid);
+      if (!inst) return { ok: false, error: '找不到该卡牌' };
+      if (inst.isSummon) return { ok: false, error: '召唤物不能出售' };
+      var refund = Math.max(0, inst.cost - 1);
+      removeInstance(player, uid);
+      EconomyManager.change(player, refund, 'sell:' + inst.cardId, log);
+      player.stats.sells++;
+      if (log) log.push({ type: 'sell', player: player.id, cardId: inst.cardId, refund: refund, uid: uid });
+      return { ok: true, refund: refund }; // 出售不触发商店刷新/合成
+    }
+  };
+
+  /* ---------------- FusionManager：合成升星、返还1金（只返一次）、继承永久成长 ---------------- */
+  var FusionManager = {
+    tryAutoFuse: function (player, log) {
+      var events = [], guard = 0;
+      while (guard++ < 50) {
+        var all = allInstances(player), pair = null;
+        for (var i = 0; i < all.length && !pair; i++) {
+          if (all[i].star >= 3) continue;
+          for (var j = i + 1; j < all.length; j++) {
+            if (all[j].cardId === all[i].cardId && all[j].star === all[i].star) { pair = [all[i], all[j]]; break; }
+          }
+        }
+        if (!pair) break;
+        var a = pair[0], b = pair[1];
+        var slotA = player.formation.indexOf(a), slotB = player.formation.indexOf(b);
+        var keepSlot = slotA >= 0 ? slotA : slotB;
+        removeInstance(player, a.uid); removeInstance(player, b.uid);
+        var fused = makeInstance(a.cardId, a.star + 1, a.cost + b.cost, {
+          permAtk: a.permAtk + b.permAtk, permHp: a.permHp + b.permHp
+        });
+        // 合成触发技能（onFuse 永久成长）
+        var card = CARD_MAP[a.cardId];
+        [card.active, card.passive].forEach(function (sk) {
+          if (sk && sk.trigger === 'onFuse') {
+            sk.effects.forEach(function (e) {
+              if (e.t === 'permGrow') {
+                fused.permAtk += Math.round((e.atk || 0) * card.stars[fused.star - 1].skillScale);
+                fused.permHp += Math.round((e.hp || 0) * card.stars[fused.star - 1].skillScale);
+              }
+            });
+          }
+        });
+        if (keepSlot >= 0 && !player.formation[keepSlot]) player.formation[keepSlot] = fused;
+        else player.bench.push(fused);
+        EconomyManager.change(player, CONFIG.fusionRefund, 'fusion:' + a.cardId, log);
+        player.stats.fusions++;
+        var ev = { type: 'fusion', player: player.id, cardId: a.cardId, star: fused.star, uid: fused.uid, refund: CONFIG.fusionRefund };
+        events.push(ev); if (log) log.push(ev);
+      }
+      return events;
+    }
+  };
+
+  /* ---------------- CopyCardManager：复制卡 ---------------- */
+  var CopyCardManager = {
+    use: function (player, targetUid, log) {
+      if (player.copyCards <= 0) return { ok: false, error: '没有复制卡' };
+      var target = findInstance(player, targetUid);
+      if (!target) return { ok: false, error: '只能复制己方普通卡牌（上场/备战区）' };
+      if (target.isSummon) return { ok: false, error: '不能复制召唤物' };
+      player.copyCards--;
+      // 继承身份与星级；不继承永久成长/临时Buff/战斗状态；成本0防套利
+      var copy = makeInstance(target.cardId, target.star, 0, { isCopy: true });
+      player.bench.push(copy);
+      player.stats.copies++;
+      if (log) log.push({ type: 'copy', player: player.id, cardId: target.cardId, star: target.star, uid: copy.uid });
+      var fusions = FusionManager.tryAutoFuse(player, log);
+      return { ok: true, instance: copy, fusions: fusions };
+    }
+  };
+
+  /* ---------------- FormationManager / SummonManager ---------------- */
+  var FormationManager = {
+    place: function (player, uid, slot) {
+      if (slot < 0 || slot > 6) return { ok: false, error: '位置超出七格' };
+      var inst = findInstance(player, uid);
+      if (!inst) return { ok: false, error: '找不到卡牌' };
+      var fromSlot = player.formation.indexOf(inst);
+      var occupant = player.formation[slot];
+      if (fromSlot >= 0) player.formation[fromSlot] = null;
+      else player.bench = player.bench.filter(function (x) { return x.uid !== uid; });
+      if (occupant && occupant.uid !== uid) {
+        if (fromSlot >= 0) player.formation[fromSlot] = occupant; // 交换
+        else player.bench.push(occupant); // 顶回备战区
+      }
+      player.formation[slot] = inst;
+      return { ok: true };
+    },
+    toBench: function (player, uid) {
+      var inst = removeInstance(player, uid);
+      if (!inst) return { ok: false, error: '找不到卡牌' };
+      player.bench.push(inst);
+      return { ok: true };
+    },
+    autoArrange: function (player, leaveEmptyForSummon) {
+      var all = allInstances(player).slice().sort(function (x, y) { return instancePower(y) - instancePower(x); });
+      var summoners = all.filter(function (i) { return cardOf(i).role === 'summon'; }).length;
+      var slotsToFill = 7;
+      if (leaveEmptyForSummon && summoners > 0 && all.length > 5) slotsToFill = Math.max(5, 7 - Math.min(2, summoners));
+      var chosen = all.slice(0, slotsToFill);
+      // 阵容多样性：若拥有防御/辅助且不在首发，用最弱首发交换（机器人与一键布阵共用）
+      ['defense', 'support'].forEach(function (role) {
+        var best = all.filter(function (i) { return cardOf(i).role === role; })[0];
+        if (best && chosen.indexOf(best) < 0 && chosen.length >= 5) {
+          var weakest = chosen.slice().sort(function (x, y) { return instancePower(x) - instancePower(y); })[0];
+          if (instancePower(best) > instancePower(weakest) * 0.72) {
+            chosen[chosen.indexOf(weakest)] = best;
+          }
+        }
+      });
+      var rest = all.filter(function (i) { return chosen.indexOf(i) < 0; });
+      // 站位：防御型放两端，辅助/技巧居中，攻击型居中偏侧，召唤型中排
+      var defenses = chosen.filter(function (i) { return cardOf(i).role === 'defense'; });
+      var supports = chosen.filter(function (i) { return ['support', 'trick'].indexOf(cardOf(i).role) >= 0; });
+      var others = chosen.filter(function (i) { return defenses.indexOf(i) < 0 && supports.indexOf(i) < 0; });
+      var order = [0, 6, 3, 2, 4, 1, 5]; // 填充顺序
+      var formation = [null, null, null, null, null, null, null];
+      var queue = defenses.concat(supports).concat(others);
+      // 防御优先占两端：手动映射
+      var posQueue = [];
+      if (defenses.length) posQueue.push(0);
+      if (defenses.length > 1) posQueue.push(6);
+      order.forEach(function (p) { if (posQueue.indexOf(p) < 0) posQueue.push(p); });
+      queue.forEach(function (inst, i) { if (i < posQueue.length) formation[posQueue[i]] = inst; });
+      player.formation = formation;
+      player.bench = rest;
+      return formation;
+    }
+  };
+
+  var SummonManager = {
+    /* 优先召唤者相邻空位（左右都有优先左），无相邻找最近空位，无空位失败 */
+    findSlot: function (slots, summonerSlot) {
+      var left = summonerSlot - 1, right = summonerSlot + 1;
+      if (left >= 0 && !slots[left]) return left;
+      if (right <= 6 && !slots[right]) return right;
+      for (var d = 2; d <= 6; d++) {
+        if (summonerSlot - d >= 0 && !slots[summonerSlot - d]) return summonerSlot - d;
+        if (summonerSlot + d <= 6 && !slots[summonerSlot + d]) return summonerSlot + d;
+      }
+      return -1;
+    }
+  };
+
+  /* ---------------- TargetSelector：统一目标优先级 ---------------- */
+  var TargetSelector = {
+    choose: function (attacker, enemies, time) {
+      var alive = enemies.filter(function (u) { return u && u.hp > 0; });
+      if (!alive.length) return null;
+      function tier(u) {
+        if (u.defBuffUntil > time) return 0;                 // 防御Buff单位
+        if (u.role === 'defense') return 1;                  // 防御型职业
+        var sameSide = (attacker.slot <= 3 && u.slot <= 3) || (attacker.slot >= 3 && u.slot >= 3);
+        if (sameSide) return 2;                              // 同侧单位
+        return 3;
+      }
+      alive.sort(function (x, y) {
+        var tx = tier(x), ty = tier(y);
+        if (tx !== ty) return tx - ty;
+        var dx = Math.abs(x.slot - attacker.slot), dy = Math.abs(y.slot - attacker.slot);
+        if (dx !== dy) return dx - dy;                       // 距离最近
+        return x.slot - y.slot;                              // 靠左优先
+      });
+      return alive[0];
+    }
+  };
+
+  /* ---------------- 战斗引擎（固定100ms Tick、确定性） ---------------- */
+  function makeUnit(inst, side, slot) {
+    var c = cardOf(inst), st = instanceStats(inst);
+    return {
+      uid: inst.uid, cardId: inst.cardId, name: c.name, faction: c.faction, role: c.role,
+      star: inst.star, side: side, slot: slot, isSummon: false, sourceInst: inst,
+      atk: st.atk, maxHp: st.hp, hp: st.hp, cd: st.cd, skillScale: st.skillScale,
+      timer: st.cd, shield: 0, tempAtk: 0, tempHp: 0,
+      burns: [], slows: [], hastes: [], silenceUntil: -1, defBuffUntil: -1,
+      periodicTimers: {}, permGainAtk: 0, permGainHp: 0, dead: false, kills: 0
+    };
+  }
+  function makeSummonUnit(spec, side, slot, scale, summoner) {
+    var s = scale || 1;
+    return {
+      uid: nextUid(), cardId: null, name: spec.name, faction: summoner ? summoner.faction : 'neutral',
+      role: 'attack', star: summoner ? summoner.star : 1, side: side, slot: slot, isSummon: true,
+      motif: spec.motif || 'star', sourceInst: null,
+      atk: Math.round(spec.atk * s), maxHp: Math.round(spec.hp * s), hp: Math.round(spec.hp * s),
+      cd: spec.cd || 2, skillScale: 1, timer: spec.cd || 2, shield: 0, tempAtk: 0, tempHp: 0,
+      burns: [], slows: [], hastes: [], silenceUntil: -1, defBuffUntil: -1,
+      periodicTimers: {}, permGainAtk: 0, permGainHp: 0, dead: false, kills: 0
+    };
+  }
+
+  function simulateBattle(formationA, formationB, seed, opts) {
+    opts = opts || {};
+    unitRegistry.length = 0;
+    var rng = new RNG(seed);
+    var events = [];
+    var summonCounter = 0;
+    var teams = { A: [null,null,null,null,null,null,null], B: [null,null,null,null,null,null,null] };
+    formationA.forEach(function (inst, i) { if (inst) teams.A[i] = makeUnit(inst, 'A', i); });
+    formationB.forEach(function (inst, i) { if (inst) teams.B[i] = makeUnit(inst, 'B', i); });
+    var time = 0, cap = CONFIG.battleCapSeconds, tick = CONFIG.tickMs / 1000;
+    var depth = 0;
+
+    function units(side) { return teams[side].filter(function (u) { return u && u.hp > 0; }); }
+    function allUnits() { return units('A').concat(units('B')); }
+    function foe(side) { return side === 'A' ? 'B' : 'A'; }
+    function ev(type, data) { var e = { t: Math.round(time * 10) / 10, type: type }; Object.keys(data || {}).forEach(function (k) { e[k] = data[k]; }); events.push(e); }
+    function effAtk(u) { return Math.max(0, u.atk + u.tempAtk); }
+    function speedFactor(u) {
+      var slow = 0, haste = 0;
+      u.slows.forEach(function (s) { if (s.until > time) slow = Math.max(slow, s.v); });
+      u.hastes.forEach(function (s) { if (s.until > time) haste += s.v; });
+      return Math.max(0.3, Math.min(2, 1 + haste - slow));
+    }
+    function scaled(source, v) { return Math.round(v * (source ? source.skillScale : 1)); }
+
+    function dealDamage(source, target, amount, kind) {
+      if (!target || target.hp <= 0 || amount <= 0) return 0;
+      var remaining = amount, absorbed = 0;
+      if (target.shield > 0) { absorbed = Math.min(target.shield, remaining); target.shield -= absorbed; remaining -= absorbed; }
+      target.hp -= remaining;
+      ev('damage', { from: source ? source.uid : null, to: target.uid, amount: amount, absorbed: absorbed, hpAfter: Math.max(0, target.hp), kind: kind || 'attack' });
+      if (target.hp <= 0 && !target.dead) handleDeath(target, source);
+      return amount;
+    }
+    function healUnit(source, target, amount) {
+      if (!target || target.hp <= 0 || amount <= 0) return;
+      var before = target.hp;
+      target.hp = Math.min(target.maxHp, target.hp + amount);
+      if (target.hp > before) ev('heal', { from: source ? source.uid : null, to: target.uid, amount: target.hp - before, hpAfter: target.hp });
+    }
+    function handleDeath(unit, killer) {
+      if (unit.dead) return;
+      unit.dead = true; unit.hp = 0;
+      ev('death', { uid: unit.uid, side: unit.side, slot: unit.slot, name: unit.name, isSummon: unit.isSummon });
+      teams[unit.side][unit.slot] = null; // 释放格子
+      if (killer && killer.hp > 0) {
+        killer.kills++;
+        triggerSkills(killer, 'onKill', { target: unit });
+      }
+      triggerSkills(unit, 'onDeath', { killer: killer });
+    }
+    function resolveTargets(source, effect, ctx) {
+      var allies = units(source.side), enemies = units(foe(source.side));
+      switch (effect.target) {
+        case 'self': return source.hp > 0 ? [source] : [];
+        case 'target': return ctx.target && ctx.target.hp > 0 ? [ctx.target] : [];
+        case 'attacker': return ctx.attacker && ctx.attacker.hp > 0 ? [ctx.attacker] : [];
+        case 'allEnemies': return enemies;
+        case 'allAllies': return allies;
+        case 'adjacentAllies': return allies.filter(function (u) { return Math.abs(u.slot - source.slot) === 1; });
+        case 'lowestAlly': return allies.length ? [allies.slice().sort(function (x, y) { return x.hp / x.maxHp - y.hp / y.maxHp; })[0]] : [];
+        case 'lowestEnemy': return enemies.length ? [enemies.slice().sort(function (x, y) { return x.hp - y.hp; })[0]] : [];
+        case 'randomAlly': return allies.length ? [allies[rng.int(allies.length)]] : [];
+        case 'randomEnemy': return enemies.length ? [enemies[rng.int(enemies.length)]] : [];
+        default: return [];
+      }
+    }
+    /* EffectResolver：所有技能效果统一在此解析 */
+    function applyEffect(source, effect, ctx) {
+      ctx = ctx || {};
+      if (effect.t === 'summon') {
+        var count = effect.count || 1;
+        for (var n = 0; n < count; n++) {
+          var slot = SummonManager.findSlot(teams[source.side], source.slot);
+          if (slot < 0) { ev('summonFail', { from: source.uid, name: effect.summon.name }); continue; }
+          var su = makeSummonUnit(effect.summon, source.side, slot, source.skillScale, source);
+          su.uid = 'summon-' + hashSeed(seed) + '-' + (summonCounter++);
+          teams[source.side][slot] = su;
+          ev('summon', { uid: su.uid, side: su.side, slot: slot, name: su.name, atk: su.atk, hp: su.hp, motif: su.motif, faction: su.faction, from: source.uid });
+        }
+        return;
+      }
+      if (effect.t === 'lifesteal') return; // 吸血在攻击结算时读取
+      var targets = resolveTargets(source, effect, ctx);
+      targets.forEach(function (target) {
+        var v = effect.v != null ? scaled(source, effect.v) : 0;
+        switch (effect.t) {
+          case 'damage': case 'counter':
+            dealDamage(source, target, v, effect.t); break;
+          case 'heal': healUnit(source, target, v); break;
+          case 'shield':
+            target.shield = Math.min(60, target.shield + v);
+            ev('shield', { from: source.uid, to: target.uid, amount: v, shieldAfter: target.shield }); break;
+          case 'slow':
+            target.slows.push({ v: effect.v, until: time + effect.dur });
+            ev('debuff', { to: target.uid, kind: 'slow', v: effect.v, dur: effect.dur }); break;
+          case 'haste':
+            target.hastes.push({ v: effect.v, until: time + effect.dur });
+            ev('buff', { to: target.uid, kind: 'haste', v: effect.v, dur: effect.dur }); break;
+          case 'silence':
+            target.silenceUntil = Math.max(target.silenceUntil, time + effect.dur);
+            ev('debuff', { to: target.uid, kind: 'silence', dur: effect.dur }); break;
+          case 'burn':
+            target.burns.push({ dps: v, until: time + effect.dur });
+            ev('debuff', { to: target.uid, kind: 'burn', v: v, dur: effect.dur }); break;
+          case 'atkBuff':
+            target.tempAtk += v;
+            ev('buff', { to: target.uid, kind: 'atk', v: v }); break;
+          case 'defBuff':
+            target.defBuffUntil = Math.max(target.defBuffUntil, time + (effect.dur || 999));
+            ev('buff', { to: target.uid, kind: 'def' }); break;
+          case 'tempGrow': {
+            var ta = Math.round((effect.atk || 0) * source.skillScale);
+            var th = Math.round((effect.hp || 0) * source.skillScale);
+            target.tempAtk += ta;
+            if (th > 0) { target.maxHp += th; target.hp += th; }
+            if (th < 0) target.maxHp = Math.max(1, target.maxHp + th);
+            ev('buff', { to: target.uid, kind: 'tempGrow', atk: ta, hp: th }); break;
+          }
+          case 'permGrow': {
+            var pa = Math.round((effect.atk || 0) * source.skillScale);
+            var ph = Math.round((effect.hp || 0) * source.skillScale);
+            if (!target.isSummon) {
+              pa = Math.max(0, Math.min(pa, 3 - target.permGainAtk)); // 单场永久攻击成长上限3，防滚雪球
+              target.permGainAtk += pa; target.permGainHp += ph;
+            }
+            target.tempAtk += pa; // 本场立即生效
+            if (ph > 0) { target.maxHp += ph; target.hp += ph; }
+            ev('buff', { to: target.uid, kind: 'permGrow', atk: pa, hp: ph }); break;
+          }
+        }
+      });
+    }
+    function skillsOf(unit) {
+      if (!unit.cardId) return [];
+      var c = CARD_MAP[unit.cardId];
+      return [c.active, c.passive].filter(Boolean);
+    }
+    function triggerSkills(unit, trigger, ctx) {
+      if (depth > 12) return;
+      depth++;
+      skillsOf(unit).forEach(function (sk) {
+        if (sk.trigger !== trigger) return;
+        if (unit.silenceUntil > time && trigger !== 'onDeath') return; // 沉默无法触发技能
+        ev('skill', { uid: unit.uid, name: sk.name, trigger: trigger });
+        sk.effects.forEach(function (e) { applyEffect(unit, e, ctx || {}); });
+      });
+      depth--;
+    }
+    function lifestealRate(unit) {
+      if (unit.silenceUntil > time) return 0;
+      var rate = 0;
+      skillsOf(unit).forEach(function (sk) {
+        if (sk.trigger === 'onAttack') sk.effects.forEach(function (e) { if (e.t === 'lifesteal') rate += e.v; });
+      });
+      return rate;
+    }
+
+    // 开战：站位触发（positional）+ 开战触发；先手方由种子决定，避免固定优势
+    var firstSide = rng.next() < 0.5 ? 'A' : 'B';
+    [firstSide, foe(firstSide)].forEach(function (side) {
+      units(side).slice().forEach(function (u) {
+        triggerSkills(u, 'positional', {});
+        triggerSkills(u, 'battleStart', {});
+      });
+    });
+    // 敌方特殊规则（闯关 modifier）
+    if (opts.modifierB) applyModifier('B', opts.modifierB);
+    if (opts.modifierA) applyModifier('A', opts.modifierA);
+    function applyModifier(side, mod) {
+      units(side).forEach(function (u) {
+        if (mod.shieldAll) { u.shield += mod.shieldAll; }
+        if (mod.atkAll) u.tempAtk += mod.atkAll;
+        if (mod.hpAll) { u.maxHp += mod.hpAll; u.hp += mod.hpAll; }
+      });
+      ev('modifier', { side: side, text: mod.text || '' });
+    }
+
+    var burnAcc = 0;
+    while (time < cap) {
+      if (!units('A').length || !units('B').length) break;
+      time = Math.round((time + tick) * 10) / 10;
+      // 1. 更新冷却 2. 周期技能 3. 选目标 4. 攻击/伤害 5. 治疗Buff 6. 死亡 7. 召唤 8. 结束判定
+      // 灼烧每秒结算
+      burnAcc += tick;
+      if (burnAcc >= 1 - 1e-9) {
+        burnAcc = 0;
+        allUnits().slice().forEach(function (u) {
+          var dps = 0;
+          u.burns = u.burns.filter(function (b) { return b.until > time - 1; });
+          u.burns.forEach(function (b) { dps += b.dps; });
+          if (dps > 0 && u.hp > 0) dealDamage(null, u, dps, 'burn');
+        });
+      }
+      var actors = allUnits().filter(function (u) { return u.hp > 0; });
+      actors.forEach(function (u) { u.timer -= tick * speedFactor(u); });
+      // 周期技能
+      actors.slice().forEach(function (u) {
+        if (u.hp <= 0) return;
+        skillsOf(u).forEach(function (sk, idx) {
+          if (sk.trigger !== 'periodic') return;
+          var key = 'p' + idx;
+          if (u.periodicTimers[key] == null) u.periodicTimers[key] = sk.cd;
+          u.periodicTimers[key] -= tick * speedFactor(u);
+          if (u.periodicTimers[key] <= 0) {
+            u.periodicTimers[key] += sk.cd;
+            if (u.silenceUntil <= time) {
+              ev('skill', { uid: u.uid, name: sk.name, trigger: 'periodic' });
+              sk.effects.forEach(function (e) { applyEffect(u, e, {}); });
+            }
+          }
+        });
+      });
+      // 攻击：同 Tick 确定性排序（槽位→阵营轮换）
+      var ready = actors.filter(function (u) { return u.hp > 0 && u.timer <= 0; });
+      var sideBias = Math.floor(time * 10) % 2 === 0 ? 'A' : 'B';
+      ready.sort(function (x, y) {
+        if (x.slot !== y.slot) return x.slot - y.slot;
+        return x.side === sideBias ? -1 : 1;
+      });
+      ready.forEach(function (u) {
+        if (u.hp <= 0) return;
+        u.timer += u.cd;
+        var target = TargetSelector.choose(u, teams[foe(u.side)], time);
+        if (!target) return;
+        ev('attack', { from: u.uid, to: target.uid, side: u.side, slot: u.slot, targetSlot: target.slot });
+        var dealt = dealDamage(u, target, effAtk(u), 'attack');
+        var ls = lifestealRate(u);
+        if (ls > 0 && dealt > 0) healUnit(u, u, Math.round(dealt * ls));
+        if (u.hp > 0) triggerSkills(u, 'onAttack', { target: target });
+        if (target.hp > 0) triggerSkills(target, 'onHit', { attacker: u });
+      });
+    }
+
+    var aliveA = units('A'), aliveB = units('B');
+    var outcome = battleOutcome(aliveA, aliveB, time >= cap);
+    var permGains = {};
+    // 收集永久成长（包括已死亡单位的来源实例）
+    [formationA, formationB].forEach(function (f) { f.forEach(function (inst) { if (inst) permGains[inst.uid] = { atk: 0, hp: 0 }; }); });
+    // 从存活+已死单位汇总：用内部登记表
+    unitRegistry.forEach(function (u) {
+      if (u.sourceInst && (u.permGainAtk || u.permGainHp)) {
+        permGains[u.sourceInst.uid] = { atk: u.permGainAtk, hp: u.permGainHp };
+      }
+    });
+    return {
+      winner: outcome.winner, // 'A' | 'B' | 'draw'
+      reason: outcome.reason,
+      damageToA: outcome.damageToA, damageToB: outcome.damageToB,
+      survivorsA: aliveA.map(unitSnapshot), survivorsB: aliveB.map(unitSnapshot),
+      normalSurvivorsA: aliveA.filter(function (u) { return !u.isSummon; }).length,
+      normalSurvivorsB: aliveB.filter(function (u) { return !u.isSummon; }).length,
+      events: events, duration: time, seed: String(seed), permGains: permGains,
+      initialA: formationA.map(function (inst, i) { return inst ? snapshotOfInstance(inst, 'A', i) : null; }),
+      initialB: formationB.map(function (inst, i) { return inst ? snapshotOfInstance(inst, 'B', i) : null; })
+    };
+    function unitSnapshot(u) {
+      return { uid: u.uid, cardId: u.cardId, name: u.name, side: u.side, slot: u.slot, hp: u.hp, maxHp: u.maxHp, atk: effAtk(u), isSummon: u.isSummon, star: u.star, faction: u.faction, motif: u.motif || (u.cardId ? CARD_MAP[u.cardId].motif : 'star') };
+    }
+    function snapshotOfInstance(inst, side, slot) {
+      var c = cardOf(inst), st = instanceStats(inst);
+      return { uid: inst.uid, cardId: inst.cardId, name: c.name, side: side, slot: slot, hp: st.hp, maxHp: st.hp, atk: st.atk, isSummon: false, star: inst.star, faction: c.faction, motif: c.motif };
+    }
+  }
+  // 单位登记表（收集死亡单位的永久成长）
+  var unitRegistry = [];
+  var _makeUnit = makeUnit, _makeSummon = makeSummonUnit;
+  makeUnit = function () { var u = _makeUnit.apply(null, arguments); unitRegistry.push(u); return u; };
+  makeSummonUnit = function () { var u = _makeSummon.apply(null, arguments); unitRegistry.push(u); return u; };
+
+  /* 胜负判定与扣血：两个独立函数 */
+  function battleOutcome(aliveA, aliveB, timeUp) {
+    if (!aliveA.length && !aliveB.length) {
+      return { winner: 'draw', reason: '双方同时全灭，各扣1点生命', damageToA: 1, damageToB: 1 };
+    }
+    if (!aliveB.length) return { winner: 'A', reason: '敌方全灭', damageToA: 0, damageToB: loserDamage(aliveA) };
+    if (!aliveA.length) return { winner: 'B', reason: '我方全灭', damageToA: loserDamage(aliveB), damageToB: 0 };
+    if (timeUp) {
+      if (aliveA.length !== aliveB.length) {
+        var w = aliveA.length > aliveB.length ? 'A' : 'B';
+        return { winner: w, reason: '60秒超时，比较存活单位数量', damageToA: w === 'B' ? loserDamage(aliveB) : 0, damageToB: w === 'A' ? loserDamage(aliveA) : 0 };
+      }
+      var pctA = aliveA.reduce(function (s, u) { return s + u.hp / u.maxHp; }, 0);
+      var pctB = aliveB.reduce(function (s, u) { return s + u.hp / u.maxHp; }, 0);
+      if (Math.abs(pctA - pctB) > 1e-9) {
+        var w2 = pctA > pctB ? 'A' : 'B';
+        return { winner: w2, reason: '60秒超时，比较剩余生命百分比', damageToA: w2 === 'B' ? loserDamage(aliveB) : 0, damageToB: w2 === 'A' ? loserDamage(aliveA) : 0 };
+      }
+      return { winner: 'draw', reason: '60秒超时且完全相同，各扣1点生命', damageToA: 1, damageToB: 1 };
+    }
+    return { winner: 'draw', reason: '未结束', damageToA: 0, damageToB: 0 };
+  }
+  function loserDamage(winnerAliveUnits) {
+    return winnerAliveUnits.filter(function (u) { return !u.isSummon; }).length;
+  }
+  function applyPermGains(formations, permGains) {
+    formations.forEach(function (f) {
+      f.forEach(function (inst) {
+        if (inst && permGains[inst.uid]) {
+          inst.permAtk += permGains[inst.uid].atk;
+          inst.permHp += permGains[inst.uid].hp;
+        }
+      });
+    });
+  }
+
+  /* ---------------- MatchmakingManager ---------------- */
+  var MatchmakingManager = {
+    /* 四人循环配对；淘汰后重排；奇数轮空保护 */
+    pair: function (players, round, history) {
+      var alive = players.filter(function (p) { return p.alive; });
+      if (alive.length < 2) return { pairs: [], bye: alive[0] || null };
+      if (players.length === 4 && alive.length === 4) {
+        var patterns = [
+          [[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]
+        ];
+        var pat = patterns[(round - 1) % 3];
+        return { pairs: pat.map(function (pr) { return [players[pr[0]], players[pr[1]]]; }), bye: null };
+      }
+      // 通用：轮空保护（上轮轮空者本轮优先参战）+ 尽量避重复
+      var pool = alive.slice();
+      var bye = null;
+      if (pool.length % 2 === 1) {
+        var candidates = pool.filter(function (p) { return !p.lastBye; });
+        if (!candidates.length) candidates = pool;
+        // 轮空给生命最高者（保护弱者参战拿胜场机会）——确定性选择
+        candidates.sort(function (x, y) { return y.hp - x.hp || (x.id < y.id ? -1 : 1); });
+        bye = candidates[0];
+        pool = pool.filter(function (p) { return p !== bye; });
+      }
+      var pairs = [], used = {};
+      // 贪心：优先最近未交手组合
+      var lastMet = {};
+      (history || []).forEach(function (h, idx) { lastMet[h[0] + '|' + h[1]] = idx; lastMet[h[1] + '|' + h[0]] = idx; });
+      pool.forEach(function (p) {
+        if (used[p.id]) return;
+        var opponents = pool.filter(function (q) { return q !== p && !used[q.id]; });
+        opponents.sort(function (x, y) {
+          var lx = lastMet[p.id + '|' + x.id], ly = lastMet[p.id + '|' + y.id];
+          return (lx == null ? -1 : lx) - (ly == null ? -1 : ly);
+        });
+        var opp = opponents[0];
+        if (opp) { pairs.push([p, opp]); used[p.id] = true; used[opp.id] = true; }
+      });
+      return { pairs: pairs, bye: bye };
+    }
+  };
+
+  /* ---------------- AIManager：三档难度、不同风格、守全部规则 ---------------- */
+  var STYLE_WEIGHTS = {
+    aggressive: { attack: 1.4, defense: 0.7, trick: 1.0, summon: 0.9, support: 0.7, faction: { flame: 3, shadow: 2 } },
+    defensive:  { attack: 0.8, defense: 1.5, trick: 0.9, summon: 0.8, support: 1.3, faction: { frost: 3, neutral: 1 } },
+    summoner:   { attack: 0.9, defense: 0.9, trick: 1.0, summon: 1.6, support: 1.1, faction: { nature: 3, frost: 1 } },
+    growth:     { attack: 1.1, defense: 0.9, trick: 1.2, summon: 1.0, support: 1.0, faction: { nature: 2, shadow: 2 } },
+    mixed:      { attack: 1.0, defense: 1.0, trick: 1.0, summon: 1.0, support: 1.0, faction: {} }
+  };
+  function scoreCardForBot(player, cardId, round, opponent) {
+    var card = CARD_MAP[cardId];
+    var probe = makeInstance(cardId, 1, card.cost);
+    var immediate = instancePower(probe);
+    var owned = allInstances(player);
+    var sameId = owned.filter(function (i) { return i.cardId === cardId; });
+    var fuseBonus = 0;
+    if (sameId.some(function (i) { return i.star === 1; })) fuseBonus = 14; // 凑对升二星
+    if (sameId.filter(function (i) { return i.star === 2; }).length >= 1 && sameId.some(function (i) { return i.star === 1; })) fuseBonus = 20;
+    var factionCount = owned.filter(function (i) { return cardOf(i).faction === card.faction; }).length;
+    var roleCount = owned.filter(function (i) { return cardOf(i).role === card.role; }).length;
+    var synergy = Math.min(6, factionCount * 1.2) + (roleCount === 0 ? 2.5 : 0);
+    var growthValue = 0;
+    [card.active, card.passive].forEach(function (sk) {
+      if (sk && (sk.trigger === 'onKill' || sk.trigger === 'onFuse')) growthValue += 3;
+      if (sk) sk.effects.forEach(function (e) { if (e.t === 'permGrow') growthValue += 2; });
+    });
+    var style = STYLE_WEIGHTS[player.style] || STYLE_WEIGHTS.mixed;
+    var styleBonus = (style[card.role] - 1) * 6 + ((style.faction || {})[card.faction] || 0);
+    var spaceCost = 0;
+    var fieldCount = player.formation.filter(Boolean).length;
+    if (fieldCount >= 7 && player.bench.length >= 4) spaceCost = 4;
+    if (card.role === 'summon' && fieldCount >= 7) spaceCost += 3;
+    var counterBonus = 0;
+    if (opponent && player.difficulty === 'elite') {
+      var oppCards = opponent.formation.filter(Boolean).map(cardOf);
+      var oppSkillHeavy = oppCards.filter(function (c) { return c.active.trigger === 'periodic'; }).length;
+      var hasSilence = [card.active, card.passive].some(function (sk) { return sk && sk.effects.some(function (e) { return e.t === 'silence'; }); });
+      if (oppSkillHeavy >= 2 && hasSilence) counterBonus = 5;
+      var oppSummon = oppCards.filter(function (c) { return c.role === 'summon'; }).length;
+      var hasAoe = [card.active, card.passive].some(function (sk) { return sk && sk.effects.some(function (e) { return e.target === 'allEnemies'; }); });
+      if (oppSummon >= 2 && hasAoe) counterBonus += 4;
+    }
+    // Score = 即时战力 + 协同 + 升星收益 + 成长价值 - 经济成本 - 空间成本
+    var roleValue = { support: 3, summon: 3, trick: 2, defense: 2, attack: 0 }[card.role] || 0;
+    return immediate + synergy + fuseBonus + growthValue + styleBonus + counterBonus + roleValue - card.cost * 2.4 - spaceCost;
+  }
+  var AIManager = {
+    score: scoreCardForBot,
+    takeTurn: function (player, round, opponent, log) {
+      if (!player.alive) return;
+      var diff = player.difficulty;
+      var guard = 0;
+      // 复制卡：复制最强卡（进阶/精英优先二星以上）
+      if (player.copyCards > 0) {
+        var owned = allInstances(player);
+        if (owned.length) {
+          var best = owned.slice().sort(function (x, y) { return instancePower(y) - instancePower(x); })[0];
+          if (diff === 'normal' || best.star >= 2 || round >= 11) CopyCardManager.use(player, best.uid, log);
+        }
+      }
+      while (guard++ < 30) {
+        var fieldCount = player.formation.filter(Boolean).length;
+        var totalOwned = allInstances(player).length;
+        var bestIdx = -1, bestScore = -Infinity;
+        player.shop.forEach(function (cardId, idx) {
+          var card = CARD_MAP[cardId];
+          if (card.cost > player.gold) return;
+          var s = scoreCardForBot(player, cardId, round, opponent);
+          if (diff === 'normal') s += (player.rng.next() - 0.5) * 8; // 普通：判断粗糙
+          if (diff === 'advanced') s += (player.rng.next() - 0.5) * 3;
+          // 补满阵容优先
+          if (totalOwned < 7) s += 6;
+          if (s > bestScore) { bestScore = s; bestIdx = idx; }
+        });
+        if (bestIdx < 0) break;
+        var threshold = diff === 'elite' ? 9 : diff === 'advanced' ? 7 : 4;
+        if (totalOwned >= 11) threshold += 6; // 备战区臃肿时只买合成材料/高价值卡，防无意义刷店
+        // 金币留存：精英后期不乱买低分卡；但阵容未满必须买
+        var mustBuy = totalOwned < Math.min(7, 2 + round);
+        if (bestScore < threshold && !mustBuy) break;
+        if (player.gold <= 0) break;
+        var before = player.gold;
+        var res = ShopManager.buy(player, bestIdx, round, log);
+        if (!res.ok) break;
+        if (player.gold === before) break; // 防死循环
+      }
+      // 出售：备战区臃肿时卖掉最弱且非合成材料的牌（进阶以上计算出售损失）
+      if (diff !== 'normal') {
+        var benchSorted = player.bench.slice().sort(function (x, y) { return instancePower(x) - instancePower(y); });
+        while (player.bench.length > 5 && benchSorted.length) {
+          var cand = benchSorted.shift();
+          var dup = allInstances(player).filter(function (i) { return i.cardId === cand.cardId && i.uid !== cand.uid; }).length;
+          if (dup > 0 && diff === 'elite') continue; // 精英保留合成材料
+          if (Math.max(0, cand.cost - 1) === 0 && player.bench.length <= 7) continue;
+          ShopManager.sell(player, cand.uid, log);
+        }
+      }
+      FormationManager.autoArrange(player, diff !== 'normal');
+    }
+  };
+
+  /* ---------------- 对局 GameManager / RoundManager ---------------- */
+  function createGame(opts) {
+    opts = opts || {};
+    var seed = opts.seed || ('game-' + Date.now());
+    var difficulty = opts.difficulty || 'advanced';
+    var styles = ['aggressive', 'defensive', 'summoner', 'growth', 'mixed'];
+    var rng = new RNG(seed + '-setup');
+    var botStyles = styles.slice();
+    // 确定性洗牌选3种风格
+    for (var i = botStyles.length - 1; i > 0; i--) { var j = rng.int(i + 1); var t = botStyles[i]; botStyles[i] = botStyles[j]; botStyles[j] = t; }
+    var botNames = ['烈焰行者·烬', '霜语者·凛', '森罗客·芽'];
+    var players = [createPlayer('P0', opts.humanName || 'SK', { seed: seed + '-P0' })];
+    for (var b = 0; b < 3; b++) {
+      players.push(createPlayer('P' + (b + 1), botNames[b], {
+        isBot: true, difficulty: difficulty, style: botStyles[b], seed: seed + '-P' + (b + 1)
+      }));
+    }
+    if (opts.allBots) {
+      players[0].isBot = true; players[0].difficulty = difficulty; players[0].style = botStyles[3] || 'mixed';
+      players[0].name = '幻影客·澜';
+    }
+    var game = {
+      seed: seed, difficulty: difficulty, players: players, round: 0,
+      history: [], log: [], pairings: null, finished: false, winnerIds: [],
+      roundResults: [], startedAt: Date.now()
+    };
+    beginRound(game);
+    return game;
+  }
+  function beginRound(game) {
+    game.round++;
+    game.log.push({ type: 'roundStart', round: game.round });
+    game.players.forEach(function (p) {
+      if (!p.alive) return;
+      if (game.round > 1) {
+        EconomyManager.change(p, CONFIG.roundIncome, 'income', game.log);
+        p.stats.goldEarned += CONFIG.roundIncome;
+      }
+      if (CONFIG.copyCardRounds.indexOf(game.round) >= 0) {
+        p.copyCards++;
+        game.log.push({ type: 'copyGrant', player: p.id, round: game.round });
+      }
+      ShopManager.refreshAfterBuy(p, game.round);
+    });
+    game.pairings = MatchmakingManager.pair(game.players, game.round, game.history);
+    game.pairings.pairs.forEach(function (pr) { game.history.push([pr[0].id, pr[1].id]); });
+    game.players.forEach(function (p) { p.lastBye = game.pairings.bye === p; });
+    if (game.pairings.bye) game.pairings.bye.stats.byes++;
+    return game.pairings;
+  }
+  function opponentOf(game, player) {
+    var found = null;
+    game.pairings.pairs.forEach(function (pr) {
+      if (pr[0] === player) found = pr[1];
+      if (pr[1] === player) found = pr[0];
+    });
+    return found;
+  }
+  /* 结算本轮：机器人准备 → 全部配对真实模拟 → 扣血淘汰排名 */
+  function resolveRound(game) {
+    var results = [];
+    game.players.forEach(function (p) {
+      if (p.isBot && p.alive) AIManager.takeTurn(p, game.round, opponentOf(game, p), game.log);
+    });
+    if (game.pairings.bye) {
+      results.push({ bye: game.pairings.bye.id, text: game.pairings.bye.name + ' 本轮轮空，获得基础收入，不扣血' });
+      game.log.push({ type: 'bye', player: game.pairings.bye.id, round: game.round });
+    }
+    var newlyDead = [];
+    game.pairings.pairs.forEach(function (pr, idx) {
+      var a = pr[0], b = pr[1];
+      var battleSeed = game.seed + '-r' + game.round + '-pair' + idx;
+      var battle = simulateBattle(a.formation, b.formation, battleSeed);
+      applyPermGains([a.formation, b.formation], battle.permGains);
+      a.hp -= battle.damageToA; b.hp -= battle.damageToB;
+      if (battle.winner === 'A') { a.stats.wins++; b.stats.losses++; }
+      else if (battle.winner === 'B') { b.stats.wins++; a.stats.losses++; }
+      else { a.stats.draws++; b.stats.draws++; }
+      var res = {
+        pair: [a.id, b.id], winner: battle.winner === 'draw' ? null : (battle.winner === 'A' ? a.id : b.id),
+        damageToA: battle.damageToA, damageToB: battle.damageToB, reason: battle.reason,
+        battle: battle, hpAfter: {}
+      };
+      res.hpAfter[a.id] = a.hp; res.hpAfter[b.id] = b.hp;
+      results.push(res);
+      game.log.push({ type: 'battle', round: game.round, a: a.id, b: b.id, winner: res.winner, damageToA: battle.damageToA, damageToB: battle.damageToB, seed: battleSeed });
+    });
+    // 淘汰与排名：同轮淘汰并列，不随机指定
+    var aliveBefore = game.players.filter(function (p) { return p.alive; }).length;
+    var dying = game.players.filter(function (p) { return p.alive && p.hp <= 0; });
+    if (dying.length) {
+      var rank = aliveBefore - dying.length + 1;
+      dying.forEach(function (p) {
+        p.alive = false; p.rank = rank; p.elimRound = game.round; newlyDead.push(p.id);
+        game.log.push({ type: 'eliminated', player: p.id, round: game.round, rank: rank });
+      });
+    }
+    game.roundResults.push({ round: game.round, results: results, eliminated: newlyDead });
+    var alive = game.players.filter(function (p) { return p.alive; });
+    if (alive.length <= 1 || game.round >= CONFIG.maxRounds) {
+      game.finished = true;
+      if (alive.length === 1) { alive[0].rank = 1; game.winnerIds = [alive[0].id]; }
+      else if (alive.length > 1) { // 达到轮次上限：按生命并列判定，不随机
+        var maxHp = Math.max.apply(null, alive.map(function (p) { return p.hp; }));
+        alive.forEach(function (p) { p.rank = p.hp === maxHp ? 1 : 2; });
+        game.winnerIds = alive.filter(function (p) { return p.hp === maxHp; }).map(function (p) { return p.id; });
+      } else {
+        // 全部同轮淘汰：最后淘汰者并列第一
+        var topRank = Math.min.apply(null, game.players.map(function (p) { return p.rank || 99; }));
+        game.winnerIds = game.players.filter(function (p) { return p.rank === topRank; }).map(function (p) { return p.id; });
+      }
+      game.log.push({ type: 'gameEnd', winners: game.winnerIds, rounds: game.round });
+    } else {
+      beginRound(game);
+    }
+    return results;
+  }
+  function simulateFullGame(opts) {
+    var game = createGame(Object.assign({}, opts, { allBots: true }));
+    var guard = 0;
+    while (!game.finished && guard++ < CONFIG.maxRounds + 5) resolveRound(game);
+    return game;
+  }
+
+  /* ---------------- 闯关辅助 ---------------- */
+  function campaignEnemyFormation(level) {
+    var formation = [null, null, null, null, null, null, null];
+    level.enemy.forEach(function (e) {
+      formation[e[2]] = makeInstance(e[0], e[1], 0);
+    });
+    return formation;
+  }
+  function createCampaignPlayer(level, seed) {
+    var p = createPlayer('CAMP', 'SK', { seed: seed || ('camp-' + level.id) });
+    p.gold = level.budget;
+    p.copyCards = level.copyCards || 0;
+    p.hp = CONFIG.startHp;
+    ShopManager.refreshAfterBuy(p, level.chapter <= 1 ? 2 : level.chapter === 2 ? 5 : level.chapter === 3 ? 7 : 9);
+    return p;
+  }
+
+  return {
+    RNG: RNG, hashSeed: hashSeed,
+    makeInstance: makeInstance, cardOf: cardOf, instanceStats: instanceStats, instancePower: instancePower,
+    createPlayer: createPlayer, allInstances: allInstances, findInstance: findInstance, removeInstance: removeInstance,
+    EconomyManager: EconomyManager, ShopManager: ShopManager, FusionManager: FusionManager,
+    CopyCardManager: CopyCardManager, FormationManager: FormationManager, SummonManager: SummonManager,
+    TargetSelector: TargetSelector, simulateBattle: simulateBattle,
+    battleOutcome: battleOutcome, loserDamage: loserDamage, applyPermGains: applyPermGains,
+    MatchmakingManager: MatchmakingManager, AIManager: AIManager,
+    createGame: createGame, beginRound: beginRound, opponentOf: opponentOf,
+    resolveRound: resolveRound, simulateFullGame: simulateFullGame,
+    campaignEnemyFormation: campaignEnemyFormation, createCampaignPlayer: createCampaignPlayer,
+    stageForRound: stageForRound
+  };
+});
+
+/* 《幻牌对决 Phantom Cards》UI 层：界面/交互/动画/音效/存档。战斗与经济只调用 core。 */
+(function () {
+  'use strict';
+  var D = window.PC_DATA, C = window.PC_CORE;
+  var $ = function (sel, el) { return (el || document).querySelector(sel); };
+  var app = document.getElementById('app');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ---------- 存档 SaveManager ---------- */
+  var SAVE_KEY = 'phantom-cards-save-v1';
+  var save = loadSave();
+  function defaultSave() {
+    return {
+      records: { games: 0, wins: 0, top2: 0, bestRank: null, roundsPlayed: 0, dust: 0 },
+      campaign: {}, // levelId -> stars
+      settings: { sound: true, volume: 0.7, prepSeconds: 20, difficulty: 'advanced', speed: 1 }
+    };
+  }
+  function loadSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      var s = JSON.parse(raw), d = defaultSave();
+      s.records = Object.assign(d.records, s.records || {});
+      s.settings = Object.assign(d.settings, s.settings || {});
+      s.campaign = s.campaign || {};
+      return s;
+    } catch (e) { return defaultSave(); }
+  }
+  function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+  /* ---------- 音效 AudioManager（WebAudio 合成） ---------- */
+  var audioCtx = null;
+  function beep(freq, dur, type, vol, slideTo) {
+    if (!save.settings.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
+      g.gain.value = (vol || 0.15) * save.settings.volume;
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  var SFX = {
+    click: function () { beep(660, 0.07, 'triangle', 0.1); },
+    buy: function () { beep(880, 0.12, 'triangle', 0.16, 1320); },
+    sell: function () { beep(990, 0.12, 'triangle', 0.14, 620); },
+    fusion: function () { beep(523, 0.18, 'triangle', 0.18); setTimeout(function () { beep(784, 0.2, 'triangle', 0.18); }, 90); setTimeout(function () { beep(1046, 0.28, 'triangle', 0.2); }, 180); },
+    copy: function () { beep(740, 0.14, 'sine', 0.16, 1180); },
+    hit: function () { beep(180, 0.08, 'square', 0.07, 90); },
+    skill: function () { beep(440, 0.16, 'sawtooth', 0.06, 880); },
+    death: function () { beep(320, 0.3, 'triangle', 0.14, 70); },
+    summon: function () { beep(392, 0.2, 'sine', 0.14, 784); },
+    win: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { beep(f, 0.3, 'triangle', 0.18); }, i * 130); }); },
+    lose: function () { [392, 330, 262].forEach(function (f, i) { setTimeout(function () { beep(f, 0.32, 'triangle', 0.16); }, i * 160); }); },
+    error: function () { beep(220, 0.15, 'square', 0.1); }
+  };
+
+  /* ---------- 程序化 SVG 立绘（按阵营+职业+motif 独立绘制，零外部图片） ---------- */
+  var MOTIF_PATHS = {
+    snowflake: '<path d="M50 12v76M18 31l64 38M82 31L18 69M50 12l-9 10M50 12l9 10M50 88l-9-10M50 88l9-10"/>',
+    rune: '<path d="M50 14v72M50 30l20-14M50 52l20-14M50 74l-18-12"/><circle cx="50" cy="50" r="34"/>',
+    bow: '<path d="M34 12q34 38 0 76M34 12l40 38-40 38M74 50H30M30 50l10-6M30 50l10 6"/>',
+    shield: '<path d="M50 12l30 10v26q0 28-30 40Q20 76 20 48V22z"/><path d="M50 24v52M32 36h36"/>',
+    storm: '<path d="M58 8L30 54h18L40 92l34-50H55z"/>',
+    crown: '<path d="M16 72l-4-38 24 18L50 22l14 30 24-18-4 38z"/><path d="M16 84h68"/>',
+    flame: '<path d="M50 8q8 22 24 34 14 11 8 30-6 18-32 18T18 72q-6-19 8-30 8-6 12-16 2 10 8 14-2-18 4-32z"/>',
+    sword: '<path d="M70 10L34 66M70 10l4 18-14-4M28 58l14 14M24 78l-6 12 12-6 8-8"/>',
+    orb: '<circle cx="50" cy="44" r="26"/><path d="M30 82q20-12 40 0M38 44q12-14 24 0M50 18v-8"/>',
+    golem: '<path d="M30 34h40l8 30-14 24H36L22 64z"/><circle cx="42" cy="50" r="4"/><circle cx="60" cy="50" r="4"/><path d="M40 70h22"/>',
+    dragon: '<path d="M24 78q-8-34 18-48l-6-16 20 10q22 2 26 22l-18 4q4 18-12 28z"/><circle cx="62" cy="34" r="3"/>',
+    sprout: '<path d="M50 88V48M50 48Q30 48 24 26q24-2 26 22M50 40q2-22 26-22-4 22-26 22"/>',
+    vine: '<path d="M50 90q-26-20 0-38t0-40M50 52q-20 0-24-16M50 34q20 0 24-16"/>',
+    deer: '<path d="M36 88V52q0-14 14-14t14 14v36M36 44L22 24M36 44l-16-6M64 44l14-20M64 44l16-6"/><circle cx="44" cy="56" r="3"/><circle cx="58" cy="56" r="3"/>',
+    mushroom: '<path d="M16 48q34-36 68 0-34 10-68 0M40 54v30h20V54"/><circle cx="38" cy="36" r="4"/><circle cx="60" cy="30" r="5"/>',
+    tree: '<path d="M50 90V56M50 56L30 38M50 50l22-20M50 42V20"/><circle cx="50" cy="34" r="24"/>',
+    mask: '<path d="M22 30q28-14 56 0v22q0 26-28 34Q22 78 22 52z"/><path d="M34 48q6-5 12 0M56 48q6-5 12 0M42 68q8 5 16 0"/>',
+    dagger: '<path d="M66 10L40 56l-8 20 20-8L84 28zM34 62l12 12M28 84l-8 8"/>',
+    skull: '<path d="M28 76V46q0-26 22-26t22 26v30H60v12H40V76z"/><circle cx="40" cy="50" r="6"/><circle cx="62" cy="50" r="6"/>',
+    void: '<circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="16"/><path d="M50 8v14M50 78v14M8 50h14M78 50h14"/>',
+    hammer: '<path d="M28 26h38v18H42l-4 10H28zM48 44l24 40M64 76l10 6"/>',
+    lantern: '<path d="M38 22h24M34 34h32v40H34zM50 22v-8M50 74v10"/><circle cx="50" cy="54" r="10"/>',
+    flask: '<path d="M42 12h16M46 12v24L28 74q-3 12 10 12h24q13 0 10-12L54 36V12"/><path d="M36 62h28"/>',
+    banner: '<path d="M30 92V10M30 14h44l-10 14 10 14H30"/>',
+    gear: '<circle cx="50" cy="50" r="16"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14M23 23l10 10M67 67l10 10M77 23L67 33M33 67L23 77"/>',
+    halo: '<ellipse cx="50" cy="30" rx="26" ry="9"/><path d="M32 88q4-30 18-38 14 8 18 38"/>',
+    star: '<path d="M50 10l11 27 29 3-22 19 7 28-25-16-25 16 7-28L10 40l29-3z"/>'
+  };
+  function hashCode(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  function cardArtSVG(card, seedKey) {
+    var f = D.FACTIONS[card.faction];
+    var h = hashCode(seedKey || card.id);
+    var gid = 'g' + h.toString(36);
+    var stars = '';
+    for (var i = 0; i < 9; i++) {
+      var x = (h >> (i * 3)) % 96 + 2, y = (h >> (i * 2 + 1)) % 60 + 3, r = (i % 3) * 0.7 + 0.8;
+      stars += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" opacity="' + (0.25 + (i % 4) * 0.14) + '"/>';
+    }
+    var roleWeapon = {
+      attack: '<path d="M68 58l16-22" stroke="#ffe9b0" stroke-width="3.4" stroke-linecap="round"/>',
+      defense: '<path d="M64 52l14 5v14q0 12-14 17-14-5-14-17V57z" fill="rgba(255,255,255,.14)" stroke="#ffe9b0" stroke-width="2.4"/>',
+      trick: '<circle cx="72" cy="44" r="8" fill="none" stroke="#ffe9b0" stroke-width="2.6"/><path d="M72 36v-8M64 44h-8M80 44h8" stroke="#ffe9b0" stroke-width="2.2"/>',
+      summon: '<circle cx="74" cy="66" r="9" fill="rgba(255,255,255,.16)" stroke="#ffe9b0" stroke-width="2.4"/><circle cx="71" cy="63" r="1.8" fill="#ffe9b0"/><circle cx="77" cy="63" r="1.8" fill="#ffe9b0"/>',
+      support: '<path d="M74 42v34M66 52h16" stroke="#ffe9b0" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="30" r="5" fill="#ffe9b0"/>'
+    }[card.role] || '';
+    return '<svg viewBox="0 0 100 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + f.dark + '"/><stop offset="0.62" stop-color="#141936"/><stop offset="1" stop-color="#0b0e22"/></linearGradient>' +
+      '<radialGradient id="' + gid + 'r" cx="0.5" cy="0.34" r="0.55">' +
+      '<stop offset="0" stop-color="' + f.color + '" stop-opacity="0.5"/><stop offset="1" stop-color="' + f.color + '" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="100" height="104" fill="url(#' + gid + ')"/><rect width="100" height="104" fill="url(#' + gid + 'r)"/>' + stars +
+      '<g fill="none" stroke="' + f.color + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" transform="translate(11,-2) scale(0.78)">' +
+      (MOTIF_PATHS[card.motif] || MOTIF_PATHS.star) + '</g>' +
+      '<path d="M50 52q14 0 16 14l5 38H29l5-38q2-14 16-14z" fill="rgba(10,12,28,.78)" stroke="' + f.color + '" stroke-width="1.8"/>' +
+      '<circle cx="50" cy="47" r="9" fill="#f2d7b8" stroke="' + f.color + '" stroke-width="1.8"/>' +
+      '<path d="M40 45q10-12 20 0l-3-11q-7-5-14 0z" fill="' + f.color + '" opacity="0.85"/>' +
+      '<circle cx="46.5" cy="48" r="1.5" fill="#1a1a2e"/><circle cx="54" cy="41" r="1.6" fill="#1a1a2e"/>' +
+      roleWeapon +
+      '<path d="M8 96q42-12 84 0" fill="none" stroke="' + f.color + '" stroke-width="1.6" opacity="0.55"/></svg>';
+  }
+  function summonArtSVG(name, motif, faction) {
+    return cardArtSVG({ id: name, faction: faction || 'neutral', role: 'summon', motif: motif || 'star' }, name);
+  }
+
+  /* 卡牌 DOM：inst 为实例（或 null 时用 cardId 一星展示） */
+  function cardHTML(card, opts) {
+    opts = opts || {};
+    var star = opts.star || 1;
+    var st = card.stars[star - 1];
+    var atk = st.atk + (opts.permAtk || 0), hp = st.hp + (opts.permHp || 0);
+    if (opts.atk != null) atk = opts.atk;
+    if (opts.hp != null) hp = opts.hp;
+    var stars = '★'.repeat(star) + '☆'.repeat(3 - star);
+    return '<div class="card f-' + card.faction + (opts.cls ? ' ' + opts.cls : '') + '"' +
+      (opts.uid ? ' data-uid="' + opts.uid + '"' : '') + (opts.attrs || '') + '>' +
+      (opts.showCost === false ? '' : '<div class="cost">' + card.cost + '</div>') +
+      '<div class="factiontag" style="color:' + D.FACTIONS[card.faction].color + '">' + D.FACTIONS[card.faction].name + '</div>' +
+      '<div class="inner"><div class="art">' + cardArtSVG(card) + '</div>' +
+      '<div class="namebar"><span>' + esc(card.name) + '</span><span class="stars">' + stars + '</span></div>' +
+      '<div class="stats"><span class="atk">攻' + atk + '</span><span class="cdv">' + st.cd + 's</span><span class="hpv">血' + hp + '</span></div>' +
+      (opts.hpBar ? '<div class="hpbar"><i style="width:100%"></i></div><div class="shieldbar"><i style="width:0%"></i></div>' : '') +
+      '</div></div>';
+  }
+  function instanceCardHTML(inst, opts) {
+    opts = opts || {};
+    opts.star = inst.star; opts.permAtk = inst.permAtk; opts.permHp = inst.permHp; opts.uid = inst.uid;
+    return cardHTML(C.cardOf(inst), opts);
+  }
+  function toast(msg) {
+    var old = $('.toast'); if (old) old.remove();
+    var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2600);
+  }
+  function openSheet(html) {
+    closeSheet();
+    var ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'overlay';
+    ov.innerHTML = '<div class="sheet">' + html + '</div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeSheet(); });
+    document.body.appendChild(ov);
+    return ov;
+  }
+  function closeSheet() { var ov = $('#overlay'); if (ov) ov.remove(); }
+  function skillDescHTML(card) {
+    function one(label, sk) {
+      var trig = { onAttack: '攻击时', onHit: '受击时', onDeath: '死亡时', onKill: '击杀时', onFuse: '合成时',
+        battleStart: '开战时', positional: '站位光环', periodic: '每' + sk.cd + '秒' }[sk.trigger] || sk.trigger;
+      return '<p style="margin:6px 0"><b style="color:var(--gold)">' + label + '「' + esc(sk.name) + '」</b>' +
+        '<span class="muted">（' + trig + '）</span><br>' + esc(sk.desc) + '</p>';
+    }
+    return one('主动', card.active) + one('被动', card.passive);
+  }
+  function cardDetailHTML(card, inst) {
+    var rows = card.stars.map(function (s) {
+      return '<tr><td>' + '★'.repeat(s.star) + '</td><td>' + s.atk + '</td><td>' + s.hp + '</td><td>' + s.cd + 's</td><td>×' + s.skillScale + '</td></tr>';
+    }).join('');
+    return '<div class="detail-layout"><div>' + cardHTML(card, { star: inst ? inst.star : 3, permAtk: inst ? inst.permAtk : 0, permHp: inst ? inst.permHp : 0 }) + '</div>' +
+      '<div><h2 style="margin-top:0">' + esc(card.name) + '</h2>' +
+      '<div class="muted">' + D.FACTIONS[card.faction].name + '阵营 · ' + D.ROLES[card.role] + ' · ' + card.cost + '金币' +
+      (inst ? ' · 当前' + inst.star + '星' + (inst.permAtk || inst.permHp ? ' · 永久成长 攻+' + inst.permAtk + ' 血+' + inst.permHp : '') +
+        ' · 累计成本' + inst.cost + '（出售返' + Math.max(0, inst.cost - 1) + '）' : '') + '</div>' +
+      skillDescHTML(card) +
+      '<table class="stars-table"><tr><th>星级</th><th>攻击</th><th>生命</th><th>攻击CD</th><th>技能倍率</th></tr>' + rows + '</table>' +
+      '<p class="muted">' + esc(card.growthNote) + '</p>' +
+      '<p><b>推荐组合：</b>' + esc(card.combo) + '</p><p><b>推荐站位：</b>' + esc(card.position) + '</p>' +
+      '<p class="muted" style="font-style:italic">「' + esc(card.story) + '」</p></div></div>';
+  }
+
+  /* ---------- 全局状态 ---------- */
+  var screen = 'home';
+  var match = null;      // {game, timerId, timeLeft, selectedUid, copyMode, logLines}
+  var campaignRun = null; // {level, player, selectedUid, copyMode}
+  var codexFilter = { faction: 'all', role: 'all', q: '' };
+  var codexReturn = 'home';
+
+  function headerHTML() {
+    return '<div class="topbar"><div class="logo">幻牌对决<small>PHANTOM CARDS</small></div><div style="flex:1"></div>' +
+      '<button class="btn small" data-act="go-codex">图鉴</button>' +
+      '<button class="btn small" data-act="go-records">战绩</button>' +
+      '<button class="btn small" data-act="go-settings">设置</button></div>';
+  }
+
+  /* ---------- 主界面 ---------- */
+  function renderHome() {
+    screen = 'home'; stopTimer();
+    var r = save.records;
+    var cleared = Object.keys(save.campaign).length;
+    app.innerHTML = headerHTML() +
+      '<div class="hero"><div class="biglogo">幻牌对决</div><div class="en">PHANTOM CARDS</div>' +
+      '<p class="tag">四人卡牌自走棋：买牌、合成升星、七格站位、自动战斗。<br>活到最后的人，拿走全部荣耀。</p>' +
+      '<div class="faction-row">' + Object.keys(D.FACTIONS).map(function (k) {
+        return '<span class="faction-chip" style="color:' + D.FACTIONS[k].color + '">' + D.FACTIONS[k].name + ' · ' + D.FACTIONS[k].desc.split('、')[0] + '</span>';
+      }).join('') + '</div></div>' +
+      '<div class="menu">' +
+      '<button class="btn primary" data-act="start-match">开始对战<span>1真人 + 3机器人 · 四人淘汰赛</span></button>' +
+      '<button class="btn" data-act="go-campaign">单人闯关<span>4章24关 · 已通关 ' + cleared + '/24</span></button>' +
+      '<button class="btn" data-act="go-codex">卡牌图鉴<span>32张卡 · 搜索与筛选</span></button>' +
+      '<button class="btn" data-act="howto">玩法说明<span>经济 / 合成 / 复制卡 / 扣血规则</span></button>' +
+      '</div>' +
+      '<div class="panel" style="max-width:560px;margin:0 auto"><h3 style="margin-top:0">玩家资料 · SK</h3>' +
+      '<div class="kv"><div>对局<b>' + r.games + '</b></div><div>夺冠<b>' + r.wins + '</b></div>' +
+      '<div>最佳排名<b>' + (r.bestRank ? '第' + r.bestRank + '名' : '—') + '</b></div><div>星尘<b>' + r.dust + '</b></div></div>' +
+      '<div class="setrow"><span>机器人难度</span><span>' +
+      ['normal', 'advanced', 'elite'].map(function (d) {
+        return '<button class="chip' + (save.settings.difficulty === d ? ' on' : '') + '" data-diff="' + d + '">' +
+          ({ normal: '普通', advanced: '进阶', elite: '精英' })[d] + '</button>';
+      }).join(' ') + '</span></div></div>';
+    bindCommon();
+    app.querySelectorAll('[data-diff]').forEach(function (b) {
+      b.onclick = function () { save.settings.difficulty = b.dataset.diff; persist(); SFX.click(); renderHome(); };
+    });
+  }
+  function showHowto() {
+    openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+      '<h2>玩法说明</h2>' +
+      '<p><b>目标：</b>4名玩家各20生命，每轮两两自动战斗。败者扣血 = 胜者剩余存活<b>普通卡</b>数量（召唤物不计；只剩召唤物扣0；双方全灭各扣1）。生命≤0淘汰，最后存活者夺冠，同轮淘汰并列。</p>' +
+      '<p><b>经济：</b>开局5金，第二轮起每轮+5。商店3张，<b>买一张后另外两张消失并全刷三张</b>，不能主动刷新。出售返还=累计成本-1（1费卡返0）。</p>' +
+      '<p><b>合成：</b>两张同卡同星自动合成升星并返1金；继承双方永久成长，不继承临时Buff。4张一星=1张三星。</p>' +
+      '<p><b>复制卡：</b>第3/7/11轮各发1张。复制任意己方普通卡（上场/备战均可），继承星级，不继承永久成长；成本0。</p>' +
+      '<p><b>阵容：</b>七格横向站位，备战区不限。拖动或点选调位。召唤物占七格空位（优先相邻、左侧优先），无空位召唤失败。</p>' +
+      '<p><b>战斗：</b>自动攻击，目标优先打防御Buff单位→防御型→同侧→最近。60秒超时比存活数、再比剩余生命百分比。</p>' +
+      '<p><b>准备时间：</b>默认20秒（设置可改），可提前开战。奇数存活时一人轮空：拿收入、不扣血。</p>');
+  }
+
+  /* ---------- 图鉴 CodexManager ---------- */
+  function renderCodex() {
+    screen = 'codex';
+    var list = D.CARDS.filter(function (c) {
+      if (codexFilter.faction !== 'all' && c.faction !== codexFilter.faction) return false;
+      if (codexFilter.role !== 'all' && c.role !== codexFilter.role) return false;
+      if (codexFilter.q && c.name.indexOf(codexFilter.q) < 0 && c.id.toLowerCase().indexOf(codexFilter.q.toLowerCase()) < 0) return false;
+      return true;
+    });
+    app.innerHTML = headerHTML() +
+      '<div class="panel"><div style="display:flex;gap:8px;align-items:center"><button class="btn small" data-act="codex-back">← 返回</button>' +
+      '<h2 style="margin:0">卡牌图鉴</h2><span class="muted">' + list.length + ' / 32 张</span></div>' +
+      '<input class="search" id="codex-q" placeholder="搜索卡牌名称…" value="' + esc(codexFilter.q) + '" style="margin-top:10px">' +
+      '<div class="filters">' + ['all'].concat(Object.keys(D.FACTIONS)).map(function (f) {
+        return '<button class="chip' + (codexFilter.faction === f ? ' on' : '') + '" data-cf="' + f + '">' + (f === 'all' ? '全部阵营' : D.FACTIONS[f].name) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="filters">' + ['all'].concat(Object.keys(D.ROLES)).map(function (r) {
+        return '<button class="chip' + (codexFilter.role === r ? ' on' : '') + '" data-cr="' + r + '">' + (r === 'all' ? '全部职业' : D.ROLES[r]) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="codex-grid">' + list.map(function (c) {
+        return '<div data-codex-card="' + c.id + '">' + cardHTML(c, { star: 1 }) + '</div>';
+      }).join('') + (list.length ? '' : '<p class="muted">没有符合条件的卡牌</p>') + '</div></div>';
+    bindCommon();
+    $('#codex-q').addEventListener('input', function (e) {
+      codexFilter.q = e.target.value;
+      var pos = e.target.selectionStart;
+      renderCodex();
+      var inp = $('#codex-q'); inp.focus(); inp.setSelectionRange(pos, pos);
+    });
+    app.querySelectorAll('[data-cf]').forEach(function (b) { b.onclick = function () { codexFilter.faction = b.dataset.cf; renderCodex(); }; });
+    app.querySelectorAll('[data-cr]').forEach(function (b) { b.onclick = function () { codexFilter.role = b.dataset.cr; renderCodex(); }; });
+    app.querySelectorAll('[data-codex-card]').forEach(function (el) {
+      el.onclick = function () { renderCodexDetail(el.dataset.codexCard); };
+    });
+  }
+  function renderCodexDetail(cardId) {
+    var card = D.CARD_MAP[cardId];
+    openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+      cardDetailHTML(card, null));
+  }
+
+  /* ---------- 战绩 / 设置 ---------- */
+  function renderRecords() {
+    screen = 'records';
+    var r = save.records;
+    var campStars = Object.values(save.campaign).reduce(function (s, x) { return s + x; }, 0);
+    app.innerHTML = headerHTML() + '<div class="panel"><button class="btn small" data-act="go-home">← 返回</button>' +
+      '<h2>战绩记录</h2><div class="kv">' +
+      '<div>总对局<b>' + r.games + '</b></div><div>夺冠<b>' + r.wins + '</b></div>' +
+      '<div>胜率<b>' + (r.games ? Math.round(r.wins / r.games * 100) + '%' : '—') + '</b></div>' +
+      '<div>前二<b>' + r.top2 + '</b></div><div>最佳排名<b>' + (r.bestRank ? '第' + r.bestRank + '名' : '—') + '</b></div>' +
+      '<div>累计轮次<b>' + r.roundsPlayed + '</b></div><div>闯关星数<b>' + campStars + ' / 72</b></div>' +
+      '<div>星尘<b>' + r.dust + '</b></div></div>' +
+      '<p class="muted">存档保存在本机浏览器（localStorage），离线可玩。</p></div>';
+    bindCommon();
+  }
+  function renderSettings() {
+    screen = 'settings';
+    var s = save.settings;
+    app.innerHTML = headerHTML() + '<div class="panel"><button class="btn small" data-act="go-home">← 返回</button>' +
+      '<h2>游戏设置</h2>' +
+      '<div class="setrow"><span>音效</span><button class="chip' + (s.sound ? ' on' : '') + '" id="set-sound">' + (s.sound ? '开' : '关') + '</button></div>' +
+      '<div class="setrow"><span>音量</span><input type="range" id="set-vol" min="0" max="100" value="' + Math.round(s.volume * 100) + '"></div>' +
+      '<div class="setrow"><span>准备时间</span><span>' + [20, 40, 0].map(function (v) {
+        return '<button class="chip' + (s.prepSeconds === v ? ' on' : '') + '" data-prep="' + v + '">' + (v === 0 ? '不限时' : v + '秒') + '</button>';
+      }).join(' ') + '</span></div>' +
+      '<div class="setrow"><span>机器人难度</span><span>' + ['normal', 'advanced', 'elite'].map(function (d) {
+        return '<button class="chip' + (s.difficulty === d ? ' on' : '') + '" data-diff2="' + d + '">' +
+          ({ normal: '普通', advanced: '进阶', elite: '精英' })[d] + '</button>';
+      }).join(' ') + '</span></div>' +
+      '<div class="setrow"><span>战斗速度</span><span>' + [1, 2].map(function (v) {
+        return '<button class="chip' + (s.speed === v ? ' on' : '') + '" data-speed="' + v + '">' + v + 'x</button>';
+      }).join(' ') + '</span></div>' +
+      '<div class="setrow"><span>清除存档（战绩/闯关/设置）</span><button class="btn small danger" id="set-clear">清除</button></div></div>';
+    bindCommon();
+    $('#set-sound').onclick = function () { s.sound = !s.sound; persist(); renderSettings(); };
+    $('#set-vol').oninput = function (e) { s.volume = e.target.value / 100; persist(); };
+    $('#set-vol').onchange = function () { SFX.buy(); };
+    app.querySelectorAll('[data-prep]').forEach(function (b) { b.onclick = function () { s.prepSeconds = Number(b.dataset.prep); persist(); renderSettings(); }; });
+    app.querySelectorAll('[data-diff2]').forEach(function (b) { b.onclick = function () { s.difficulty = b.dataset.diff2; persist(); renderSettings(); }; });
+    app.querySelectorAll('[data-speed]').forEach(function (b) { b.onclick = function () { s.speed = Number(b.dataset.speed); persist(); renderSettings(); }; });
+    $('#set-clear').onclick = function () {
+      openSheet('<h2>确认清除存档？</h2><p class="muted">战绩、闯关进度与设置都会重置，无法恢复。</p>' +
+        '<div class="action-row"><button class="btn danger" id="clear-yes">确认清除</button>' +
+        '<button class="btn" onclick="document.getElementById(\'overlay\').remove()">取消</button></div>');
+      $('#clear-yes').onclick = function () { save = defaultSave(); persist(); closeSheet(); toast('存档已清除'); renderSettings(); };
+    };
+  }
+
+  /* ---------- 单人闯关 CampaignManager ---------- */
+  function levelUnlocked(level) {
+    var idx = D.CAMPAIGN.indexOf(level);
+    if (idx === 0) return true;
+    return !!save.campaign[D.CAMPAIGN[idx - 1].id];
+  }
+  function renderCampaign() {
+    screen = 'campaign'; stopTimer();
+    var html = headerHTML() + '<div class="panel"><button class="btn small" data-act="go-home">← 返回</button>' +
+      '<h2>单人闯关</h2><p class="muted">每关用预算金币在商店构筑阵容，击败预设敌阵。胜负星级：获胜1星 · 存活≥4单位2星 · 无单位阵亡3星。</p>';
+    D.CHAPTERS.forEach(function (ch) {
+      html += '<h3>' + ch.name + '</h3><p class="muted" style="margin-top:-4px">' + ch.desc + '</p><div class="level-grid">';
+      D.CAMPAIGN.filter(function (l) { return l.chapter === ch.n; }).forEach(function (l) {
+        var stars = save.campaign[l.id] || 0;
+        var unlocked = levelUnlocked(l);
+        html += '<button class="level' + (unlocked ? '' : ' locked') + '" data-level="' + l.id + '"' + (unlocked ? '' : ' disabled') + '>' +
+          '<div class="muted">第' + l.idx + '关 · 预算' + l.budget + '金' + (l.copyCards ? ' · 复制卡×' + l.copyCards : '') + '</div>' +
+          '<div class="lname">' + (unlocked ? esc(l.name) : '🔒 未解锁') + '</div>' +
+          '<div class="lstars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div></button>';
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    app.innerHTML = html;
+    bindCommon();
+    app.querySelectorAll('[data-level]').forEach(function (b) {
+      b.onclick = function () { showLevelIntro(b.dataset.level); };
+    });
+  }
+  function showLevelIntro(levelId) {
+    var level = D.CAMPAIGN.filter(function (l) { return l.id === levelId; })[0];
+    var enemy = C.campaignEnemyFormation(level);
+    openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+      '<h2>' + esc(level.name) + '</h2>' +
+      '<p><b>关卡规则：</b>' + esc(level.rule) + '</p>' +
+      '<p><b>通关条件：</b>' + esc(level.goal) + ' · <b>预算：</b>' + level.budget + '金币' +
+      (level.copyCards ? ' · <b>复制卡：</b>' + level.copyCards + '张' : '') + '</p>' +
+      '<p><b>推荐策略：</b>' + esc(level.tip) + '</p>' +
+      '<p class="muted">' + esc(level.reward) + ' · ' + esc(level.unlock) + '</p>' +
+      '<h3>敌方阵容</h3><div class="formation">' + enemy.map(function (inst, i) {
+        return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
+      }).join('') + '</div>' +
+      '<div class="action-row"><button class="btn primary" id="camp-start">开始构筑</button></div>');
+    $('#camp-start').onclick = function () {
+      closeSheet();
+      campaignRun = {
+        level: level,
+        player: C.createCampaignPlayer(level, 'camp-' + level.id + '-' + Date.now()),
+        selectedUid: null, copyMode: false, logLines: []
+      };
+      renderPrep();
+    };
+  }
+
+  /* ---------- 准备阶段（对战 / 闯关共用） ---------- */
+  function currentContext() {
+    if (campaignRun) return { mode: 'campaign', player: campaignRun.player, state: campaignRun };
+    return { mode: 'match', player: match.game.players[0], state: match };
+  }
+  function stopTimer() { if (match && match.timerId) { clearInterval(match.timerId); match.timerId = null; } }
+  function startTimer() {
+    stopTimer();
+    if (!match || save.settings.prepSeconds === 0) return;
+    match.timeLeft = save.settings.prepSeconds;
+    match.timerId = setInterval(function () {
+      if (screen !== 'prep') return;
+      if ($('#overlay')) return; // 查看详情/图鉴时暂停倒计时
+      match.timeLeft -= 0.25;
+      var el = $('#prep-timer');
+      if (el) {
+        el.textContent = Math.max(0, Math.ceil(match.timeLeft)) + 's';
+        el.style.color = match.timeLeft <= 5 ? 'var(--red)' : '';
+      }
+      if (match.timeLeft <= 0) { stopTimer(); toast('准备时间结束，锁定阵容开战'); readyBattle(); }
+    }, 250);
+  }
+  function logLine(state, text) { state.logLines.push(text); if (state.logLines.length > 80) state.logLines.shift(); }
+
+  function renderPrep() {
+    screen = 'prep';
+    var ctx = currentContext(), player = ctx.player, state = ctx.state;
+    var isMatch = ctx.mode === 'match';
+    var game = isMatch ? match.game : null;
+    var opponent = isMatch ? C.opponentOf(game, player) : null;
+    var stage = C.stageForRound(isMatch ? game.round : 5);
+    var hud = isMatch
+      ? '<span class="stat">第 <b>' + game.round + '</b> 轮</span>' +
+        '<span class="stat">♥ <b>' + player.hp + '</b></span>' +
+        '<span class="stat">🪙 <b>' + player.gold + '</b></span>' +
+        '<span class="stat">⏳ <b id="prep-timer">' + (save.settings.prepSeconds ? save.settings.prepSeconds + 's' : '不限时') + '</b></span>' +
+        '<span class="stat">对手 <b>' + (opponent ? esc(opponent.name) + ' ♥' + opponent.hp : '轮空') + '</b></span>'
+      : '<span class="stat">' + esc(campaignRun.level.name) + '</span>' +
+        '<span class="stat">🪙 <b>' + player.gold + '</b></span>' +
+        '<span class="stat">预算构筑 · 不限时</span>';
+    var playersStrip = isMatch ? '<div class="players-strip">' + game.players.map(function (p) {
+      var cls = 'pchip' + (p === player ? ' me' : '') + (opponent === p ? ' opp' : '') + (p.alive ? '' : ' out');
+      var styleName = p.isBot ? ({ aggressive: '进攻流', defensive: '防御流', summoner: '召唤流', growth: '成长流', mixed: '混合' })[p.style] : '你';
+      return '<div class="' + cls + '" data-view-player="' + p.id + '"><b>' + esc(p.name) + '</b> <span class="muted">' + styleName + '</span><br>' +
+        (p.alive ? '<span class="php">♥ ' + p.hp + '</span> <span class="muted">上场' + p.formation.filter(Boolean).length + '/7</span>'
+                 : '<span class="muted">已淘汰 · 第' + p.rank + '名</span>') + '</div>';
+    }).join('') + '</div><p class="muted" style="margin:2px 0">点击玩家卡片查看其阵容（机器人阵容为上一轮锁定阵容，准备阶段可能变化）</p>' : '';
+    var enemyPreview = '';
+    if (!isMatch) {
+      var enemy = C.campaignEnemyFormation(campaignRun.level);
+      enemyPreview = '<div class="slot-label"><span>敌方阵容</span><span>' + esc(campaignRun.level.goal) + '</span></div>' +
+        '<div class="formation">' + enemy.map(function (inst, i) {
+          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
+        }).join('') + '</div>';
+    } else if (opponent) {
+      enemyPreview = '<div class="slot-label"><span>对手阵容预览 · ' + esc(opponent.name) + '</span><span>♥' + opponent.hp + '</span></div>' +
+        '<div class="formation">' + opponent.formation.map(function (inst, i) {
+          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
+        }).join('') + '</div>';
+    }
+    var formationHTML = '<div class="slot-label"><span>我的阵容（七格）· 拖动或点选调位</span>' +
+      '<span>' + player.formation.filter(Boolean).length + '/7 上场</span></div>' +
+      '<div class="formation" id="my-formation">' + player.formation.map(function (inst, i) {
+        return '<div class="slot" data-slot="' + i + '">' + (inst ? instanceCardHTML(inst, {
+          cls: (state.selectedUid === inst.uid ? 'selected ' : '') + (state.copyMode ? 'copy-target' : '')
+        }) : (i + 1)) + '</div>';
+      }).join('') + '</div>';
+    var benchHTML = '<div class="slot-label"><span>备战区（不限量）</span><span>' + player.bench.length + ' 张</span></div>' +
+      '<div class="bench" id="my-bench">' + (player.bench.length ? player.bench.map(function (inst) {
+        return instanceCardHTML(inst, { cls: (state.selectedUid === inst.uid ? 'selected ' : '') + (state.copyMode ? 'copy-target' : '') });
+      }).join('') : '<span class="muted" style="align-self:center">空 — 从商店买牌进入备战区，拖到上方七格上场</span>') + '</div>';
+    var shopHTML = '<div class="slot-label"><span>商店（买一张全刷三张 · ' + stage.name + '概率）</span>' +
+      '<span>🪙 ' + player.gold + '</span></div><div class="shop">' + player.shop.map(function (cardId, idx) {
+        var card = D.CARD_MAP[cardId];
+        var afford = player.gold >= card.cost;
+        var owned = C.allInstances(player).filter(function (i) { return i.cardId === cardId; }).length;
+        return '<div class="shop-item"><div data-shop-card="' + idx + '">' + cardHTML(card, { star: 1 }) + '</div>' +
+          '<button class="btn small' + (afford ? ' primary' : '') + '" data-buy="' + idx + '"' + (afford ? '' : ' disabled') + '>' +
+          '购买 ' + card.cost + '金' + (owned ? ' · 已有' + owned + '张' : '') + '</button></div>';
+      }).join('') + '</div>' +
+      '<p class="muted">费用概率 ' + stage.name + '：' + Object.keys(stage.costWeights).map(function (k) {
+        return k + '费' + stage.costWeights[k] + '%'; }).join(' / ') + ' · 点击卡牌看详情</p>';
+    var copyHTML = player.copyCards > 0
+      ? '<button class="btn" id="use-copy" style="flex:1">🃏 使用复制卡（剩' + player.copyCards + '张）</button>' : '';
+    app.innerHTML = headerHTML() +
+      '<div class="panel"><div class="hud">' + hud + '<div class="spacer"></div>' +
+      '<button class="btn small" data-act="prep-codex">图鉴</button>' +
+      '<button class="btn small" id="prep-log">日志</button>' +
+      '<button class="btn small danger" id="prep-quit">退出</button></div>' +
+      playersStrip +
+      (state.copyMode ? '<div class="banner">复制卡模式：点击任意己方普通卡（上场/备战均可）进行复制，继承星级、不继承永久成长。<button class="btn small" id="copy-cancel" style="float:right">取消</button></div>' : '') +
+      '<div class="prep-grid"><div>' + enemyPreview + formationHTML + benchHTML + '</div>' +
+      '<div>' + shopHTML +
+      '<div class="sellzone" id="sellzone">出售区：把卡拖到这里出售（返还=累计成本-1）</div>' +
+      '<div class="action-row">' + copyHTML +
+      '<button class="btn" id="auto-arrange">一键布阵</button></div>' +
+      '<div class="action-row"><button class="btn primary" id="ready-btn" style="font-size:17px;padding:14px">' +
+      (isMatch ? (opponent ? '⚔ 准备完成，开战' : '轮空，进入下一轮') : '⚔ 开始战斗') + '</button></div>' +
+      '<div class="battle-log" id="prep-logbox" style="height:96px;margin-top:10px">' +
+      (state.logLines.length ? state.logLines.slice(-30).map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') : '<div class="muted">操作日志…</div>') +
+      '</div></div></div></div>';
+    bindCommon();
+    bindPrep();
+    var lb = $('#prep-logbox'); if (lb) lb.scrollTop = lb.scrollHeight;
+  }
+
+  function afterPlayerAction(fusions, uidToGlow) {
+    var ctx = currentContext();
+    if (fusions && fusions.length) {
+      fusions.forEach(function (f) {
+        logLine(ctx.state, '合成成功：' + D.CARD_MAP[f.cardId].name + ' 升至' + f.star + '星，返还1金币');
+      });
+      SFX.fusion();
+      renderPrep();
+      fusions.forEach(function (f) {
+        var el = app.querySelector('[data-uid="' + f.uid + '"]');
+        if (el) el.classList.add('fusion-anim');
+      });
+      toast('合成升星！返还1金币');
+      return;
+    }
+    renderPrep();
+    if (uidToGlow) {
+      var el2 = app.querySelector('[data-uid="' + uidToGlow + '"]');
+      if (el2) el2.classList.add('pop');
+    }
+  }
+
+  function bindPrep() {
+    var ctx = currentContext(), player = ctx.player, state = ctx.state;
+    var isMatch = ctx.mode === 'match';
+    var round = isMatch ? match.game.round : 5;
+    app.querySelectorAll('[data-buy]').forEach(function (b) {
+      b.onclick = function () {
+        var idx = Number(b.dataset.buy);
+        var card = D.CARD_MAP[player.shop[idx]];
+        var res = C.ShopManager.buy(player, idx, round, isMatch ? match.game.log : null);
+        if (!res.ok) { SFX.error(); toast(res.error); return; }
+        SFX.buy();
+        logLine(state, '购买 ' + card.name + '（' + card.cost + '金），商店全刷');
+        afterPlayerAction(res.fusions, res.instance.uid);
+      };
+    });
+    app.querySelectorAll('[data-shop-card]').forEach(function (el) {
+      el.onclick = function () {
+        var idx = Number(el.dataset.shopCard);
+        var card = D.CARD_MAP[player.shop[idx]];
+        openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+          cardDetailHTML(card, null) +
+          '<div class="action-row"><button class="btn primary" id="sheet-buy"' + (player.gold >= card.cost ? '' : ' disabled') + '>购买 ' + card.cost + '金币</button></div>');
+        var sb = $('#sheet-buy');
+        if (sb) sb.onclick = function () { closeSheet(); app.querySelector('[data-buy="' + idx + '"]').click(); };
+      };
+    });
+    app.querySelectorAll('[data-view-player]').forEach(function (el) {
+      el.onclick = function () {
+        var p = match.game.players.filter(function (x) { return x.id === el.dataset.viewPlayer; })[0];
+        openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+          '<h2>' + esc(p.name) + ' 的阵容</h2><p class="muted">♥' + p.hp + ' · ' + (p.alive ? '存活' : '已淘汰第' + p.rank + '名') +
+          ' · 胜' + p.stats.wins + ' 负' + p.stats.losses + '</p>' +
+          '<div class="formation">' + p.formation.map(function (inst, i) {
+            return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
+          }).join('') + '</div>' +
+          '<p class="muted">备战区 ' + p.bench.length + ' 张（不公开具体卡牌）</p>');
+      };
+    });
+    var copyBtn = $('#use-copy');
+    if (copyBtn) copyBtn.onclick = function () {
+      if (!C.allInstances(player).length) { toast('没有可复制的卡牌'); return; }
+      state.copyMode = true; state.selectedUid = null; SFX.click(); renderPrep();
+    };
+    var copyCancel = $('#copy-cancel');
+    if (copyCancel) copyCancel.onclick = function () { state.copyMode = false; renderPrep(); };
+    $('#auto-arrange').onclick = function () {
+      C.FormationManager.autoArrange(player, true);
+      logLine(state, '一键布阵完成（防御两端、光环居中、召唤留空位）');
+      SFX.click(); renderPrep();
+    };
+    $('#ready-btn').onclick = function () { readyBattle(); };
+    $('#prep-quit').onclick = function () {
+      openSheet('<h2>退出' + (isMatch ? '对局' : '闯关') + '？</h2><p class="muted">当前进度不会保存。</p>' +
+        '<div class="action-row"><button class="btn danger" id="quit-yes">确认退出</button>' +
+        '<button class="btn" onclick="document.getElementById(\'overlay\').remove()">继续游戏</button></div>');
+      $('#quit-yes').onclick = function () {
+        closeSheet(); stopTimer();
+        if (isMatch) { match = null; renderHome(); } else { campaignRun = null; renderCampaign(); }
+      };
+    };
+    $('#prep-log').onclick = function () { showGameLog(); };
+    bindCardInteractions();
+  }
+
+  function showGameLog() {
+    var ctx = currentContext();
+    var lines = ctx.state.logLines.slice();
+    if (ctx.mode === 'match') {
+      lines.push('—— 对局日志（种子 ' + match.game.seed + '）——');
+      match.game.log.slice(-60).forEach(function (e) {
+        if (e.type === 'roundStart') lines.push('第' + e.round + '轮开始');
+        else if (e.type === 'battle') lines.push('第' + e.round + '轮战斗 ' + e.a + ' vs ' + e.b + '，扣血 ' + e.damageToA + '/' + e.damageToB + '（种子 ' + e.seed + '）');
+        else if (e.type === 'eliminated') lines.push(e.player + ' 第' + e.round + '轮淘汰，第' + e.rank + '名');
+        else if (e.type === 'copyGrant') lines.push(e.player + ' 第' + e.round + '轮获得复制卡');
+        else if (e.type === 'bye') lines.push(e.player + ' 第' + e.round + '轮轮空');
+      });
+    }
+    openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+      '<h2>对局日志</h2><div class="battle-log" style="height:50vh">' +
+      lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>');
+  }
+
+  /* 点选 + 拖拽（Pointer Events，移动端可用） */
+  function bindCardInteractions() {
+    var ctx = currentContext(), player = ctx.player, state = ctx.state;
+    app.querySelectorAll('#my-formation .card, #my-bench .card').forEach(function (el) {
+      var startX = 0, startY = 0, dragging = false, ghost = null;
+      el.addEventListener('pointerdown', function (e) {
+        startX = e.clientX; startY = e.clientY; dragging = false;
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (e.buttons === 0) return;
+        if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+          dragging = true;
+          ghost = el.cloneNode(true);
+          ghost.className += ' drag-ghost';
+          document.body.appendChild(ghost);
+        }
+        if (dragging && ghost) {
+          ghost.style.left = (e.clientX - 37) + 'px';
+          ghost.style.top = (e.clientY - 50) + 'px';
+          highlightDrop(e.clientX, e.clientY);
+        }
+      });
+      el.addEventListener('pointerup', function (e) {
+        clearDropHints();
+        if (ghost) { ghost.remove(); ghost = null; }
+        var uid = el.dataset.uid;
+        if (dragging) {
+          dragging = false;
+          var target = document.elementFromPoint(e.clientX, e.clientY);
+          var slotEl = target && target.closest ? target.closest('[data-slot]') : null;
+          var benchEl = target && target.closest ? target.closest('#my-bench') : null;
+          var sellEl = target && target.closest ? target.closest('#sellzone') : null;
+          if (sellEl) { doSell(uid); return; }
+          if (slotEl) {
+            var res = C.FormationManager.place(player, uid, Number(slotEl.dataset.slot));
+            if (res.ok) { SFX.click(); logLine(state, '调整站位'); }
+            renderPrep(); return;
+          }
+          if (benchEl) { C.FormationManager.toBench(player, uid); SFX.click(); renderPrep(); return; }
+          renderPrep(); return;
+        }
+        onCardTap(uid);
+      });
+      el.addEventListener('pointercancel', function () {
+        clearDropHints(); if (ghost) { ghost.remove(); ghost = null; } dragging = false;
+      });
+    });
+    app.querySelectorAll('#my-formation .slot').forEach(function (slotEl) {
+      slotEl.addEventListener('click', function (e) {
+        if (e.target.closest('.card')) return;
+        if (state.selectedUid) {
+          C.FormationManager.place(player, state.selectedUid, Number(slotEl.dataset.slot));
+          state.selectedUid = null; SFX.click(); renderPrep();
+        }
+      });
+    });
+    var bench = $('#my-bench');
+    if (bench) bench.addEventListener('click', function (e) {
+      if (e.target.closest('.card')) return;
+      if (state.selectedUid) {
+        C.FormationManager.toBench(player, state.selectedUid);
+        state.selectedUid = null; SFX.click(); renderPrep();
+      }
+    });
+  }
+  function highlightDrop(x, y) {
+    clearDropHints();
+    var target = document.elementFromPoint(x, y);
+    if (!target || !target.closest) return;
+    var slotEl = target.closest('[data-slot]');
+    var benchEl = target.closest('#my-bench');
+    var sellEl = target.closest('#sellzone');
+    if (slotEl) slotEl.classList.add('drop-hint');
+    if (benchEl) benchEl.classList.add('drop-hint');
+    if (sellEl) sellEl.classList.add('drop-hint');
+  }
+  function clearDropHints() {
+    document.querySelectorAll('.drop-hint').forEach(function (e) { e.classList.remove('drop-hint'); });
+  }
+  function doSell(uid) {
+    var ctx = currentContext(), player = ctx.player, state = ctx.state;
+    var inst = C.findInstance(player, uid);
+    if (!inst) return;
+    var name = C.cardOf(inst).name;
+    var res = C.ShopManager.sell(player, uid, ctx.mode === 'match' ? match.game.log : null);
+    if (!res.ok) { SFX.error(); toast(res.error); renderPrep(); return; }
+    SFX.sell();
+    logLine(state, '出售 ' + name + '，返还' + res.refund + '金币');
+    state.selectedUid = null;
+    toast('出售 ' + name + '，+' + res.refund + '金币');
+    renderPrep();
+  }
+  function onCardTap(uid) {
+    var ctx = currentContext(), player = ctx.player, state = ctx.state;
+    var inst = C.findInstance(player, uid);
+    if (!inst) return;
+    if (state.copyMode) {
+      var res = C.CopyCardManager.use(player, uid, ctx.mode === 'match' ? match.game.log : null);
+      state.copyMode = false;
+      if (!res.ok) { SFX.error(); toast(res.error); renderPrep(); return; }
+      SFX.copy();
+      logLine(state, '复制卡复制了 ' + C.cardOf(inst).name + '（' + inst.star + '星）');
+      toast('复制成功：' + C.cardOf(inst).name + ' ' + inst.star + '星');
+      afterPlayerAction(res.fusions, res.instance.uid);
+      return;
+    }
+    if (state.selectedUid && state.selectedUid !== uid) {
+      // 点另一张上场卡 = 交换位置；点备战卡则选中它
+      var targetSlot = player.formation.indexOf(inst);
+      if (targetSlot >= 0) {
+        C.FormationManager.place(player, state.selectedUid, targetSlot);
+        state.selectedUid = null; SFX.click(); renderPrep(); return;
+      }
+    }
+    state.selectedUid = uid;
+    renderPrep();
+    showInstanceSheet(inst);
+  }
+  function showInstanceSheet(inst) {
+    var ctx = currentContext(), player = ctx.player, state = ctx.state;
+    var card = C.cardOf(inst);
+    var inFormation = player.formation.indexOf(inst) >= 0;
+    openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+      cardDetailHTML(card, inst) +
+      '<div class="action-row">' +
+      (inFormation ? '<button class="btn" id="sheet-bench">放回备战区</button>'
+                   : '<button class="btn primary" id="sheet-deploy">上场（自动找空位）</button>') +
+      '<button class="btn danger" id="sheet-sell">出售 +' + Math.max(0, inst.cost - 1) + '金</button>' +
+      (player.copyCards > 0 ? '<button class="btn" id="sheet-copy">复制这张</button>' : '') +
+      '</div><p class="muted">也可以拖动卡牌调位，或先选中再点目标格子。</p>');
+    var deploy = $('#sheet-deploy');
+    if (deploy) deploy.onclick = function () {
+      var empty = player.formation.indexOf(null);
+      if (empty < 0) { toast('七格已满，先把一张放回备战区'); return; }
+      C.FormationManager.place(player, inst.uid, empty);
+      closeSheet(); state.selectedUid = null; SFX.click(); renderPrep();
+    };
+    var benchBtn = $('#sheet-bench');
+    if (benchBtn) benchBtn.onclick = function () {
+      C.FormationManager.toBench(player, inst.uid);
+      closeSheet(); state.selectedUid = null; SFX.click(); renderPrep();
+    };
+    $('#sheet-sell').onclick = function () { closeSheet(); doSell(inst.uid); };
+    var copyBtn = $('#sheet-copy');
+    if (copyBtn) copyBtn.onclick = function () {
+      closeSheet(); state.copyMode = true; onCardTap(inst.uid);
+    };
+  }
+
+  /* ---------- 战斗回放（引擎预计算事件，UI 只播放表现） ---------- */
+  function unitCardHTML(snap) {
+    if (snap.cardId) {
+      var card = D.CARD_MAP[snap.cardId];
+      return cardHTML(card, { star: snap.star, atk: snap.atk, hp: snap.hp, uid: snap.uid, showCost: false, hpBar: true });
+    }
+    var fake = { id: snap.name, name: snap.name, faction: snap.faction || 'neutral', role: 'summon', motif: snap.motif || 'star',
+      cost: 0, stars: [{ atk: snap.atk, hp: snap.hp, cd: 2, skillScale: 1 }, { atk: snap.atk, hp: snap.hp, cd: 2, skillScale: 1 }, { atk: snap.atk, hp: snap.hp, cd: 2, skillScale: 1 }] };
+    return cardHTML(fake, { star: snap.star || 1, atk: snap.atk, hp: snap.hp, uid: snap.uid, showCost: false, hpBar: true, cls: 'summon-card' });
+  }
+  function playBattle(battle, titleA, titleB, onDone) {
+    screen = 'battle'; stopTimer();
+    var speed = save.settings.speed || 1;
+    var skipped = false, finished = false;
+    function sideHTML(initial, side) {
+      return '<div class="formation battle-side" id="battle-' + side + '">' + initial.map(function (snap, i) {
+        return '<div class="slot" data-bslot="' + side + '-' + i + '">' + (snap ? unitCardHTML(snap) : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    app.innerHTML = headerHTML() + '<div class="panel">' +
+      '<div class="hud"><span class="stat">⚔ 战斗中</span><span class="muted">种子 ' + esc(battle.seed) + ' · 确定性回放</span>' +
+      '<div class="spacer"></div>' +
+      '<button class="btn small" id="spd-1">1x</button><button class="btn small" id="spd-2">2x</button>' +
+      '<button class="btn small" id="spd-skip">跳过看结果</button></div>' +
+      '<div class="slot-label"><span>' + esc(titleB) + '</span><span id="alive-b"></span></div>' +
+      sideHTML(battle.initialB, 'B') +
+      '<div class="vs">— VS —</div>' +
+      sideHTML(battle.initialA, 'A') +
+      '<div class="slot-label"><span>' + esc(titleA) + '</span><span id="alive-a"></span></div>' +
+      '<div class="battle-log" id="battle-log"></div></div>';
+    bindCommon();
+    var logEl = $('#battle-log');
+    var unitEls = {}, unitHp = {}, unitMax = {}, unitShield = {};
+    battle.initialA.concat(battle.initialB).forEach(function (snap) {
+      if (!snap) return;
+      unitHp[snap.uid] = snap.hp; unitMax[snap.uid] = snap.maxHp; unitShield[snap.uid] = 0;
+    });
+    function refreshEls() {
+      unitEls = {};
+      app.querySelectorAll('#battle-A .card, #battle-B .card').forEach(function (el) { unitEls[el.dataset.uid] = el; });
+      var a = app.querySelectorAll('#battle-A .card:not(.dead)').length;
+      var b = app.querySelectorAll('#battle-B .card:not(.dead)').length;
+      var ea = $('#alive-a'), eb = $('#alive-b');
+      if (ea) ea.textContent = '存活 ' + a;
+      if (eb) eb.textContent = '存活 ' + b;
+    }
+    refreshEls();
+    function nameOf(uid) {
+      var all = battle.initialA.concat(battle.initialB);
+      for (var i = 0; i < all.length; i++) if (all[i] && all[i].uid === uid) return all[i].name;
+      var el = unitEls[uid];
+      return el ? (el.querySelector('.namebar span') || {}).textContent || '单位' : '单位';
+    }
+    function addLog(text, cls) {
+      var div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = text;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    function floatNum(uid, text, color) {
+      var el = unitEls[uid]; if (!el) return;
+      var f = document.createElement('span');
+      f.className = 'float-num'; f.textContent = text; f.style.color = color;
+      el.appendChild(f);
+      setTimeout(function () { f.remove(); }, 1000);
+    }
+    function updateBars(uid) {
+      var el = unitEls[uid]; if (!el) return;
+      var hpBar = el.querySelector('.hpbar i'), shBar = el.querySelector('.shieldbar i');
+      if (hpBar) hpBar.style.width = Math.max(0, unitHp[uid] / unitMax[uid] * 100) + '%';
+      if (shBar) shBar.style.width = Math.min(100, (unitShield[uid] || 0) / unitMax[uid] * 100) + '%';
+      var hpText = el.querySelector('.hpv');
+      if (hpText) hpText.textContent = '♥' + Math.max(0, Math.round(unitHp[uid]));
+    }
+    function applyEvent(e) {
+      switch (e.type) {
+        case 'attack': {
+          var el = unitEls[e.from];
+          if (el) { el.classList.remove('lunge-r', 'lunge-l'); void el.offsetWidth; el.classList.add(e.side === 'A' ? 'lunge-r' : 'lunge-l'); }
+          break;
+        }
+        case 'damage': {
+          unitHp[e.to] = e.hpAfter;
+          if (e.absorbed) unitShield[e.to] = Math.max(0, (unitShield[e.to] || 0) - e.absorbed);
+          updateBars(e.to);
+          var tEl = unitEls[e.to];
+          if (tEl) { tEl.classList.remove('shake'); void tEl.offsetWidth; tEl.classList.add('shake'); }
+          floatNum(e.to, '-' + e.amount, e.kind === 'burn' ? '#ff7a45' : '#ffb35c');
+          if (e.kind === 'burn') addLog('🔥 ' + nameOf(e.to) + ' 灼烧 -' + e.amount, 'lg-dmg');
+          else if (e.kind === 'counter') addLog('↩ ' + nameOf(e.to) + ' 被反击 -' + e.amount, 'lg-dmg');
+          SFX.hit();
+          break;
+        }
+        case 'heal':
+          unitHp[e.to] = e.hpAfter; updateBars(e.to);
+          floatNum(e.to, '+' + e.amount, '#7ed37e');
+          addLog('💚 ' + nameOf(e.to) + ' 回复 ' + e.amount, 'lg-heal');
+          break;
+        case 'shield':
+          unitShield[e.to] = e.shieldAfter; updateBars(e.to);
+          floatNum(e.to, '🛡' + e.amount, '#5ec8e6');
+          break;
+        case 'skill':
+          addLog('✦ ' + nameOf(e.uid) + ' 释放「' + e.name + '」', 'lg-skill');
+          SFX.skill();
+          break;
+        case 'debuff':
+          addLog('▽ ' + nameOf(e.to) + ' ' + ({ slow: '被减速', silence: '被沉默', burn: '被点燃' })[e.kind], 'lg-dmg');
+          break;
+        case 'buff':
+          if (e.kind === 'permGrow' && (e.atk || e.hp)) addLog('▲ ' + nameOf(e.to) + ' 永久成长 攻+' + e.atk + ' 血+' + e.hp, 'lg-heal');
+          break;
+        case 'summon': {
+          var slotEl = app.querySelector('[data-bslot="' + e.side + '-' + e.slot + '"]');
+          if (slotEl) {
+            slotEl.innerHTML = unitCardHTML({ uid: e.uid, cardId: null, name: e.name, faction: e.faction, motif: e.motif, atk: e.atk, hp: e.hp, star: 1 });
+            var card = slotEl.querySelector('.card');
+            if (card) card.classList.add('pop');
+            unitHp[e.uid] = e.hp; unitMax[e.uid] = e.hp; unitShield[e.uid] = 0;
+            refreshEls(); updateBars(e.uid);
+          }
+          addLog('◈ 召唤 ' + e.name + '（占' + (e.slot + 1) + '号位）', 'lg-summon');
+          SFX.summon();
+          break;
+        }
+        case 'summonFail':
+          addLog('◈ ' + e.name + ' 召唤失败：七格已满', 'lg-summon');
+          break;
+        case 'death': {
+          var dEl = unitEls[e.uid];
+          if (dEl) dEl.classList.add('dead');
+          addLog('☠ ' + e.name + ' 阵亡', 'lg-death');
+          SFX.death();
+          refreshEls();
+          break;
+        }
+        case 'modifier':
+          if (e.text) addLog('⚠ ' + e.text, 'lg-skill');
+          break;
+      }
+    }
+    var idx = 0;
+    var startAt = Date.now();
+    var timer = setInterval(function () {
+      if (finished) return;
+      var elapsed = (Date.now() - startAt) / 1000 * speed;
+      while (idx < battle.events.length && battle.events[idx].t <= elapsed) {
+        applyEvent(battle.events[idx++]);
+      }
+      if (idx >= battle.events.length && elapsed >= battle.duration) finish();
+    }, 50);
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearInterval(timer);
+      while (idx < battle.events.length) applyEvent(battle.events[idx++]);
+      refreshEls();
+      setTimeout(onDone, skipped ? 150 : 650);
+    }
+    $('#spd-1').onclick = function () { speed = 1; startAt = Date.now() - (battle.events[idx] ? battle.events[idx].t * 1000 : 0); toast('战斗速度 1x'); };
+    $('#spd-2').onclick = function () { speed = 2; startAt = Date.now() - (battle.events[idx] ? battle.events[idx].t * 500 : 0); toast('战斗速度 2x'); };
+    $('#spd-skip').onclick = function () { skipped = true; finish(); };
+  }
+
+  /* ---------- 对战流程 ---------- */
+  function startMatch() {
+    var seed = 'match-' + Date.now().toString(36);
+    var game = C.createGame({ seed: seed, difficulty: save.settings.difficulty, humanName: 'SK' });
+    match = { game: game, timerId: null, timeLeft: save.settings.prepSeconds, selectedUid: null, copyMode: false, logLines: [] };
+    campaignRun = null;
+    logLine(match, '对局开始（种子 ' + seed + '）：开局5金币，买牌构筑你的七格阵容');
+    logLine(match, '第1轮对手：' + (C.opponentOf(game, game.players[0]) || {}).name);
+    SFX.click();
+    renderPrep();
+    startTimer();
+  }
+  function readyBattle() {
+    stopTimer();
+    if (campaignRun) { campaignBattle(); return; }
+    if (!match) return;
+    var game = match.game, human = game.players[0];
+    var roundPlayed = game.round;
+    var opponent = C.opponentOf(game, human);
+    var results = C.resolveRound(game);
+    save.records.roundsPlayed++;
+    var myResult = null, otherResults = [];
+    results.forEach(function (r) {
+      if (r.bye) { if (r.bye === human.id) myResult = r; else otherResults.push(r); }
+      else if (r.pair.indexOf(human.id) >= 0) myResult = r;
+      else otherResults.push(r);
+    });
+    function afterBattle() { showRoundSummary(roundPlayed, myResult, otherResults); }
+    if (myResult && myResult.battle) {
+      var humanIsA = myResult.pair[0] === human.id;
+      var battle = myResult.battle;
+      if (!humanIsA) battle = flipBattle(battle);
+      playBattle(battle, 'SK 的阵容', opponent.name + ' 的阵容', afterBattle);
+    } else {
+      afterBattle();
+    }
+  }
+  function flipBattle(battle) {
+    var flipped = Object.assign({}, battle);
+    flipped.initialA = battle.initialB; flipped.initialB = battle.initialA;
+    flipped.events = battle.events.map(function (e) {
+      var c = Object.assign({}, e);
+      if (c.side) c.side = c.side === 'A' ? 'B' : 'A';
+      return c;
+    });
+    return flipped;
+  }
+  function showRoundSummary(roundPlayed, myResult, otherResults) {
+    screen = 'summary';
+    var game = match.game, human = game.players[0];
+    var title, cls;
+    if (myResult && myResult.bye) { title = '本轮轮空'; cls = 'draw'; }
+    else if (myResult && myResult.winner === human.id) { title = '战斗胜利'; cls = 'win'; SFX.win(); }
+    else if (myResult && myResult.winner) { title = '战斗失败'; cls = 'lose'; SFX.lose(); }
+    else { title = '平局'; cls = 'draw'; }
+    var detail = '';
+    if (myResult && myResult.battle) {
+      var humanIsA = myResult.pair[0] === human.id;
+      var dmgToMe = humanIsA ? myResult.damageToA : myResult.damageToB;
+      var dmgToOpp = humanIsA ? myResult.damageToB : myResult.damageToA;
+      detail = '<p style="text-align:center">' + esc(myResult.reason) +
+        ' · 我方扣血 <b style="color:var(--red)">' + dmgToMe + '</b> · 对方扣血 <b style="color:var(--green)">' + dmgToOpp + '</b></p>';
+      logLine(match, '第' + roundPlayed + '轮战斗结束：' + title + '，我方扣' + dmgToMe + '血');
+    }
+    var others = otherResults.map(function (r) {
+      if (r.bye) return '<div>' + esc(r.text) + '</div>';
+      var a = game.players.filter(function (p) { return p.id === r.pair[0]; })[0];
+      var b = game.players.filter(function (p) { return p.id === r.pair[1]; })[0];
+      return '<div>' + esc(a.name) + ' vs ' + esc(b.name) + '：' +
+        (r.winner ? esc(game.players.filter(function (p) { return p.id === r.winner; })[0].name) + ' 胜' : '平局') +
+        '（扣血 ' + r.damageToA + '/' + r.damageToB + '）</div>';
+    }).join('');
+    var standings = game.players.slice().sort(function (x, y) {
+      if (x.alive !== y.alive) return x.alive ? -1 : 1;
+      return y.hp - x.hp;
+    }).map(function (p) {
+      return '<div class="setrow"><span>' + (p === human ? '⭐ ' : '') + esc(p.name) + '</span>' +
+        '<span>' + (p.alive ? '♥ ' + p.hp : '已淘汰 · 第' + p.rank + '名') + ' · 胜' + p.stats.wins + ' 负' + p.stats.losses + '</span></div>';
+    }).join('');
+    var endHTML = '';
+    if (game.finished) {
+      var myRank = human.rank || 1;
+      save.records.games++;
+      if (game.winnerIds.indexOf(human.id) >= 0) save.records.wins++;
+      if (myRank <= 2) save.records.top2++;
+      if (!save.records.bestRank || myRank < save.records.bestRank) save.records.bestRank = myRank;
+      persist();
+      var isChampion = game.winnerIds.indexOf(human.id) >= 0;
+      endHTML = '<div class="result-big ' + (isChampion ? 'win' : 'lose') + '">' +
+        (isChampion ? '🏆 冠军！' : '第' + myRank + '名') + '</div>' +
+        '<p style="text-align:center" class="muted">对局共' + game.round + '轮 · 种子 ' + esc(game.seed) + '</p>' +
+        '<div class="action-row"><button class="btn primary" id="again-btn">再来一局</button>' +
+        '<button class="btn" data-act="go-home">返回主界面</button></div>';
+      if (isChampion) SFX.win();
+    } else {
+      var nextOpp = C.opponentOf(game, human);
+      endHTML = '<p style="text-align:center" class="muted">下一轮（第' + game.round + '轮）对手：' +
+        (nextOpp ? esc(nextOpp.name) : '轮空') + ' · 基础收入+5金币已到账' +
+        (D.CONFIG.copyCardRounds.indexOf(game.round) >= 0 ? ' · 🎁 获得复制卡×1' : '') + '</p>' +
+        '<div class="action-row"><button class="btn primary" id="next-round-btn" style="font-size:16px;padding:13px">进入第' + game.round + '轮准备</button></div>';
+    }
+    app.innerHTML = headerHTML() + '<div class="panel">' +
+      '<div class="result-big ' + cls + '">' + title + '</div>' + detail +
+      '<h3>其他对局</h3><div class="muted" style="line-height:1.8">' + (others || '无') + '</div>' +
+      '<h3>当前排名</h3>' + standings + endHTML + '</div>';
+    bindCommon();
+    var nextBtn = $('#next-round-btn');
+    if (nextBtn) nextBtn.onclick = function () {
+      match.selectedUid = null; match.copyMode = false;
+      renderPrep(); startTimer();
+    };
+    var again = $('#again-btn');
+    if (again) again.onclick = function () { startMatch(); };
+  }
+
+  /* ---------- 闯关战斗 ---------- */
+  function campaignBattle() {
+    var level = campaignRun.level, player = campaignRun.player;
+    if (!player.formation.filter(Boolean).length) { toast('先把卡牌放上七格阵容再开战'); return; }
+    var enemy = C.campaignEnemyFormation(level);
+    var seed = 'camp-' + level.id + '-' + Date.now().toString(36);
+    var battle = C.simulateBattle(player.formation, enemy, seed);
+    C.applyPermGains([player.formation], battle.permGains);
+    playBattle(battle, 'SK 的阵容', level.name, function () {
+      screen = 'summary';
+      var won = battle.winner === 'A';
+      var myDeaths = battle.events.filter(function (e) { return e.type === 'death' && e.side === 'A' && !e.isSummon; }).length;
+      var stars = 0;
+      if (won) {
+        stars = 1;
+        if (battle.normalSurvivorsA >= 4) stars = 2;
+        if (myDeaths === 0) stars = 3;
+        var prev = save.campaign[level.id] || 0;
+        if (stars > prev) {
+          save.campaign[level.id] = stars;
+          if (prev === 0) {
+            var dust = parseInt((level.reward.match(/星尘×(\d+)/) || [0, 0])[1], 10);
+            save.records.dust += dust;
+          }
+        }
+        persist();
+        SFX.win();
+      } else SFX.lose();
+      var nextLevel = D.CAMPAIGN[D.CAMPAIGN.indexOf(level) + 1];
+      app.innerHTML = headerHTML() + '<div class="panel">' +
+        '<div class="result-big ' + (won ? 'win' : 'lose') + '">' + (won ? '通关！' : '挑战失败') + '</div>' +
+        (won ? '<div style="text-align:center;font-size:30px;color:var(--gold);letter-spacing:6px">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' +
+          '<p style="text-align:center" class="muted">' + esc(level.reward) + ' · ' + esc(level.unlock) + '</p>'
+          : '<p style="text-align:center"><b>失败提示：</b>' + esc(level.tip) + '</p>') +
+        '<p style="text-align:center" class="muted">' + esc(battle.reason) + ' · 我方存活普通卡 ' + battle.normalSurvivorsA + ' 张 · 敌方存活 ' + battle.normalSurvivorsB + ' 张</p>' +
+        '<div class="action-row">' +
+        '<button class="btn" id="camp-retry">重新构筑本关</button>' +
+        (won && nextLevel ? '<button class="btn primary" id="camp-next">下一关</button>' : '') +
+        '<button class="btn" data-act="go-campaign">返回关卡列表</button></div></div>';
+      bindCommon();
+      $('#camp-retry').onclick = function () {
+        campaignRun = { level: level, player: C.createCampaignPlayer(level, 'camp-' + level.id + '-' + Date.now()),
+          selectedUid: null, copyMode: false, logLines: [] };
+        renderPrep();
+      };
+      var nextBtn = $('#camp-next');
+      if (nextBtn) nextBtn.onclick = function () { campaignRun = null; showLevelIntro(nextLevel.id); renderCampaign(); showLevelIntro(nextLevel.id); };
+    });
+  }
+
+  /* ---------- 通用导航 ---------- */
+  function bindCommon() {
+    app.querySelectorAll('[data-act]').forEach(function (b) {
+      b.onclick = function () {
+        var act = b.dataset.act;
+        SFX.click();
+        if (act === 'go-home') { stopTimer(); match = null; campaignRun = null; renderHome(); }
+        else if (act === 'go-codex') { codexReturn = screen; renderCodex(); }
+        else if (act === 'prep-codex') { codexReturn = 'prep'; renderCodex(); }
+        else if (act === 'codex-back') {
+          if (codexReturn === 'prep' && (match || campaignRun)) { renderPrep(); if (match) startTimer(); }
+          else renderHome();
+        }
+        else if (act === 'go-campaign') { campaignRun = null; renderCampaign(); }
+        else if (act === 'go-records') renderRecords();
+        else if (act === 'go-settings') renderSettings();
+        else if (act === 'start-match') startMatch();
+        else if (act === 'howto') showHowto();
+      };
+    });
+  }
+
+  renderHome();
+})();
+
+</script>
+</body>
+</html>
