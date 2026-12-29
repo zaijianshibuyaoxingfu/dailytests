@@ -181,6 +181,177 @@ input[type=range]{width:160px;accent-color:var(--gold)}
   .prep-grid{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
 }
 
+/* ===== 牌桌重设计（样式图定版：深蓝+金边+竞技场） ===== */
+:root{--bg:#070b1d;--bg2:#0d1430;--panel:#101736;--panel2:#18204a;--line:#8a6d2f;--gold:#e8c87a;--gold2:#b8913f}
+html,body{background:
+  radial-gradient(900px 520px at 50% -8%,#2a3a7d 0%,transparent 60%),
+  radial-gradient(700px 500px at 85% 30%,rgba(94,200,230,.10),transparent 60%),
+  radial-gradient(700px 500px at 10% 70%,rgba(180,140,232,.10),transparent 60%),
+  linear-gradient(180deg,#0a1028,#070b1d 60%)}
+#app{max-width:860px;padding:8px 8px 36px}
+.panel{background:linear-gradient(180deg,rgba(24,32,74,.92),rgba(13,20,48,.96));
+  border:1px solid rgba(232,200,122,.55);border-radius:18px;
+  box-shadow:0 10px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,233,176,.25),inset 0 0 0 3px rgba(10,16,40,.6)}
+.btn{border-color:rgba(232,200,122,.45);background:linear-gradient(180deg,#232c5e,#141c42)}
+.btn.primary{background:linear-gradient(180deg,#f6dd96,#c99b45);border-color:#ffe9b0}
+.card{background:linear-gradient(160deg,#f0d48a,#8a6d2f 18%,#2a3266 42%,#141c42);
+  border:1px solid rgba(255,233,176,.75);border-radius:11px;padding:3px;
+  box-shadow:0 5px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.card .inner{border-radius:8px;background:#0a1028}
+.card.f-frost{border-color:#5ec8e6}.card.f-flame{border-color:#ff7a45}
+.card.f-nature{border-color:#7ed37e}.card.f-shadow{border-color:#b48ce8}.card.f-neutral{border-color:#e8c87a}
+.card.star-2{border-color:#ffd98a;box-shadow:0 0 14px rgba(232,200,122,.6),0 5px 16px rgba(0,0,0,.55)}
+.slot{border:1.5px dashed rgba(232,200,122,.5);background:rgba(10,16,40,.45);border-radius:11px;color:#8a94c4}
+.slot .card .stats{font-size:9px;justify-content:space-between;padding:1px 3px 2px}
+.slot .card .atk{color:#ffd98a}.slot .card .hpv{color:#ff9d9d}
+/* 顶部 HUD */
+.hud-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.hud-pill{display:flex;align-items:center;gap:5px;background:linear-gradient(180deg,#1b2452,#101736);
+  border:1px solid rgba(232,200,122,.6);border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.hud-pill .ic{font-size:15px}.hud-pill.gold-pill{color:#ffe9b0}.hud-pill.hp-pill{color:#ffb3b3}
+.hud-round{background:linear-gradient(180deg,#2a3a7d,#16205a);border:1px solid var(--gold);color:#ffe9b0;
+  border-radius:10px;padding:5px 12px;font-weight:900;transform:rotate(0deg);letter-spacing:1px}
+.timer-ring{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:conic-gradient(var(--gold) calc(var(--p,1)*1turn),rgba(255,255,255,.12) 0);
+  box-shadow:0 0 12px rgba(232,200,122,.35)}
+.timer-ring>i{width:36px;height:36px;border-radius:50%;background:#0d1430;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-weight:900;font-size:13px;color:#ffe9b0}
+.hud-bar .spacer{flex:1}
+/* 牌桌布局：主区 + 右侧敌人栏 */
+.table-wrap{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px;align-items:start}
+.table-wrap.no-rail{grid-template-columns:minmax(0,1fr)}
+.enemy-rail{display:flex;flex-direction:column;gap:10px;position:sticky;top:8px;padding-top:2px}
+.enemy-icon{position:relative;background:none;border:none;padding:0;color:var(--text);text-align:center;opacity:.62;transition:opacity .15s,transform .15s}
+.enemy-icon .avatar{width:52px;height:52px;margin:0 auto;border-radius:50%;overflow:hidden;position:relative;
+  border:2px solid rgba(232,200,122,.55);box-shadow:0 4px 14px rgba(0,0,0,.6);background:#101736}
+.enemy-icon .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.enemy-icon .ename{display:block;font-size:10px;font-weight:700;margin-top:3px;line-height:1.25;color:#dfe4ff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enemy-icon .ehpbar{height:5px;background:#2a0f14;border:1px solid rgba(255,255,255,.3);border-radius:3px;overflow:hidden;margin:3px 2px 1px}
+.enemy-icon .ehpbar>i{display:block;height:100%;background:linear-gradient(90deg,#ff5252,#ffb35c)}
+.enemy-icon .ehp{display:block;font-size:11px;font-weight:900;color:#ff9d9d}
+.enemy-icon .swords{position:absolute;top:-7px;right:-2px;width:26px;height:26px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 30%,#ff9d7a,#c22e2e 65%,#7d1414);border:1.5px solid #ffd98a;
+  display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 0 14px rgba(255,122,69,.85)}
+.enemy-icon.possible{opacity:1;transform:scale(1.06)}
+.enemy-icon.possible .avatar{border-color:#ffd98a;box-shadow:0 0 18px rgba(232,200,122,.9),0 4px 14px rgba(0,0,0,.6)}
+.enemy-icon.viewing{opacity:1}
+.enemy-icon.viewing .avatar{border-color:#7ed3ff;box-shadow:0 0 16px rgba(126,211,255,.85)}
+.enemy-icon.out{opacity:.45;filter:grayscale(.9)}
+.enemy-icon.out .avatar::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:30px;font-weight:900;color:#ff5252;text-shadow:0 2px 8px #000;background:rgba(5,7,16,.45)}
+.rail-title{font-size:10px;color:var(--muted);text-align:center;letter-spacing:2px}
+/* 竞技场台面 */
+.arena{position:relative;border:1px solid rgba(232,200,122,.65);border-radius:18px;padding:26px 8px 14px;margin:6px 0;
+  background:
+   radial-gradient(ellipse 92% 62% at 50% 58%,rgba(94,200,230,.16),transparent 65%),
+   repeating-radial-gradient(ellipse 120% 90% at 50% 118%,transparent 0 34px,rgba(232,200,122,.13) 34px 35px,transparent 35px 68px),
+   radial-gradient(ellipse 105% 78% at 50% 112%,#2a3266 0%,#18204a 46%,#0d1430 78%);
+  box-shadow:inset 0 0 0 3px rgba(10,16,40,.55),inset 0 18px 34px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.45);overflow:hidden}
+.arena::before{content:'';position:absolute;left:6%;right:6%;bottom:6px;height:44%;border-radius:50%;
+  border:1.5px solid rgba(232,200,122,.4);box-shadow:0 0 24px rgba(94,200,230,.25) inset;pointer-events:none}
+.arena .formation{position:relative;z-index:1}
+.arena-label{position:absolute;top:6px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2;
+  font-size:12px;color:#cdd5ff;font-weight:700;text-shadow:0 1px 4px #000}
+.arena-label .sub{color:var(--muted);font-weight:600}
+.bench-panel,.shop-panel{border:1px solid rgba(232,200,122,.45);border-radius:16px;padding:8px 10px 10px;margin:8px 0;
+  background:linear-gradient(180deg,rgba(24,32,74,.75),rgba(13,20,48,.9))}
+.bench{min-height:92px}
+.shop .card{height:158px}
+.shop .shop-item .btn{border-radius:9px}
+.sellzone{margin-top:8px}
+/* 侦查：备战雾锁 */
+.fog-bench{position:relative;border:1px solid rgba(232,200,122,.5);border-radius:16px;height:104px;margin:8px 0;overflow:hidden;
+  background:
+   radial-gradient(ellipse 60% 90% at 22% 60%,rgba(180,140,232,.34),transparent 65%),
+   radial-gradient(ellipse 55% 85% at 78% 40%,rgba(94,200,230,.26),transparent 65%),
+   radial-gradient(ellipse 80% 100% at 50% 110%,rgba(60,70,140,.55),transparent 70%),
+   linear-gradient(180deg,#141b3d,#0a1028)}
+.fog-bench::before,.fog-bench::after{content:'';position:absolute;inset:-30% -10%;
+  background:radial-gradient(ellipse 42% 34% at 30% 55%,rgba(200,205,235,.20),transparent 70%),
+             radial-gradient(ellipse 38% 30% at 72% 45%,rgba(200,205,235,.16),transparent 70%);
+  animation:fogDrift 7s ease-in-out infinite alternate}
+.fog-bench::after{animation-duration:11s;animation-direction:alternate-reverse;opacity:.7}
+@keyframes fogDrift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+.fog-bench .fog-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;gap:1px}
+.fog-bench .fog-q{font-size:26px;font-weight:900;color:#ffe9b0;text-shadow:0 0 16px rgba(232,200,122,.8);line-height:1}
+.fog-bench .fog-lock{font-size:20px;filter:drop-shadow(0 0 8px rgba(232,200,122,.7))}
+.fog-bench .fog-text{font-size:11px;color:#cdd5ff;letter-spacing:2px}
+.visit-head{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+.visit-head .avatar{width:58px;height:58px;border-radius:50%;overflow:hidden;flex:0 0 auto;position:relative;
+  border:2px solid #ffd98a;box-shadow:0 0 16px rgba(232,200,122,.55)}
+.visit-head .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.visit-head .vname{font-size:18px;font-weight:900}
+.visit-head .vmeta{font-size:12px;color:var(--muted)}
+.vs-badge{display:inline-flex;align-items:center;gap:4px;background:radial-gradient(circle at 35% 30%,#ff9d7a,#c22e2e 70%);
+  border:1px solid #ffd98a;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;
+  box-shadow:0 0 14px rgba(255,122,69,.7)}
+.bye-badge{display:inline-flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--line);
+  color:var(--muted);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+/* 战斗牌桌 */
+.battle-banner{display:flex;align-items:center;gap:9px;margin:4px 2px}
+.battle-banner .avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:0 0 auto;
+  border:2px solid rgba(232,200,122,.75);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.battle-banner .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.battle-banner .bname{font-weight:900;font-size:15px}
+.battle-banner .bhp{font-size:12px;color:#ff9d9d;font-weight:800}
+.battle-banner .alive{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
+.battle-arena{padding-top:14px}
+.vs{color:#ffe9b0;text-shadow:0 0 14px rgba(232,200,122,.65)}
+.standings-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 12%;vertical-align:-9px;
+  border:1.5px solid rgba(232,200,122,.7);margin-right:7px}
+@media (max-width:640px){
+  .table-wrap{grid-template-columns:minmax(0,1fr) 56px;gap:6px}
+  .enemy-icon .avatar{width:46px;height:46px}
+  .enemy-icon .ename{font-size:9px}
+  .shop .card{height:138px}
+  .bench .card{flex-basis:68px;height:94px}
+  .hud-pill{padding:4px 9px;font-size:14px}
+  .timer-ring{width:40px;height:40px}.timer-ring>i{width:32px;height:32px;font-size:12px}
+  .arena{padding:24px 5px 12px}
+  .formation{gap:4px}
+}
+
+/* 截图修正：头像块级/窄屏密度 */
+.enemy-icon .avatar{display:block}
+.enemy-icon .ehpbar{display:block}
+.visit-head .btn{white-space:nowrap;flex:0 0 auto}
+.visit-head .vname{white-space:nowrap;font-size:17px}
+.visit-head .vmeta{white-space:nowrap}
+.vs-badge,.bye-badge{white-space:nowrap;flex:0 0 auto}
+.slot .card .cost{display:none}
+.slot{aspect-ratio:3/4.6}
+.slot .card .stats{font-size:10px}
+.shop .card .stars{display:none}
+.arena-label{font-size:11px}
+@media (max-width:640px){
+  #app{padding:6px 4px 30px}
+  .panel{padding:10px 8px}
+  .table-wrap{grid-template-columns:minmax(0,1fr) 50px;gap:5px}
+  .enemy-icon .avatar{width:44px;height:44px}
+  .enemy-icon .swords{width:23px;height:23px;font-size:11px;top:-6px;right:-3px}
+  .hud-pill{font-size:13px;padding:4px 8px}
+  .hud-round{font-size:13px;padding:4px 8px}
+  .btn.small{padding:6px 8px;font-size:12px}
+  .bench{min-height:76px}
+  .visit-head{gap:7px}
+  .visit-head .avatar{width:48px;height:48px}
+  .visit-head .vname{font-size:15px}
+  .visit-head .vmeta{font-size:11px}
+  .fog-bench{height:92px}
+}
+.slot .card .stats{font-size:9px;letter-spacing:-.4px;padding:1px 2px 2px}
+.sheet{overflow-x:hidden}
+.detail-layout{grid-template-columns:150px minmax(0,1fr)}
+.detail-layout>div{min-width:0}
+@media (max-width:640px){
+  .detail-layout{grid-template-columns:118px minmax(0,1fr);gap:10px}
+  .detail-layout .card{height:168px}
+  table.stars-table{font-size:12px}
+  table.stars-table th,table.stars-table td{padding:5px 4px}
+}
+
 </style>
 </head>
 <body>
@@ -1601,6 +1772,14 @@ window.PC_ART = {
     return cardArtSVG({ id: name, faction: faction || 'neutral', role: 'summon', motif: motif || 'star' }, name);
   }
 
+
+  /* 玩家头像：机器人按名字对应阵营旗舰卡图裁切，SK 用星图贤者 */
+  var AVATAR_CARD = { 'P0': 'U08', 'P1': 'R06', 'P2': 'F06', 'P3': 'N06' };
+  function avatarCardId(player) { return AVATAR_CARD[player && player.id] || 'U08'; }
+  function avatarImgHTML(player, cls) {
+    var id = avatarCardId(player);
+    return '<img class="' + (cls || '') + '" src="' + window.PC_ART[id] + '" alt="' + esc(player ? player.name : '') + '">';
+  }
   /* 卡牌 DOM：inst 为实例（或 null 时用 cardId 一星展示） */
   function cardHTML(card, opts) {
     opts = opts || {};
@@ -1616,7 +1795,7 @@ window.PC_ART = {
       '<div class="factiontag" style="color:' + D.FACTIONS[card.faction].color + '">' + D.FACTIONS[card.faction].name + '</div>' +
       '<div class="inner"><div class="art">' + cardArtHTML(card) + '</div>' +
       '<div class="namebar"><span>' + esc(card.name) + '</span><span class="stars">' + stars + '</span></div>' +
-      '<div class="stats"><span class="atk">攻' + atk + '</span><span class="cdv">' + st.cd + 's</span><span class="hpv">血' + hp + '</span></div>' +
+      '<div class="stats"><span class="atk">⚔' + atk + '</span><span class="cdv">' + st.cd + 's</span><span class="hpv">♥' + hp + '</span></div>' +
       (opts.hpBar ? '<div class="hpbar"><i style="width:100%"></i></div><div class="shieldbar"><i style="width:0%"></i></div>' : '') +
       '</div></div>';
   }
@@ -1657,7 +1836,7 @@ window.PC_ART = {
       '<div><h2 style="margin-top:0">' + esc(card.name) + '</h2>' +
       '<div class="muted">' + D.FACTIONS[card.faction].name + '阵营 · ' + D.ROLES[card.role] + ' · ' + card.cost + '金币' +
       (inst ? ' · 当前' + inst.star + '星' + (inst.permAtk || inst.permHp ? ' · 永久成长 攻+' + inst.permAtk + ' 血+' + inst.permHp : '') +
-        ' · 累计成本' + inst.cost + '（出售返' + Math.max(0, inst.cost - 1) + '）' : '') + '</div>' +
+        (inst.hideCost ? '' : ' · 累计成本' + inst.cost + '（出售返' + Math.max(0, inst.cost - 1) + '）') : '') + '</div>' +
       skillDescHTML(card) +
       '<table class="stars-table"><tr><th>星级</th><th>攻击</th><th>生命</th><th>攻击CD</th><th>技能倍率</th></tr>' + rows + '</table>' +
       '<p class="muted">' + esc(card.growthNote) + '</p>' +
@@ -1721,7 +1900,8 @@ window.PC_ART = {
       '<p><b>复制卡：</b>第3/7/11轮各发1张。复制任意己方普通卡（上场/备战均可），继承星级，不继承永久成长；成本0。</p>' +
       '<p><b>阵容：</b>七格横向站位，备战区不限。拖动或点选调位。召唤物占七格空位（优先相邻、左侧优先），无空位召唤失败。</p>' +
       '<p><b>战斗：</b>自动攻击，目标优先打防御Buff单位→防御型→同侧→最近。60秒超时比存活数、再比剩余生命百分比。</p>' +
-      '<p><b>准备时间：</b>默认20秒（设置可改），可提前开战。奇数存活时一人轮空：拿收入、不扣血。</p>');
+      '<p><b>准备时间：</b>默认20秒（设置可改），可提前开战。奇数存活时一人轮空：拿收入、不扣血。</p>' +
+      '<p><b>侦查：</b>准备阶段右侧竖排三名敌人，带⚔标识的是本轮对手。点任意敌人头像可去他的牌桌看场上阵容，但备战席被迷雾遮蔽、看不见。侦查不暂停倒计时。</p>');
   }
 
   /* ---------- 图鉴 CodexManager ---------- */
@@ -1852,10 +2032,17 @@ window.PC_ART = {
       (level.copyCards ? ' · <b>复制卡：</b>' + level.copyCards + '张' : '') + '</p>' +
       '<p><b>推荐策略：</b>' + esc(level.tip) + '</p>' +
       '<p class="muted">' + esc(level.reward) + ' · ' + esc(level.unlock) + '</p>' +
-      '<h3>敌方阵容</h3><div class="formation">' + enemy.map(function (inst, i) {
-        return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
-      }).join('') + '</div>' +
+      '<h3>敌方阵容（侦查）</h3><div class="arena"><div class="arena-label"><span>⚔ 敌方场上阵容</span><span class="sub">点卡看详情</span></div>' +
+      '<div class="formation">' + enemy.map(function (inst, i) {
+        return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false, attrs: ' data-enemy-idx="' + i + '"' }) : (i + 1)) + '</div>';
+      }).join('') + '</div></div>' + fogBenchHTML() +
       '<div class="action-row"><button class="btn primary" id="camp-start">开始构筑</button></div>');
+    document.querySelectorAll('[data-enemy-idx]').forEach(function (el) {
+      el.onclick = function () {
+        var inst = enemy[Number(el.dataset.enemyIdx)];
+        if (inst) showEnemyCardSheet(inst);
+      };
+    });
     $('#camp-start').onclick = function () {
       closeSheet();
       campaignRun = {
@@ -1886,10 +2073,43 @@ window.PC_ART = {
         el.textContent = Math.max(0, Math.ceil(match.timeLeft)) + 's';
         el.style.color = match.timeLeft <= 5 ? 'var(--red)' : '';
       }
+      var ring = $('#timer-ring');
+      if (ring && save.settings.prepSeconds) ring.style.setProperty('--p', Math.max(0, match.timeLeft / save.settings.prepSeconds));
       if (match.timeLeft <= 0) { stopTimer(); toast('准备时间结束，锁定阵容开战'); readyBattle(); }
     }, 250);
   }
   function logLine(state, text) { state.logLines.push(text); if (state.logLines.length > 80) state.logLines.shift(); }
+
+  /* 右侧敌人栏：三机器人头像/名字/血量，⚔=本轮对手（配对轮开始已确定），已淘汰置灰打叉 */
+  function enemyRailHTML(game, human, viewingId) {
+    var opponent = C.opponentOf(game, human);
+    var bots = game.players.filter(function (p) { return p !== human; });
+    return '<div class="enemy-rail"><div class="rail-title">敌人</div>' + bots.map(function (p) {
+      var possible = opponent === p && p.alive;
+      var cls = 'enemy-icon' + (possible ? ' possible' : '') + (viewingId === p.id ? ' viewing' : '') + (p.alive ? '' : ' out');
+      var pct = Math.max(0, Math.min(100, p.hp / 20 * 100));
+      return '<button class="' + cls + '" data-visit="' + p.id + '" title="侦查 ' + esc(p.name) + ' 的牌桌">' +
+        (possible ? '<span class="swords">⚔</span>' : '') +
+        '<span class="avatar">' + avatarImgHTML(p) + '</span>' +
+        '<span class="ename">' + esc(p.name) + '</span>' +
+        '<span class="ehpbar"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="ehp">' + (p.alive ? '♥ ' + p.hp : '淘汰·第' + p.rank + '名') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function fogBenchHTML() {
+    return '<div class="fog-bench"><div class="fog-core"><div class="fog-q">?</div>' +
+      '<div class="fog-lock">🔒</div><div class="fog-text">备战席 · 迷雾遮蔽</div></div></div>';
+  }
+  function showEnemyCardSheet(inst) {
+    var card = C.cardOf(inst);
+    openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+      '<p class="muted" style="margin-top:0">敌方场上卡牌 · ' + inst.star + '星' +
+      (inst.permAtk || inst.permHp ? ' · 永久成长 ⚔+' + inst.permAtk + ' ♥+' + inst.permHp : '') + '</p>' +
+      cardDetailHTML(card, { star: inst.star, permAtk: inst.permAtk, permHp: inst.permHp, hideCost: true }));
+  }
+  function styleNameOf(p) {
+    return p.isBot ? ({ aggressive: '进攻流', defensive: '防御流', summoner: '召唤流', growth: '成长流', mixed: '混合构筑' })[p.style] : '你';
+  }
 
   function renderPrep() {
     screen = 'prep';
@@ -1898,76 +2118,101 @@ window.PC_ART = {
     var game = isMatch ? match.game : null;
     var opponent = isMatch ? C.opponentOf(game, player) : null;
     var stage = C.stageForRound(isMatch ? game.round : 5);
+    var viewing = null;
+    if (isMatch && state.viewingId) {
+      viewing = game.players.filter(function (p) { return p.id === state.viewingId; })[0] || null;
+      if (!viewing) state.viewingId = null;
+    }
+    var timerHTML = save.settings.prepSeconds
+      ? '<div class="timer-ring" id="timer-ring" style="--p:' + Math.max(0, Math.min(1, (state.timeLeft == null ? save.settings.prepSeconds : state.timeLeft) / save.settings.prepSeconds)) + '"><i id="prep-timer">' + Math.ceil(state.timeLeft == null ? save.settings.prepSeconds : state.timeLeft) + 's</i></div>'
+      : '<span class="hud-pill">⏳ 不限时</span>';
     var hud = isMatch
-      ? '<span class="stat">第 <b>' + game.round + '</b> 轮</span>' +
-        '<span class="stat">♥ <b>' + player.hp + '</b></span>' +
-        '<span class="stat">🪙 <b>' + player.gold + '</b></span>' +
-        '<span class="stat">⏳ <b id="prep-timer">' + (save.settings.prepSeconds ? save.settings.prepSeconds + 's' : '不限时') + '</b></span>' +
-        '<span class="stat">对手 <b>' + (opponent ? esc(opponent.name) + ' ♥' + opponent.hp : '轮空') + '</b></span>'
-      : '<span class="stat">' + esc(campaignRun.level.name) + '</span>' +
-        '<span class="stat">🪙 <b>' + player.gold + '</b></span>' +
-        '<span class="stat">预算构筑 · 不限时</span>';
-    var playersStrip = isMatch ? '<div class="players-strip">' + game.players.map(function (p) {
-      var cls = 'pchip' + (p === player ? ' me' : '') + (opponent === p ? ' opp' : '') + (p.alive ? '' : ' out');
-      var styleName = p.isBot ? ({ aggressive: '进攻流', defensive: '防御流', summoner: '召唤流', growth: '成长流', mixed: '混合' })[p.style] : '你';
-      return '<div class="' + cls + '" data-view-player="' + p.id + '"><b>' + esc(p.name) + '</b> <span class="muted">' + styleName + '</span><br>' +
-        (p.alive ? '<span class="php">♥ ' + p.hp + '</span> <span class="muted">上场' + p.formation.filter(Boolean).length + '/7</span>'
-                 : '<span class="muted">已淘汰 · 第' + p.rank + '名</span>') + '</div>';
-    }).join('') + '</div><p class="muted" style="margin:2px 0">点击玩家卡片查看其阵容（机器人阵容为上一轮锁定阵容，准备阶段可能变化）</p>' : '';
-    var enemyPreview = '';
+      ? '<span class="hud-pill hp-pill"><span class="ic">♥</span>' + player.hp + '</span>' +
+        '<span class="hud-pill gold-pill"><span class="ic">🪙</span>' + player.gold + '</span>' +
+        '<span class="hud-round">第 ' + game.round + ' 轮</span>' + timerHTML +
+        (opponent ? '<span class="vs-badge">⚔ 本轮对手 ' + esc(opponent.name) + '</span>'
+                  : '<span class="bye-badge">本轮轮空</span>')
+      : '<span class="hud-round">' + esc(campaignRun.level.name) + '</span>' +
+        '<span class="hud-pill gold-pill"><span class="ic">🪙</span>' + player.gold + '</span>' +
+        '<span class="bye-badge">预算构筑 · 不限时</span>';
+    var hudBar = '<div class="hud-bar">' + hud + '<div class="spacer"></div>' +
+      '<button class="btn small" data-act="prep-codex">图鉴</button>' +
+      '<button class="btn small" id="prep-log">日志</button>' +
+      '<button class="btn small danger" id="prep-quit">退出</button></div>';
+    var rail = isMatch ? enemyRailHTML(game, player, state.viewingId) : '';
+
+    /* ----- 侦查敌人牌桌：只看场上，备战雾锁 ----- */
+    if (viewing) {
+      var isOpp = opponent === viewing;
+      var visitMain =
+        '<div class="visit-head"><button class="btn small" id="visit-back">← 我的牌桌</button>' +
+        '<div class="avatar">' + avatarImgHTML(viewing) + '</div>' +
+        '<div><div class="vname">' + esc(viewing.name) + '</div>' +
+        '<div class="vmeta">' + (isOpp ? '⚔ 本轮对手 · ' : '本轮不交手 · ') + styleNameOf(viewing) + ' · ' +
+        (viewing.alive ? '♥ ' + viewing.hp + ' · 胜' + viewing.stats.wins + ' 负' + viewing.stats.losses
+                       : '已淘汰 · 第' + viewing.rank + '名') + '</div></div>' +
+        '</div>' +
+        '<div class="arena"><div class="arena-label"><span>敌方场上阵容</span><span class="sub">点卡看详情 · 倒计时不停</span></div>' +
+        '<div class="formation">' + viewing.formation.map(function (inst, i) {
+          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false, attrs: ' data-enemy-idx="' + i + '"' }) : (i + 1)) + '</div>';
+        }).join('') + '</div></div>' +
+        fogBenchHTML() +
+        '<p class="muted" style="margin:2px 0">只能侦查场上阵容，备战席信息不公开。点右侧其他敌人可切换侦查。</p>' +
+        '<div class="action-row"><button class="btn primary" id="visit-back2" style="font-size:16px;padding:13px">← 回我的牌桌继续准备</button></div>';
+      app.innerHTML = headerHTML() + '<div class="panel">' + hudBar +
+        '<div class="table-wrap"><div>' + visitMain + '</div>' + rail + '</div></div>';
+      bindCommon(); bindPrep();
+      return;
+    }
+
+    /* ----- 自己牌桌 ----- */
+    var campaignEnemy = '';
     if (!isMatch) {
       var enemy = C.campaignEnemyFormation(campaignRun.level);
-      enemyPreview = '<div class="slot-label"><span>敌方阵容</span><span>' + esc(campaignRun.level.goal) + '</span></div>' +
+      campaignEnemy =
+        '<div class="arena"><div class="arena-label"><span>⚔ 敌方阵容 · ' + esc(campaignRun.level.name) + '</span>' +
+        '<span class="sub">' + esc(campaignRun.level.goal) + '</span></div>' +
         '<div class="formation">' + enemy.map(function (inst, i) {
-          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
-        }).join('') + '</div>';
-    } else if (opponent) {
-      enemyPreview = '<div class="slot-label"><span>对手阵容预览 · ' + esc(opponent.name) + '</span><span>♥' + opponent.hp + '</span></div>' +
-        '<div class="formation">' + opponent.formation.map(function (inst, i) {
-          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
-        }).join('') + '</div>';
+          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false, attrs: ' data-enemy-idx="' + i + '"' }) : (i + 1)) + '</div>';
+        }).join('') + '</div></div>' + fogBenchHTML();
     }
-    var formationHTML = '<div class="slot-label"><span>我的阵容（七格）· 拖动或点选调位</span>' +
-      '<span>' + player.formation.filter(Boolean).length + '/7 上场</span></div>' +
+    var formationHTML = '<div class="arena"><div class="arena-label"><span>我的阵容 · 七格站位</span>' +
+      '<span class="sub">' + player.formation.filter(Boolean).length + '/7 上场 · 拖动或点选调位</span></div>' +
       '<div class="formation" id="my-formation">' + player.formation.map(function (inst, i) {
         return '<div class="slot" data-slot="' + i + '">' + (inst ? instanceCardHTML(inst, {
           cls: (state.selectedUid === inst.uid ? 'selected ' : '') + (state.copyMode ? 'copy-target' : '')
         }) : (i + 1)) + '</div>';
-      }).join('') + '</div>';
-    var benchHTML = '<div class="slot-label"><span>备战区（不限量）</span><span>' + player.bench.length + ' 张</span></div>' +
+      }).join('') + '</div></div>';
+    var benchHTML = '<div class="bench-panel"><div class="slot-label" style="margin-top:0"><span>备战区（不限量）</span><span>' + player.bench.length + ' 张</span></div>' +
       '<div class="bench" id="my-bench">' + (player.bench.length ? player.bench.map(function (inst) {
         return instanceCardHTML(inst, { cls: (state.selectedUid === inst.uid ? 'selected ' : '') + (state.copyMode ? 'copy-target' : '') });
-      }).join('') : '<span class="muted" style="align-self:center">空 — 从商店买牌进入备战区，拖到上方七格上场</span>') + '</div>';
-    var shopHTML = '<div class="slot-label"><span>商店（买一张全刷三张 · ' + stage.name + '概率）</span>' +
+      }).join('') : '<span class="muted" style="align-self:center">空 — 从商店买牌进入备战区，拖到上方七格上场</span>') + '</div></div>';
+    var shopHTML = '<div class="shop-panel"><div class="slot-label" style="margin-top:0"><span>商店 · 买一张全刷三张（' + stage.name + '概率）</span>' +
       '<span>🪙 ' + player.gold + '</span></div><div class="shop">' + player.shop.map(function (cardId, idx) {
         var card = D.CARD_MAP[cardId];
         var afford = player.gold >= card.cost;
         var owned = C.allInstances(player).filter(function (i) { return i.cardId === cardId; }).length;
         return '<div class="shop-item"><div data-shop-card="' + idx + '">' + cardHTML(card, { star: 1 }) + '</div>' +
           '<button class="btn small' + (afford ? ' primary' : '') + '" data-buy="' + idx + '"' + (afford ? '' : ' disabled') + '>' +
-          '购买 ' + card.cost + '金' + (owned ? ' · 已有' + owned + '张' : '') + '</button></div>';
+          '🪙 ' + card.cost + ' 购买' + (owned ? ' · 已有' + owned + '张' : '') + '</button></div>';
       }).join('') + '</div>' +
-      '<p class="muted">费用概率 ' + stage.name + '：' + Object.keys(stage.costWeights).map(function (k) {
-        return k + '费' + stage.costWeights[k] + '%'; }).join(' / ') + ' · 点击卡牌看详情</p>';
+      '<p class="muted" style="margin-bottom:0">费用概率 ' + stage.name + '：' + Object.keys(stage.costWeights).map(function (k) {
+        return k + '费' + stage.costWeights[k] + '%'; }).join(' / ') + ' · 点击卡牌看详情 · 无主动刷新</p></div>';
     var copyHTML = player.copyCards > 0
       ? '<button class="btn" id="use-copy" style="flex:1">🃏 使用复制卡（剩' + player.copyCards + '张）</button>' : '';
-    app.innerHTML = headerHTML() +
-      '<div class="panel"><div class="hud">' + hud + '<div class="spacer"></div>' +
-      '<button class="btn small" data-act="prep-codex">图鉴</button>' +
-      '<button class="btn small" id="prep-log">日志</button>' +
-      '<button class="btn small danger" id="prep-quit">退出</button></div>' +
-      playersStrip +
+    var main =
       (state.copyMode ? '<div class="banner">复制卡模式：点击任意己方普通卡（上场/备战均可）进行复制，继承星级、不继承永久成长。<button class="btn small" id="copy-cancel" style="float:right">取消</button></div>' : '') +
-      '<div class="prep-grid"><div>' + enemyPreview + formationHTML + benchHTML + '</div>' +
-      '<div>' + shopHTML +
+      campaignEnemy + formationHTML + benchHTML + shopHTML +
       '<div class="sellzone" id="sellzone">出售区：把卡拖到这里出售（返还=累计成本-1）</div>' +
       '<div class="action-row">' + copyHTML +
       '<button class="btn" id="auto-arrange">一键布阵</button></div>' +
       '<div class="action-row"><button class="btn primary" id="ready-btn" style="font-size:17px;padding:14px">' +
       (isMatch ? (opponent ? '⚔ 准备完成，开战' : '轮空，进入下一轮') : '⚔ 开始战斗') + '</button></div>' +
-      '<div class="battle-log" id="prep-logbox" style="height:96px;margin-top:10px">' +
+      '<div class="battle-log" id="prep-logbox" style="height:84px;margin-top:10px">' +
       (state.logLines.length ? state.logLines.slice(-30).map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') : '<div class="muted">操作日志…</div>') +
-      '</div></div></div></div>';
+      '</div>';
+    app.innerHTML = headerHTML() + '<div class="panel">' + hudBar +
+      '<div class="table-wrap' + (isMatch ? '' : ' no-rail') + '"><div>' + main + '</div>' + rail + '</div></div>';
     bindCommon();
     bindPrep();
     var lb = $('#prep-logbox'); if (lb) lb.scrollTop = lb.scrollHeight;
@@ -2021,16 +2266,25 @@ window.PC_ART = {
         if (sb) sb.onclick = function () { closeSheet(); app.querySelector('[data-buy="' + idx + '"]').click(); };
       };
     });
-    app.querySelectorAll('[data-view-player]').forEach(function (el) {
+    app.querySelectorAll('[data-visit]').forEach(function (el) {
       el.onclick = function () {
-        var p = match.game.players.filter(function (x) { return x.id === el.dataset.viewPlayer; })[0];
-        openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
-          '<h2>' + esc(p.name) + ' 的阵容</h2><p class="muted">♥' + p.hp + ' · ' + (p.alive ? '存活' : '已淘汰第' + p.rank + '名') +
-          ' · 胜' + p.stats.wins + ' 负' + p.stats.losses + '</p>' +
-          '<div class="formation">' + p.formation.map(function (inst, i) {
-            return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false }) : (i + 1)) + '</div>';
-          }).join('') + '</div>' +
-          '<p class="muted">备战区 ' + p.bench.length + ' 张（不公开具体卡牌）</p>');
+        state.viewingId = el.dataset.visit; state.copyMode = false;
+        SFX.click(); renderPrep();
+      };
+    });
+    ['visit-back', 'visit-back2'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.onclick = function () { state.viewingId = null; SFX.click(); renderPrep(); };
+    });
+    app.querySelectorAll('[data-enemy-idx]').forEach(function (el) {
+      el.onclick = function () {
+        var pool = [];
+        if (isMatch && state.viewingId) {
+          var vp = match.game.players.filter(function (x) { return x.id === state.viewingId; })[0];
+          if (vp) pool = vp.formation;
+        } else if (!isMatch) pool = C.campaignEnemyFormation(campaignRun.level);
+        var inst = pool[Number(el.dataset.enemyIdx)];
+        if (inst) showEnemyCardSheet(inst);
       };
     });
     var copyBtn = $('#use-copy');
@@ -2040,12 +2294,14 @@ window.PC_ART = {
     };
     var copyCancel = $('#copy-cancel');
     if (copyCancel) copyCancel.onclick = function () { state.copyMode = false; renderPrep(); };
-    $('#auto-arrange').onclick = function () {
+    var aaBtn = $('#auto-arrange');
+    if (aaBtn) aaBtn.onclick = function () {
       C.FormationManager.autoArrange(player, true);
       logLine(state, '一键布阵完成（防御两端、光环居中、召唤留空位）');
       SFX.click(); renderPrep();
     };
-    $('#ready-btn').onclick = function () { readyBattle(); };
+    var readyBtn = $('#ready-btn');
+    if (readyBtn) readyBtn.onclick = function () { readyBattle(); };
     $('#prep-quit').onclick = function () {
       openSheet('<h2>退出' + (isMatch ? '对局' : '闯关') + '？</h2><p class="muted">当前进度不会保存。</p>' +
         '<div class="action-row"><button class="btn danger" id="quit-yes">确认退出</button>' +
@@ -2237,7 +2493,7 @@ window.PC_ART = {
       cost: 0, stars: [{ atk: snap.atk, hp: snap.hp, cd: 2, skillScale: 1 }, { atk: snap.atk, hp: snap.hp, cd: 2, skillScale: 1 }, { atk: snap.atk, hp: snap.hp, cd: 2, skillScale: 1 }] };
     return cardHTML(fake, { star: snap.star || 1, atk: snap.atk, hp: snap.hp, uid: snap.uid, showCost: false, hpBar: true, cls: 'summon-card' });
   }
-  function playBattle(battle, titleA, titleB, onDone) {
+  function playBattle(battle, titleA, titleB, onDone, meta) {
     screen = 'battle'; stopTimer();
     var speed = save.settings.speed || 1;
     var skipped = false, finished = false;
@@ -2246,16 +2502,24 @@ window.PC_ART = {
         return '<div class="slot" data-bslot="' + side + '-' + i + '">' + (snap ? unitCardHTML(snap) : '') + '</div>';
       }).join('') + '</div>';
     }
+    function bannerHTML(title, m, aliveId) {
+      return '<div class="battle-banner">' +
+        (m && m.player ? '<div class="avatar">' + avatarImgHTML(m.player) + '</div>'
+          : (m && m.cardId ? '<div class="avatar"><img src="' + window.PC_ART[m.cardId] + '" alt=""></div>' : '')) +
+        '<div><div class="bname">' + esc(title) + '</div>' +
+        (m && m.hp != null ? '<div class="bhp">♥ ' + m.hp + '</div>' : '') + '</div>' +
+        '<span class="alive" id="' + aliveId + '"></span></div>';
+    }
     app.innerHTML = headerHTML() + '<div class="panel">' +
       '<div class="hud"><span class="stat">⚔ 战斗中</span><span class="muted">种子 ' + esc(battle.seed) + ' · 确定性回放</span>' +
       '<div class="spacer"></div>' +
       '<button class="btn small" id="spd-1">1x</button><button class="btn small" id="spd-2">2x</button>' +
       '<button class="btn small" id="spd-skip">跳过看结果</button></div>' +
-      '<div class="slot-label"><span>' + esc(titleB) + '</span><span id="alive-b"></span></div>' +
-      sideHTML(battle.initialB, 'B') +
-      '<div class="vs">— VS —</div>' +
-      sideHTML(battle.initialA, 'A') +
-      '<div class="slot-label"><span>' + esc(titleA) + '</span><span id="alive-a"></span></div>' +
+      bannerHTML(titleB, meta && meta.b, 'alive-b') +
+      '<div class="arena battle-arena">' + sideHTML(battle.initialB, 'B') + '</div>' +
+      '<div class="vs">— ⚔ VS ⚔ —</div>' +
+      '<div class="arena battle-arena">' + sideHTML(battle.initialA, 'A') + '</div>' +
+      bannerHTML(titleA, meta && meta.a, 'alive-a') +
       '<div class="battle-log" id="battle-log"></div></div>';
     bindCommon();
     var logEl = $('#battle-log');
@@ -2396,7 +2660,7 @@ window.PC_ART = {
   function startMatch() {
     var seed = 'match-' + Date.now().toString(36);
     var game = C.createGame({ seed: seed, difficulty: save.settings.difficulty, humanName: 'SK' });
-    match = { game: game, timerId: null, timeLeft: save.settings.prepSeconds, selectedUid: null, copyMode: false, logLines: [] };
+    match = { game: game, timerId: null, timeLeft: save.settings.prepSeconds, selectedUid: null, copyMode: false, viewingId: null, logLines: [] };
     campaignRun = null;
     logLine(match, '对局开始（种子 ' + seed + '）：开局5金币，买牌构筑你的七格阵容');
     logLine(match, '第1轮对手：' + (C.opponentOf(game, game.players[0]) || {}).name);
@@ -2406,11 +2670,13 @@ window.PC_ART = {
   }
   function readyBattle() {
     stopTimer();
+    if (match) match.viewingId = null; // 倒计时结束/开战自动回自己牌桌
     if (campaignRun) { campaignBattle(); return; }
     if (!match) return;
     var game = match.game, human = game.players[0];
     var roundPlayed = game.round;
     var opponent = C.opponentOf(game, human);
+    var hpBefore = {}; game.players.forEach(function (p) { hpBefore[p.id] = p.hp; });
     var results = C.resolveRound(game);
     save.records.roundsPlayed++;
     var myResult = null, otherResults = [];
@@ -2424,7 +2690,8 @@ window.PC_ART = {
       var humanIsA = myResult.pair[0] === human.id;
       var battle = myResult.battle;
       if (!humanIsA) battle = flipBattle(battle);
-      playBattle(battle, 'SK 的阵容', opponent.name + ' 的阵容', afterBattle);
+      playBattle(battle, 'SK', opponent.name, afterBattle,
+        { a: { player: human, hp: hpBefore[human.id] }, b: { player: opponent, hp: hpBefore[opponent.id] } });
     } else {
       afterBattle();
     }
@@ -2468,7 +2735,7 @@ window.PC_ART = {
       if (x.alive !== y.alive) return x.alive ? -1 : 1;
       return y.hp - x.hp;
     }).map(function (p) {
-      return '<div class="setrow"><span>' + (p === human ? '⭐ ' : '') + esc(p.name) + '</span>' +
+      return '<div class="setrow"><span>' + avatarImgHTML(p, 'standings-avatar') + (p === human ? '⭐ ' : '') + esc(p.name) + '</span>' +
         '<span>' + (p.alive ? '♥ ' + p.hp : '已淘汰 · 第' + p.rank + '名') + ' · 胜' + p.stats.wins + ' 负' + p.stats.losses + '</span></div>';
     }).join('');
     var endHTML = '';
@@ -2500,7 +2767,7 @@ window.PC_ART = {
     bindCommon();
     var nextBtn = $('#next-round-btn');
     if (nextBtn) nextBtn.onclick = function () {
-      match.selectedUid = null; match.copyMode = false;
+      match.selectedUid = null; match.copyMode = false; match.viewingId = null;
       renderPrep(); startTimer();
     };
     var again = $('#again-btn');
@@ -2515,7 +2782,8 @@ window.PC_ART = {
     var seed = 'camp-' + level.id + '-' + Date.now().toString(36);
     var battle = C.simulateBattle(player.formation, enemy, seed);
     C.applyPermGains([player.formation], battle.permGains);
-    playBattle(battle, 'SK 的阵容', level.name, function () {
+    var bossCard = enemy.filter(Boolean).sort(function (x, y) { return C.cardOf(y).cost - C.cardOf(x).cost; })[0];
+    playBattle(battle, 'SK', level.name, function () {
       screen = 'summary';
       var won = battle.winner === 'A';
       var myDeaths = battle.events.filter(function (e) { return e.type === 'death' && e.side === 'A' && !e.isSummon; }).length;
@@ -2554,7 +2822,7 @@ window.PC_ART = {
       };
       var nextBtn = $('#camp-next');
       if (nextBtn) nextBtn.onclick = function () { campaignRun = null; showLevelIntro(nextLevel.id); renderCampaign(); showLevelIntro(nextLevel.id); };
-    });
+    }, { a: { player: { id: 'P0', name: 'SK' } }, b: { cardId: bossCard ? bossCard.cardId : 'U08' } });
   }
 
   /* ---------- 通用导航 ---------- */
