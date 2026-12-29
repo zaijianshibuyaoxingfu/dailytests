@@ -422,6 +422,177 @@ html,body{background:
   .shop .shop-item .btn{font-size:10px;padding:5px 1px}
 }
 
+/* ===== UI v3 严格按样式图（SK 2026-12-29）：全屏贴边/扇形手牌/整条商店/字少图多/深蓝古金 ===== */
+:root{--red:#c96a5a;--green:#c9a86a}
+#app:has(.v3-screen){max-width:520px;padding:0}
+.v3-screen{position:relative;height:100dvh;min-height:540px;display:flex;flex-direction:column;overflow:hidden;background:#070b1d}
+.v3-hud{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:7px 8px;margin:0;z-index:20;
+  background:linear-gradient(180deg,rgba(10,16,40,.96),rgba(10,16,40,.82));border-bottom:1px solid rgba(232,200,122,.4)}
+.hud-pill{display:inline-flex;align-items:center;gap:4px;background:rgba(13,20,48,.92);
+  border:1px solid rgba(232,200,122,.65);border-radius:999px;padding:4px 11px;font-weight:800;font-size:14px;color:#eef0ff}
+.hud-pill b{font-size:16px;font-weight:900;color:#ffe9b0}
+.hud-pill.hp-pill .ic{color:#e8a08a}.hud-pill.gold-pill .ic{font-size:13px}
+.hud-round{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle at 50% 32%,#2a3a7d,#101736 72%);border:1.5px solid var(--gold);
+  color:#ffe9b0;font-weight:900;font-size:17px;box-shadow:0 0 14px rgba(232,200,122,.4);padding:0 6px}
+.hud-round.hud-level{border-radius:999px;font-size:12px;height:32px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer-pill b{min-width:20px;text-align:center}
+.hud-icon{width:36px;height:36px;border-radius:10px;border:1px solid rgba(232,200,122,.6);
+  background:linear-gradient(180deg,#1b2452,#101736);color:#ffe9b0;font-size:16px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center}
+.bye-pill{color:#cdd5ff;font-size:12px}
+/* 竞技场贴边铺满，场上卡为绝对主角 */
+.arena-v3{flex:1 1 auto;min-height:0;margin:0;border:none;border-radius:0;padding:0 2px 10px;
+  display:flex;align-items:flex-end;background-position:50% 30%;box-shadow:none}
+.arena-v3 .formation{width:100%;gap:3px;position:relative;z-index:2}
+.arena-v3 .slot{aspect-ratio:auto;height:clamp(108px,17.5dvh,150px);border-radius:10px;
+  border:1.5px dashed rgba(255,233,176,.4);background:rgba(7,11,29,.32)}
+.arena-v3 .slot::after{content:'';position:absolute;left:8%;right:8%;bottom:-7px;height:12px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(255,217,138,.55),transparent 70%);pointer-events:none}
+.count-pill{position:absolute;top:54px;left:8px;z-index:5;font-size:12px;padding:3px 9px}
+.arena-campaign .slot{height:clamp(96px,15dvh,132px)}
+/* 卡面：无文字条，攻血小药丸徽章，星级在卡顶 */
+.card .star-top{position:absolute;top:1px;left:50%;transform:translateX(-50%);z-index:4;
+  color:#ffd98a;font-size:11px;letter-spacing:1px;text-shadow:0 1px 5px #000,0 0 9px rgba(255,217,138,.8);pointer-events:none}
+.formation .card .namebar,.formation .card .factiontag,.formation .card .cdv,
+.shop .card .namebar,.shop .card .factiontag,.shop .card .cdv,
+.bench-fan .card .namebar,.bench-fan .card .factiontag,.bench-fan .card .cdv,.bench-fan .card .cost{display:none}
+.formation .card .stats,.shop .card .stats,.bench-fan .card .stats{
+  position:absolute;left:3px;right:3px;bottom:3px;z-index:4;background:none;padding:0;
+  display:flex;justify-content:space-between;align-items:flex-end}
+.pill-num{display:inline-flex;align-items:center;justify-content:center;min-width:21px;padding:1px 5px;
+  background:rgba(10,16,40,.94);border:1px solid rgba(232,200,122,.85);border-radius:6px;
+  font-size:14px;font-weight:900;line-height:1.25;box-shadow:0 2px 7px rgba(0,0,0,.55)}
+.card .atk.pill-num{color:#ffd98a}.card .hpv.pill-num{color:#f4c39a}
+.formation .card .inner,.shop .card .inner,.bench-fan .card .inner{position:relative}
+.card.copy-target{outline:2px dashed var(--gold)}
+@keyframes landGlow{0%{box-shadow:0 0 0 3px rgba(255,217,138,.95),0 0 26px rgba(255,217,138,.9)}
+  100%{box-shadow:0 0 0 0 rgba(255,217,138,0),0 5px 16px rgba(0,0,0,.55)}}
+.banner{background:rgba(24,32,74,.92);border:1px solid rgba(232,200,122,.6)}
+.hpbar>i{background:linear-gradient(90deg,#a44a3a,#d9a05a)}
+.shieldbar>i{background:#7a93b8}
+/* 右侧敌人列浮在竞技场右边缘 */
+.v3-screen .enemy-rail{position:absolute;right:3px;top:37%;width:54px;z-index:8;gap:12px;padding:0;
+  background:none;border:none;backdrop-filter:none}
+.v3-screen .rail-title{display:none}
+.enemy-icon .avatar{width:46px;height:46px;border-color:rgba(232,200,122,.6)}
+.enemy-icon .ename{display:inline-block;max-width:54px;margin-top:2px;padding:1px 6px;border-radius:999px;
+  background:rgba(10,16,40,.9);border:1px solid rgba(232,200,122,.45);font-size:9px;color:#eef0ff}
+.enemy-icon .ehpbar{display:none}
+.enemy-icon .ehp{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:999px;
+  background:rgba(10,16,40,.92);border:1px solid rgba(232,200,122,.55);font-size:11px;color:#f4c39a}
+.enemy-icon .swords{top:-8px;right:0;width:27px;height:27px;border-radius:8px 8px 12px 12px;
+  background:linear-gradient(180deg,#2a3a7d,#101736);border:1.5px solid #ffd98a;color:#ffd98a;
+  box-shadow:0 0 15px rgba(255,217,138,.75)}
+.enemy-icon.viewing .avatar{border-color:#ffd98a;box-shadow:0 0 16px rgba(255,217,138,.85)}
+.vs-badge{background:linear-gradient(180deg,#2a3a7d,#101736);border:1px solid #ffd98a;color:#ffd98a;box-shadow:0 0 13px rgba(255,217,138,.55)}
+/* 备战扇形手牌：左下扇形收纳，无大框 */
+.bench-fan{position:absolute;left:2px;bottom:146px;width:248px;height:122px;z-index:9;touch-action:pan-y}
+.fan-card{position:absolute;width:57px;height:84px;transform-origin:50% 108%;transition:transform .18s ease}
+.fan-card .card{width:100%;height:100%;padding:2px;border-radius:9px}
+.fan-card .pill-num{min-width:17px;font-size:11px;padding:0 4px}
+.fan-card.fan-sel .card{border-color:#ffd98a;box-shadow:0 0 20px rgba(255,217,138,.9),0 8px 20px rgba(0,0,0,.6)}
+.fan-actions{position:absolute;left:64px;top:-4px;z-index:40;display:flex;gap:5px}
+.icon-pill{display:inline-flex;align-items:center;gap:3px;padding:5px 10px;border-radius:999px;
+  background:rgba(13,20,48,.95);border:1px solid rgba(232,200,122,.8);color:#ffe9b0;
+  font-size:13px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.icon-pill span{font-size:11px}
+.bench-fan.drop-hint{outline:2px dashed var(--gold);border-radius:16px}
+/* 侦查备战扇形雾锁（不露张数） */
+.fog-fan{pointer-events:none}
+.fog-card{position:absolute;width:57px;height:84px;border-radius:9px;transform-origin:50% 108%;
+  border:1.5px dashed rgba(232,200,122,.55);color:rgba(255,233,176,.85);font-size:24px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;text-shadow:0 0 12px rgba(255,217,138,.7);
+  background:radial-gradient(ellipse 70% 55% at 35% 40%,rgba(190,198,232,.34),transparent 68%),
+             radial-gradient(ellipse 65% 50% at 72% 62%,rgba(150,160,214,.28),transparent 68%),
+             linear-gradient(180deg,rgba(24,32,74,.92),rgba(10,16,40,.96))}
+.fog-lock-badge{position:absolute;left:96px;bottom:52px;z-index:40;width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  background:rgba(13,20,48,.94);border:1.5px solid rgba(232,200,122,.85);box-shadow:0 0 16px rgba(255,217,138,.5)}
+/* 商店底部整条贴边铺满，无留白 */
+.shop-bar{flex:0 0 auto;position:relative;z-index:10;display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px;
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(16,23,54,.97),rgba(9,13,34,.99));
+  border-top:1.5px solid rgba(232,200,122,.65);box-shadow:0 -8px 26px rgba(0,0,0,.5)}
+.shop-bar .shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:none}
+.shop-bar .shop-item{position:relative;display:flex;flex-direction:column;gap:5px}
+.shop-bar .shop .card{height:clamp(96px,13.5dvh,118px)}
+.shop-side{display:flex;flex-direction:column;gap:6px;justify-content:space-between}
+.side-icon{position:relative;flex:1;min-height:38px;border-radius:11px;border:1px solid rgba(232,200,122,.6);
+  background:linear-gradient(180deg,#1e295c,#111a42);color:#ffe9b0;font-size:18px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.side-icon:disabled{opacity:.38}
+.side-icon.ready-icon{background:linear-gradient(180deg,#f6dd96,#c99b45);color:#2a1f05;border-color:#ffe9b0;font-size:21px;
+  box-shadow:0 0 16px rgba(255,217,138,.45)}
+.side-icon.sell-icon.drop-hint{border-color:#ffd98a;box-shadow:0 0 18px rgba(255,217,138,.9);background:linear-gradient(180deg,#3a2c10,#241a08)}
+.side-badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:999px;
+  background:#101736;border:1px solid #ffd98a;color:#ffd98a;font-size:11px;font-weight:900;
+  display:flex;align-items:center;justify-content:center}
+.owned-badge{position:absolute;top:4px;right:4px;z-index:5;padding:1px 7px;border-radius:999px;
+  background:rgba(10,16,40,.92);border:1px solid rgba(232,200,122,.8);color:#ffd98a;font-size:11px;font-weight:900}
+.price-pill{display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 0;border-radius:9px;
+  background:linear-gradient(180deg,#232c5e,#141c42);border:1px solid rgba(232,200,122,.75);
+  color:#ffe9b0;font-size:14px;font-weight:800}
+.price-pill b{font-size:16px;font-weight:900}
+.price-pill.cant{opacity:.42}
+.copy-banner{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:6px;align-items:center}
+/* 侦查页 */
+.v3-visit-head{position:absolute;top:54px;left:8px;z-index:12;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:calc(100% - 70px)}
+.v3-visit-head .avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid #ffd98a;flex:0 0 auto;
+  box-shadow:0 0 15px rgba(255,217,138,.55)}
+.v3-visit-head .avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.name-pill{font-size:14px}.meta-pill{font-size:11px;color:#cdd5ff}
+.visit-bar{grid-template-columns:1fr}
+.visit-back-btn{font-size:16px;padding:14px;border-radius:12px}
+/* 闯关敌阵：竞技场上方紧凑一排 + 扇形雾锁 */
+.campaign-enemy{position:relative;flex:0 0 auto;padding:8px 4px 2px;
+  background:linear-gradient(180deg,rgba(10,16,40,.94),rgba(10,16,40,.55));border-bottom:1px solid rgba(232,200,122,.35)}
+.campaign-enemy .enemy-formation{gap:3px}
+.campaign-enemy .enemy-slot{aspect-ratio:auto;height:82px;border-radius:9px;
+  border:1.5px dashed rgba(255,233,176,.35);background:rgba(7,11,29,.4)}
+.campaign-enemy .fog-fan{bottom:auto;top:44px;left:auto;right:2px;transform:scale(.62);transform-origin:bottom right;height:96px}
+/* 战斗页 v3 */
+.battle-screen .battle-arena{flex:1 1 auto;min-height:0;margin:0;border:none;border-radius:0;padding:0 2px 8px;
+  display:flex;align-items:flex-end}
+.battle-screen .battle-arena .formation{width:100%;gap:3px}
+.battle-screen .slot{aspect-ratio:auto;height:clamp(96px,14.5dvh,128px)}
+.battle-screen .vs{margin:2px 0;font-size:14px}
+.battle-banner{flex:0 0 auto;margin:0;padding:6px 10px;background:rgba(10,16,40,.9)}
+.battle-banner .avatar{width:38px;height:38px}
+.battle-banner .bname{font-size:14px}
+.battle-banner .bhp{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(13,20,48,.92);
+  border:1px solid rgba(232,200,122,.55);color:#f4c39a;font-size:12px}
+.battle-screen .battle-log{flex:0 0 74px;height:74px;border:none;border-top:1px solid rgba(232,200,122,.4);
+  border-radius:0;background:rgba(7,11,29,.96);font-size:12px}
+.battle-log .lg-heal{color:#e8c87a}.battle-log .lg-death{color:#e88a7a}
+.battle-log .lg-dmg{color:#e8b07a}.battle-log .lg-skill{color:#c9b8e8}.battle-log .lg-summon{color:#a8c4d8}
+.speed-pill{padding:5px 12px;border-radius:999px;border:1px solid rgba(232,200,122,.65);
+  background:rgba(13,20,48,.92);color:#ffe9b0;font-weight:900;font-size:13px}
+@media (min-width:641px){
+  .bench-fan{bottom:158px}
+  .shop-bar .shop .card{height:118px}
+}
+
+/* v3 对照修正：场上卡上移至召唤阵、扇子避开商店、药丸不换行、toast 收小 */
+.arena-v3{padding-bottom:clamp(84px,15dvh,132px)}
+.arena-campaign{padding-bottom:clamp(64px,11dvh,104px)}
+.bench-fan{bottom:190px}
+.icon-pill{white-space:nowrap;padding:5px 9px}
+.fan-actions{left:58px;top:-8px}
+.v3-screen .enemy-rail{width:58px;right:0;top:35%}
+.enemy-icon .ename{max-width:60px;font-size:8.5px;padding:1px 4px;position:relative;left:-1px}
+.shop-bar .shop .card{height:clamp(90px,12dvh,106px)}
+.price-pill{padding:5px 0}
+.toast{bottom:198px;font-size:13px;padding:7px 14px;max-width:82vw;border-radius:999px;
+  background:rgba(16,23,54,.96);border-color:rgba(232,200,122,.8)}
+.battle-screen .battle-arena{padding-bottom:6px}
+@media (min-width:641px){.bench-fan{bottom:196px}}
+
+.bench-fan{left:10px}
+.campaign-enemy .fog-fan{left:auto}
+
+.hud-round.hud-level{max-width:190px;font-size:11px}
+
 </style>
 </head>
 <body>
@@ -1894,8 +2065,9 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       (opts.showCost === false ? '' : '<div class="cost">' + card.cost + '</div>') +
       '<div class="factiontag" style="color:' + D.FACTIONS[card.faction].color + '">' + D.FACTIONS[card.faction].name + '</div>' +
       '<div class="inner"><div class="art">' + cardArtHTML(card) + '</div>' +
+      '<div class="star-top">' + '★'.repeat(star) + '</div>' +
       '<div class="namebar"><span>' + esc(card.name) + '</span><span class="stars">' + stars + '</span></div>' +
-      '<div class="stats"><span class="atk">⚔' + atk + '</span><span class="cdv">' + st.cd + 's</span><span class="hpv">♥' + hp + '</span></div>' +
+      '<div class="stats"><span class="atk pill-num">' + atk + '</span><span class="cdv">' + st.cd + 's</span><span class="hpv pill-num">' + hp + '</span></div>' +
       (opts.hpBar ? '<div class="hpbar"><i style="width:100%"></i></div><div class="shieldbar"><i style="width:0%"></i></div>' : '') +
       '</div></div>';
   }
@@ -2180,8 +2352,8 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       state.timeLeft -= 0.25;
       var el = $('#prep-timer');
       if (el) {
-        el.textContent = Math.max(0, Math.ceil(state.timeLeft)) + 's';
-        el.style.color = state.timeLeft <= 5 ? 'var(--red)' : '';
+        el.textContent = Math.max(0, Math.ceil(state.timeLeft));
+        el.style.color = state.timeLeft <= 5 ? '#e88a7a' : '';
       }
       var ring = $('#timer-ring');
       if (ring && save.settings.prepSeconds) ring.style.setProperty('--p', Math.max(0, state.timeLeft / save.settings.prepSeconds));
@@ -2228,56 +2400,87 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     return p.isBot ? ({ aggressive: '进攻流', defensive: '防御流', summoner: '召唤流', growth: '成长流', mixed: '混合构筑' })[p.style] : '你';
   }
 
+  /* 备战扇形手牌（v3 样式图：左下扇形收纳，无大框，空则隐藏） */
+  function benchFanHTML(player, state) {
+    if (!player.bench.length) return '';
+    var n = player.bench.length;
+    if (!state.fanUid || !player.bench.some(function (i) { return i.uid === state.fanUid; })) {
+      state.fanUid = player.bench[n - 1].uid;
+    }
+    var cards = player.bench.map(function (inst, i) {
+      var mid = (n - 1) / 2;
+      var rot = (i - mid) * Math.min(9, 34 / Math.max(1, n - 1 || 1));
+      var x = i * Math.min(34, 150 / Math.max(1, n));
+      var y = Math.abs(i - mid) * 5;
+      var sel = state.fanUid === inst.uid;
+      return '<div class="fan-card' + (sel ? ' fan-sel' : '') + '" style="left:' + x + 'px;bottom:' + y + 'px;' +
+        'transform:rotate(' + rot + 'deg)' + (sel ? ' translateY(-16px) scale(1.14)' : '') + ';z-index:' + (sel ? 30 : i + 1) + '">' +
+        instanceCardHTML(inst, { cls: (state.copyMode ? 'copy-target' : '') }) + '</div>';
+    }).join('');
+    var selInst = player.bench.filter(function (i) { return i.uid === state.fanUid; })[0];
+    var actions = selInst
+      ? '<div class="fan-actions">' +
+        '<button class="icon-pill" id="fan-deploy" title="上场">⬆<span>上场</span></button>' +
+        '<button class="icon-pill" id="fan-detail" title="详情">🔍<span>详情</span></button>' +
+        '<button class="icon-pill" id="fan-sell" title="出售">🪙<span>+' + Math.max(0, selInst.cost - 1) + '</span></button>' +
+        '</div>'
+      : '';
+    return '<div class="bench-fan" id="my-bench">' + cards + actions + '</div>';
+  }
+  function fogFanHTML() {
+    var cards = '';
+    for (var i = 0; i < 5; i++) {
+      cards += '<div class="fog-card" style="left:' + (i * 30) + 'px;bottom:' + (Math.abs(i - 2) * 5) + 'px;transform:rotate(' + ((i - 2) * 8) + 'deg);z-index:' + (i + 1) + '">?</div>';
+    }
+    return '<div class="bench-fan fog-fan">' + cards +
+      '<div class="fog-lock-badge">🔒</div></div>';
+  }
+
   function renderPrep() {
-    screen = 'prep';
+    screen = 'prep'; closeSheet();
     var ctx = currentContext(), player = ctx.player, state = ctx.state;
     var isMatch = ctx.mode === 'match';
     var game = isMatch ? match.game : null;
     var opponent = isMatch ? C.opponentOf(game, player) : null;
-    var stage = C.stageForRound(isMatch ? game.round : 5);
     var viewing = null;
     if (isMatch && state.viewingId) {
       viewing = game.players.filter(function (p) { return p.id === state.viewingId; })[0] || null;
       if (!viewing) state.viewingId = null;
     }
+    var timeLeft = state.timeLeft == null ? save.settings.prepSeconds : state.timeLeft;
     var timerHTML = save.settings.prepSeconds
-      ? '<div class="timer-ring" id="timer-ring" style="--p:' + Math.max(0, Math.min(1, (state.timeLeft == null ? save.settings.prepSeconds : state.timeLeft) / save.settings.prepSeconds)) + '"><i id="prep-timer">' + Math.ceil(state.timeLeft == null ? save.settings.prepSeconds : state.timeLeft) + 's</i></div>'
-      : '<span class="hud-pill">⏳ 不限时</span>';
+      ? '<span class="hud-pill timer-pill"><span class="ic">◷</span><b id="prep-timer">' + Math.ceil(timeLeft) + '</b></span>'
+      : '<span class="hud-pill timer-pill"><span class="ic">◷</span><b>∞</b></span>';
     var hud = isMatch
-      ? '<span class="hud-pill hp-pill"><span class="ic">♥</span>' + player.hp + '</span>' +
-        '<span class="hud-pill gold-pill"><span class="ic">🪙</span>' + player.gold + '</span>' +
-        '<span class="hud-round">第 ' + game.round + ' 轮</span>' + timerHTML +
-        (opponent ? '<span class="vs-badge">⚔ 本轮对手 ' + esc(opponent.name) + '</span>'
-                  : '<span class="bye-badge">本轮轮空</span>')
-      : '<span class="hud-round">' + esc(campaignRun.level.name) + '</span>' +
-        '<span class="hud-pill gold-pill"><span class="ic">🪙</span>' + player.gold + '</span>' + timerHTML +
-        '<span class="bye-badge">预算构筑</span>';
-    var hudBar = '<div class="hud-bar">' + hud + '<div class="spacer"></div>' +
-      '<button class="btn small" data-act="prep-codex">图鉴</button>' +
-      '<button class="btn small" id="prep-log">日志</button>' +
-      '<button class="btn small danger" id="prep-quit">退出</button></div>';
+      ? '<span class="hud-pill hp-pill"><span class="ic">♥</span><b>' + player.hp + '</b></span>' +
+        '<span class="hud-pill gold-pill"><span class="ic">🪙</span><b>' + player.gold + '</b></span>' +
+        '<span class="hud-round"><b>' + game.round + '</b></span>' + timerHTML +
+        (opponent ? '' : '<span class="hud-pill bye-pill">轮空</span>')
+      : '<span class="hud-pill gold-pill"><span class="ic">🪙</span><b>' + player.gold + '</b></span>' +
+        '<span class="hud-round hud-level">' + esc(campaignRun.level.name) + '</span>' + timerHTML;
+    var hudBar = '<div class="hud-bar v3-hud">' + hud + '<div class="spacer"></div>' +
+      '<button class="hud-icon" data-act="prep-codex" title="图鉴">📖</button>' +
+      '<button class="hud-icon" id="prep-quit" title="退出">✕</button></div>';
     var rail = isMatch ? enemyRailHTML(game, player, state.viewingId) : '';
 
-    /* ----- 侦查敌人牌桌：只看场上，备战雾锁 ----- */
+    /* ----- 侦查敌人牌桌：只看场上，备战扇形雾锁 ----- */
     if (viewing) {
       var isOpp = opponent === viewing;
       var visitMain =
-        '<div class="visit-head"><button class="btn small" id="visit-back">← 我的牌桌</button>' +
+        '<div class="visit-head v3-visit-head">' +
         '<div class="avatar">' + avatarImgHTML(viewing) + '</div>' +
-        '<div><div class="vname">' + esc(viewing.name) + '</div>' +
-        '<div class="vmeta">' + (isOpp ? '⚔ 本轮对手 · ' : '本轮不交手 · ') + styleNameOf(viewing) + ' · ' +
-        (viewing.alive ? '♥ ' + viewing.hp + ' · 胜' + viewing.stats.wins + ' 负' + viewing.stats.losses
-                       : '已淘汰 · 第' + viewing.rank + '名') + '</div></div>' +
+        '<span class="hud-pill name-pill">' + esc(viewing.name) + '</span>' +
+        '<span class="hud-pill hp-pill"><span class="ic">♥</span><b>' + (viewing.alive ? viewing.hp : '✕') + '</b></span>' +
+        (isOpp ? '<span class="vs-badge">⚔</span>' : '') +
+        '<span class="hud-pill meta-pill">' + styleNameOf(viewing) + ' · ' + viewing.stats.wins + '胜' + viewing.stats.losses + '负</span>' +
         '</div>' +
-        '<div class="arena arena-tall"><div class="arena-label"><span>敌方场上阵容</span><span class="sub">点卡看详情 · 倒计时不停</span></div>' +
-        '<div class="formation">' + viewing.formation.map(function (inst, i) {
-          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false, attrs: ' data-enemy-idx="' + i + '"' }) : (i + 1)) + '</div>';
+        '<div class="arena arena-v3"><div class="formation">' + viewing.formation.map(function (inst, i) {
+          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false, attrs: ' data-enemy-idx="' + i + '"' }) : '') + '</div>';
         }).join('') + '</div></div>' +
-        fogBenchHTML() +
-        '<p class="muted" style="margin:2px 0">只能侦查场上阵容，备战席信息不公开。点右侧其他敌人可切换侦查。</p>' +
-        '<div class="action-row"><button class="btn primary" id="visit-back2" style="font-size:16px;padding:13px">← 回我的牌桌继续准备</button></div>';
-      app.innerHTML = headerHTML() + '<div class="panel">' + hudBar +
-        '<div class="table-wrap"><div>' + visitMain + '</div>' + rail + '</div></div>';
+        fogFanHTML() +
+        '<div class="shop-bar visit-bar">' +
+        '<button class="btn primary visit-back-btn" id="visit-back">← 我的牌桌</button></div>';
+      app.innerHTML = '<div class="v3-screen">' + hudBar + visitMain + rail + '</div>';
       bindCommon(); bindPrep();
       return;
     }
@@ -2287,52 +2490,45 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     if (!isMatch) {
       var enemy = C.campaignEnemyFormation(campaignRun.level);
       campaignEnemy =
-        '<div class="arena"><div class="arena-label"><span>⚔ 敌方阵容 · ' + esc(campaignRun.level.name) + '</span>' +
-        '<span class="sub">' + esc(campaignRun.level.goal) + '</span></div>' +
-        '<div class="formation">' + enemy.map(function (inst, i) {
-          return '<div class="slot">' + (inst ? instanceCardHTML(inst, { showCost: false, attrs: ' data-enemy-idx="' + i + '"' }) : (i + 1)) + '</div>';
-        }).join('') + '</div></div>' + fogBenchHTML();
+        '<div class="campaign-enemy"><div class="formation enemy-formation">' + enemy.map(function (inst, i) {
+          return '<div class="slot enemy-slot">' + (inst ? instanceCardHTML(inst, { showCost: false, attrs: ' data-enemy-idx="' + i + '"' }) : '') + '</div>';
+        }).join('') + '</div>' + fogFanHTML() + '</div>';
     }
-    var formationHTML = '<div class="arena arena-tall"><div class="arena-label"><span>我的阵容 · 七格站位</span>' +
-      '<span class="sub">' + player.formation.filter(Boolean).length + '/7 上场 · 拖动或点选调位</span></div>' +
+    var formationHTML = '<div class="arena arena-v3' + (isMatch ? '' : ' arena-campaign') + '">' +
+      '<span class="hud-pill count-pill">' + player.formation.filter(Boolean).length + '/7</span>' +
       '<div class="formation" id="my-formation">' + player.formation.map(function (inst, i) {
         return '<div class="slot" data-slot="' + i + '">' + (inst ? instanceCardHTML(inst, {
           cls: (state.selectedUid === inst.uid ? 'selected ' : '') + (state.copyMode ? 'copy-target' : '')
-        }) : (i + 1)) + '</div>';
+        }) : '') + '</div>';
       }).join('') + '</div></div>';
-    var benchHTML = '<div class="bench-panel"><div class="slot-label" style="margin-top:0"><span>备战区（不限量）</span><span>' + player.bench.length + ' 张</span></div>' +
-      '<div class="bench" id="my-bench">' + (player.bench.length ? player.bench.map(function (inst) {
-        return instanceCardHTML(inst, { cls: (state.selectedUid === inst.uid ? 'selected ' : '') + (state.copyMode ? 'copy-target' : '') });
-      }).join('') : '<span class="muted" style="align-self:center;font-size:12px">空 — 买牌优先直接上场，满员才进备战席</span>') + '</div></div>';
-    var shopHTML = '<div class="shop-panel"><div class="slot-label" style="margin-top:0"><span>商店 · 买一张全刷三张（' + stage.name + '概率）</span>' +
-      '<span>🪙 ' + player.gold + '</span></div><div class="shop">' + player.shop.map(function (cardId, idx) {
+    var shopHTML = '<div class="shop-bar">' +
+      '<div class="shop-side">' +
+      '<button class="side-icon" data-act="prep-codex" title="图鉴">📖</button>' +
+      '<button class="side-icon" id="prep-log" title="日志">📜</button>' +
+      '<button class="side-icon" id="auto-arrange" title="一键布阵">✨</button>' +
+      '</div>' +
+      '<div class="shop">' + player.shop.map(function (cardId, idx) {
         var card = D.CARD_MAP[cardId];
         var afford = player.gold >= card.cost;
         var owned = C.allInstances(player).filter(function (i) { return i.cardId === cardId; }).length;
-        return '<div class="shop-item"><div data-shop-card="' + idx + '">' + cardHTML(card, { star: 1 }) + '</div>' +
-          '<button class="btn small' + (afford ? ' primary' : '') + '" data-buy="' + idx + '"' + (afford ? '' : ' disabled') + '>' +
-          '🪙 ' + card.cost + ' 购买' + (owned ? ' · 已有' + owned + '张' : '') + '</button></div>';
+        return '<div class="shop-item"><div data-shop-card="' + idx + '">' + cardHTML(card, { star: 1, showCost: false }) + '</div>' +
+          (owned ? '<span class="owned-badge">×' + owned + '</span>' : '') +
+          '<button class="price-pill' + (afford ? '' : ' cant') + '" data-buy="' + idx + '"' + (afford ? '' : ' disabled') + '>' +
+          '🪙<b>' + card.cost + '</b></button></div>';
       }).join('') + '</div>' +
-      '<p class="muted" style="margin-bottom:0">费用概率 ' + stage.name + '：' + Object.keys(stage.costWeights).map(function (k) {
-        return k + '费' + stage.costWeights[k] + '%'; }).join(' / ') + ' · 点击卡牌看详情 · 无主动刷新</p></div>';
-    var copyHTML = player.copyCards > 0
-      ? '<button class="btn" id="use-copy" style="flex:1">🃏 使用复制卡（剩' + player.copyCards + '张）</button>' : '';
+      '<div class="shop-side">' +
+      '<button class="side-icon" id="use-copy" title="复制卡"' + (player.copyCards > 0 ? '' : ' disabled') + '>🃏' +
+      (player.copyCards > 0 ? '<span class="side-badge">' + player.copyCards + '</span>' : '') + '</button>' +
+      '<button class="side-icon sell-icon" id="sellzone" title="出售选中卡（也可拖到这里）">💰</button>' +
+      '<button class="side-icon ready-icon" id="ready-btn" title="' + (isMatch ? (opponent ? '开战' : '轮空下一轮') : '开始战斗') + '">⚔</button>' +
+      '</div></div>';
     var main =
-      (state.copyMode ? '<div class="banner">复制卡模式：点击任意己方普通卡（上场/备战均可）进行复制，继承星级、不继承永久成长。<button class="btn small" id="copy-cancel" style="float:right">取消</button></div>' : '') +
-      campaignEnemy + formationHTML + benchHTML + shopHTML +
-      '<div class="sellzone" id="sellzone">出售区：把卡拖到这里出售（返还=累计成本-1）</div>' +
-      '<div class="action-row">' + copyHTML +
-      '<button class="btn" id="auto-arrange">一键布阵</button></div>' +
-      '<div class="action-row"><button class="btn primary" id="ready-btn" style="font-size:17px;padding:14px">' +
-      (isMatch ? (opponent ? '⚔ 准备完成，开战' : '轮空，进入下一轮') : '⚔ 开始战斗') + '</button></div>' +
-      '<div class="battle-log" id="prep-logbox" style="height:84px;margin-top:10px">' +
-      (state.logLines.length ? state.logLines.slice(-30).map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') : '<div class="muted">操作日志…</div>') +
-      '</div>';
-    app.innerHTML = headerHTML() + '<div class="panel">' + hudBar +
-      '<div class="table-wrap' + (isMatch ? '' : ' no-rail') + '"><div>' + main + '</div>' + rail + '</div></div>';
+      (state.copyMode ? '<div class="copy-banner"><span class="hud-pill">🃏 点选要复制的卡</span>' +
+        '<button class="hud-icon" id="copy-cancel" title="取消">✕</button></div>' : '') +
+      campaignEnemy + formationHTML + benchFanHTML(player, state) + shopHTML;
+    app.innerHTML = '<div class="v3-screen">' + hudBar + main + rail + '</div>';
     bindCommon();
     bindPrep();
-    var lb = $('#prep-logbox'); if (lb) lb.scrollTop = lb.scrollHeight;
   }
 
   function afterPlayerAction(fusions, uidToGlow) {
@@ -2431,8 +2627,37 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         if (isMatch) { match = null; renderHome(); } else { campaignRun = null; renderCampaign(); }
       };
     };
-    $('#prep-log').onclick = function () { showGameLog(); };
+    var logBtn = $('#prep-log');
+    if (logBtn) logBtn.onclick = function () { showGameLog(); };
+    /* 扇形手牌选中卡的图标操作：上场/详情/出售 */
+    function fanInst() {
+      return player.bench.filter(function (i) { return i.uid === state.fanUid; })[0] || null;
+    }
+    var fanDeploy = $('#fan-deploy');
+    if (fanDeploy) fanDeploy.onclick = function () {
+      var inst = fanInst(); if (!inst) return;
+      var empty = player.formation.indexOf(null);
+      if (empty < 0) { toast('七格已满，先把一张拖回备战席'); SFX.error(); return; }
+      C.FormationManager.place(player, inst.uid, empty);
+      state.fanUid = null; SFX.click(); renderPrep();
+    };
+    var fanDetail = $('#fan-detail');
+    if (fanDetail) fanDetail.onclick = function () {
+      var inst = fanInst(); if (inst) showInstanceSheet(inst);
+    };
+    var fanSell = $('#fan-sell');
+    if (fanSell) fanSell.onclick = function () {
+      var inst = fanInst(); if (inst) doSell(inst.uid);
+    };
+    /* 右侧出售图标：点击出售当前选中（扇形选中优先，其次场上选中）；拖卡到此处也可出售 */
+    var sellIcon = $('#sellzone');
+    if (sellIcon) sellIcon.onclick = function () {
+      var uid = (fanInst() && state.fanUid) || state.selectedUid;
+      if (!uid) { toast('先选中一张卡再出售，或把卡拖到💰'); return; }
+      doSell(uid);
+    };
     bindCardInteractions();
+    bindFanSwipe();
   }
 
   function showGameLog() {
@@ -2451,6 +2676,29 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
       '<h2>对局日志</h2><div class="battle-log" style="height:50vh">' +
       lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>');
+  }
+
+  /* 扇形手牌横滑切换选中（滑动选择，停留/点击选中） */
+  function bindFanSwipe() {
+    var ctx = currentContext(), player = ctx.player, state = ctx.state;
+    var fan = $('#my-bench');
+    if (!fan || player.bench.length < 2) return;
+    var startX = null, swiped = false;
+    fan.addEventListener('pointerdown', function (e) { startX = e.clientX; swiped = false; });
+    fan.addEventListener('pointermove', function (e) {
+      if (startX == null || swiped) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) < 34) return;
+      swiped = true;
+      state.fanSwipeAt = Date.now();
+      var idx = player.bench.findIndex(function (i) { return i.uid === state.fanUid; });
+      idx = Math.max(0, Math.min(player.bench.length - 1, idx + (dx < 0 ? 1 : -1)));
+      state.fanUid = player.bench[idx].uid;
+      SFX.click();
+      renderPrep();
+    });
+    fan.addEventListener('pointerup', function () { startX = null; });
+    fan.addEventListener('pointercancel', function () { startX = null; });
   }
 
   /* 点选 + 拖拽（Pointer Events，移动端可用） */
@@ -2562,8 +2810,17 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       afterPlayerAction(res.fusions, res.instance.uid);
       return;
     }
+    if (state.fanSwipeAt && Date.now() - state.fanSwipeAt < 350) return; // 横滑刚切换选中，不触发点选
+    if (player.bench.indexOf(inst) >= 0) {
+      // 备战扇形手牌：点选抬起选中，再点一次打开详情
+      if (state.fanUid !== uid) {
+        state.fanUid = uid; state.selectedUid = null; SFX.click(); renderPrep(); return;
+      }
+      showInstanceSheet(inst);
+      return;
+    }
     if (state.selectedUid && state.selectedUid !== uid) {
-      // 点另一张上场卡 = 交换位置；点备战卡则选中它
+      // 点另一张上场卡 = 交换位置
       var targetSlot = player.formation.indexOf(inst);
       if (targetSlot >= 0) {
         C.FormationManager.place(player, state.selectedUid, targetSlot);
@@ -2616,7 +2873,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     return cardHTML(fake, { star: snap.star || 1, atk: snap.atk, hp: snap.hp, uid: snap.uid, showCost: false, hpBar: true, cls: 'summon-card' });
   }
   function playBattle(battle, titleA, titleB, onDone, meta) {
-    screen = 'battle'; stopTimer();
+    screen = 'battle'; stopTimer(); closeSheet();
     var speed = save.settings.speed || 1;
     var skipped = false, finished = false;
     function sideHTML(initial, side) {
@@ -2632,14 +2889,15 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         (m && m.hp != null ? '<div class="bhp">♥ ' + m.hp + '</div>' : '') + '</div>' +
         '<span class="alive" id="' + aliveId + '"></span></div>';
     }
-    app.innerHTML = headerHTML() + '<div class="panel">' +
-      '<div class="hud"><span class="stat">⚔ 战斗中</span><span class="muted">种子 ' + esc(battle.seed) + ' · 确定性回放</span>' +
+    app.innerHTML = '<div class="v3-screen battle-screen">' +
+      '<div class="hud-bar v3-hud"><span class="hud-pill">⚔</span>' +
+      '<span class="hud-pill meta-pill" title="战斗种子 ' + esc(battle.seed) + '（确定性回放）">🔑' + esc(String(battle.seed).slice(-6)) + '</span>' +
       '<div class="spacer"></div>' +
-      '<button class="btn small" id="spd-1">1x</button><button class="btn small" id="spd-2">2x</button>' +
-      '<button class="btn small" id="spd-skip">跳过看结果</button></div>' +
+      '<button class="speed-pill" id="spd-1">1x</button><button class="speed-pill" id="spd-2">2x</button>' +
+      '<button class="speed-pill" id="spd-skip" title="跳过看结果">⏭</button></div>' +
       bannerHTML(titleB, meta && meta.b, 'alive-b') +
       '<div class="arena battle-arena">' + sideHTML(battle.initialB, 'B') + '</div>' +
-      '<div class="vs">— ⚔ VS ⚔ —</div>' +
+      '<div class="vs">⚔</div>' +
       '<div class="arena battle-arena">' + sideHTML(battle.initialA, 'A') + '</div>' +
       bannerHTML(titleA, meta && meta.a, 'alive-a') +
       '<div class="battle-log" id="battle-log"></div></div>';
@@ -2686,7 +2944,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       if (hpBar) hpBar.style.width = Math.max(0, unitHp[uid] / unitMax[uid] * 100) + '%';
       if (shBar) shBar.style.width = Math.min(100, (unitShield[uid] || 0) / unitMax[uid] * 100) + '%';
       var hpText = el.querySelector('.hpv');
-      if (hpText) hpText.textContent = '♥' + Math.max(0, Math.round(unitHp[uid]));
+      if (hpText) hpText.textContent = Math.max(0, Math.round(unitHp[uid]));
     }
     function applyEvent(e) {
       switch (e.type) {
@@ -2701,7 +2959,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
           updateBars(e.to);
           var tEl = unitEls[e.to];
           if (tEl) { tEl.classList.remove('shake'); void tEl.offsetWidth; tEl.classList.add('shake'); }
-          floatNum(e.to, '-' + e.amount, e.kind === 'burn' ? '#ff7a45' : '#ffb35c');
+          floatNum(e.to, '-' + e.amount, e.kind === 'burn' ? '#e88a5a' : '#f0c98a');
           if (e.kind === 'burn') addLog('🔥 ' + nameOf(e.to) + ' 灼烧 -' + e.amount, 'lg-dmg');
           else if (e.kind === 'counter') addLog('↩ ' + nameOf(e.to) + ' 被反击 -' + e.amount, 'lg-dmg');
           SFX.hit();
@@ -2709,12 +2967,12 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         }
         case 'heal':
           unitHp[e.to] = e.hpAfter; updateBars(e.to);
-          floatNum(e.to, '+' + e.amount, '#7ed37e');
+          floatNum(e.to, '+' + e.amount, '#ffd98a');
           addLog('💚 ' + nameOf(e.to) + ' 回复 ' + e.amount, 'lg-heal');
           break;
         case 'shield':
           unitShield[e.to] = e.shieldAfter; updateBars(e.to);
-          floatNum(e.to, '🛡' + e.amount, '#5ec8e6');
+          floatNum(e.to, '🛡' + e.amount, '#a8c4d8');
           break;
         case 'skill':
           addLog('✦ ' + nameOf(e.uid) + ' 释放「' + e.name + '」', 'lg-skill');
