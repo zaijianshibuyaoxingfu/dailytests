@@ -702,6 +702,66 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
 
 .shop-bar.visit-bar{grid-template-columns:1fr}
 
+/* ===== UI v5（SK 2026-12-29 样式图 v4：备战沉底收起 + 商店右侧出售区 + 拖拽修复） ===== */
+/* 竞技场不再为扇子预留大片底部，场上卡贴召唤阵 */
+.arena-v3{padding-bottom:calc(var(--s)*26)}
+.arena-campaign{padding-bottom:calc(var(--s)*20)}
+/* 商店条：左图标列 + 三卡 + 右侧大出售区 + 右图标列，整条铺满 */
+.shop-bar{grid-template-columns:calc(var(--s)*52) minmax(0,1fr) calc(var(--s)*112) calc(var(--s)*52)}
+.sell-zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*2);
+  border-radius:calc(var(--s)*13);border:2px solid rgba(255,217,138,.9);
+  background:radial-gradient(ellipse 90% 70% at 50% 38%,rgba(255,217,138,.28),transparent 70%),
+             linear-gradient(180deg,#2a2148,#141033);
+  box-shadow:0 0 18px rgba(255,217,138,.4),inset 0 0 22px rgba(255,217,138,.14);
+  color:#ffe9b0;transition:transform .15s ease,box-shadow .15s ease}
+.sell-zone .sell-coin{font-size:calc(var(--s)*40);line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}
+.sell-zone .sell-trash{position:absolute;right:calc(var(--s)*10);top:calc(var(--s)*12);font-size:calc(var(--s)*20)}
+.sell-zone .sell-pill{padding:calc(var(--s)*2) calc(var(--s)*14);border-radius:999px;
+  background:rgba(10,16,40,.92);border:1px solid rgba(232,200,122,.85);
+  font-size:calc(var(--s)*14);font-weight:900;letter-spacing:2px}
+.sell-zone.drop-hint{transform:scale(1.06);border-color:#ffe9b0;
+  box-shadow:0 0 34px rgba(255,217,138,.95),inset 0 0 30px rgba(255,217,138,.3)}
+.sell-float{position:fixed;z-index:95;color:#ffd98a;font-size:calc(var(--s)*20);
+  text-shadow:0 2px 8px #000,0 0 14px rgba(255,217,138,.8)}
+/* 备战沉底坞：贴屏幕最底部，只露牌顶约1/4，选中升起完整牌面；空则整区隐藏 */
+.bench-dock{flex:0 0 auto;position:relative;height:calc(var(--s)*122);overflow:hidden;z-index:11;
+  background:linear-gradient(180deg,rgba(13,19,46,.35),rgba(8,12,32,.98) 42%);
+  border-top:1px solid rgba(232,200,122,.4);touch-action:none}
+.bench-dock .fan-card{position:absolute;bottom:calc(var(--s)*6);width:calc(var(--s)*76);height:calc(var(--s)*108);
+  transform-origin:50% 110%;transition:transform .2s ease}
+.bench-dock .fan-card .card{width:100%;height:100%;padding:2px;border-radius:calc(var(--s)*10)}
+.bench-dock .fan-card .pill-num{min-width:calc(var(--s)*19);font-size:calc(var(--s)*12)}
+.bench-dock .fan-card.fan-sel .card{border-color:#ffd98a;
+  box-shadow:0 0 22px rgba(255,217,138,.95),0 10px 24px rgba(0,0,0,.65)}
+.bench-dock .fan-actions{position:absolute;right:calc(var(--s)*10);top:calc(var(--s)*8);left:auto;z-index:40;display:flex;gap:calc(var(--s)*6)}
+.bench-dock.drop-hint{box-shadow:inset 0 0 0 2px rgba(255,217,138,.9)}
+/* 侦查/闯关敌方备战雾锁同步沉底（不露张数） */
+.fog-dock{pointer-events:none}
+.fog-dock .fog-card{position:absolute;bottom:calc(var(--s)*6);width:calc(var(--s)*76);height:calc(var(--s)*108);
+  border-radius:calc(var(--s)*10);transform-origin:50% 110%}
+.fog-dock .fog-lock-badge{left:50%;bottom:auto;top:calc(var(--s)*30);transform:translateX(-50%)}
+.campaign-enemy .fog-dock{height:calc(var(--s)*44);border-top:none;background:none}
+.campaign-enemy .fog-dock .fog-card{bottom:calc(var(--s)*-72)}
+.campaign-enemy .fog-dock .fog-lock-badge{top:calc(var(--s)*2);width:calc(var(--s)*30);height:calc(var(--s)*30);font-size:calc(var(--s)*14)}
+/* 拖拽影子跟手 + 原位半透明占位 */
+.drag-ghost{position:fixed;z-index:120;pointer-events:none;opacity:.94;transform:rotate(-3deg);
+  filter:drop-shadow(0 14px 26px rgba(0,0,0,.7))}
+.drag-src{opacity:.35}
+#my-formation .slot.drop-hint{border-color:#ffd98a;background:rgba(255,217,138,.16);
+  box-shadow:0 0 18px rgba(255,217,138,.65) inset}
+.toast{bottom:calc(var(--s)*238)}
+.bench-drop-temp{display:flex;align-items:center;justify-content:center;border-top:2px dashed rgba(255,217,138,.8)}
+.bench-drop-label{padding:calc(var(--s)*4) calc(var(--s)*16);border-radius:999px;
+  background:rgba(10,16,40,.92);border:1px solid rgba(232,200,122,.85);color:#ffe9b0;
+  font-size:calc(var(--s)*14);font-weight:900;letter-spacing:2px}
+.bench-dock .card .namebar,.bench-dock .card .factiontag,.bench-dock .card .cdv,.bench-dock .card .cost,
+.drag-ghost .namebar,.drag-ghost .factiontag,.drag-ghost .cdv,.drag-ghost .cost{display:none}
+.bench-dock .card .stats,.drag-ghost .stats{position:absolute;left:3px;right:3px;bottom:3px;z-index:4;
+  background:none;padding:0;display:flex;justify-content:space-between;align-items:flex-end}
+.bench-dock .card .inner,.drag-ghost .inner{position:relative}
+.toast{bottom:calc(var(--s)*252)}
+.toast{bottom:auto;top:calc(var(--s)*64)}
+
 </style>
 </head>
 <body>
@@ -2509,21 +2569,24 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     return p.isBot ? ({ aggressive: '进攻流', defensive: '防御流', summoner: '召唤流', growth: '成长流', mixed: '混合构筑' })[p.style] : '你';
   }
 
-  /* 备战扇形手牌（v3 样式图：左下扇形收纳，无大框，空则隐藏） */
+  /* 备战沉底坞（v4 样式图：沉到屏幕最底部只露牌顶，选中升起完整牌面，空则隐藏） */
   function benchFanHTML(player, state) {
     if (!player.bench.length) return '';
     var n = player.bench.length;
     if (!state.fanUid || !player.bench.some(function (i) { return i.uid === state.fanUid; })) {
       state.fanUid = player.bench[n - 1].uid;
     }
+    var step = Math.min(62, 400 / Math.max(1, n));
+    var totalW = step * (n - 1) + 76;
+    var startX = Math.max(6, (520 - totalW) / 2);
     var cards = player.bench.map(function (inst, i) {
       var mid = (n - 1) / 2;
-      var rot = (i - mid) * Math.min(9, 34 / Math.max(1, n - 1 || 1));
-      var x = i * Math.min(34, 150 / Math.max(1, n));
-      var y = Math.abs(i - mid) * 5;
+      var rot = (i - mid) * Math.min(6, 26 / Math.max(1, n - 1 || 1));
+      var x = startX + i * step;
       var sel = state.fanUid === inst.uid;
-      return '<div class="fan-card' + (sel ? ' fan-sel' : '') + '" style="left:' + x + 'px;bottom:' + y + 'px;' +
-        'transform:rotate(' + rot + 'deg)' + (sel ? ' translateY(-16px) scale(1.14)' : '') + ';z-index:' + (sel ? 30 : i + 1) + '">' +
+      return '<div class="fan-card' + (sel ? ' fan-sel' : '') + '" data-fan-uid="' + inst.uid + '" data-rot="' + rot + '"' +
+        ' style="left:calc(var(--s)*' + x.toFixed(1) + ');transform:rotate(' + rot + 'deg)' +
+        (sel ? '' : ' translateY(calc(var(--s)*78))') + ';z-index:' + (sel ? 30 : i + 1) + '">' +
         instanceCardHTML(inst, { cls: (state.copyMode ? 'copy-target' : '') }) + '</div>';
     }).join('');
     var selInst = player.bench.filter(function (i) { return i.uid === state.fanUid; })[0];
@@ -2531,21 +2594,30 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       ? '<div class="fan-actions">' +
         '<button class="icon-pill" id="fan-deploy" title="上场">⬆<span>上场</span></button>' +
         '<button class="icon-pill" id="fan-detail" title="详情">🔍<span>详情</span></button>' +
-        '<button class="icon-pill" id="fan-sell" title="出售">🪙<span>+' + Math.max(0, selInst.cost - 1) + '</span></button>' +
         '</div>'
       : '';
-    return '<div class="bench-fan" id="my-bench">' + cards + actions + '</div>';
+    return '<div class="bench-dock" id="my-bench">' + cards + actions + '</div>';
   }
   function fogFanHTML() {
     var cards = '';
     for (var i = 0; i < 5; i++) {
-      cards += '<div class="fog-card" style="left:' + (i * 30) + 'px;bottom:' + (Math.abs(i - 2) * 5) + 'px;transform:rotate(' + ((i - 2) * 8) + 'deg);z-index:' + (i + 1) + '">?</div>';
+      cards += '<div class="fog-card" style="left:calc(var(--s)*' + (150 + i * 46) + ');transform:rotate(' + ((i - 2) * 5) + 'deg) translateY(calc(var(--s)*78));z-index:' + (i + 1) + '">?</div>';
     }
-    return '<div class="bench-fan fog-fan">' + cards +
+    return '<div class="bench-dock fog-dock">' + cards +
       '<div class="fog-lock-badge">🔒</div></div>';
   }
 
+  /* 出售区：商店条右侧大块金色发光区，拖牌悬停高亮，选中卡时显示可返还金额 */
+  function sellZoneHTML(player, state) {
+    var sel = null;
+    if (state.fanUid) sel = player.bench.filter(function (i) { return i.uid === state.fanUid; })[0];
+    if (!sel && state.selectedUid) sel = C.findInstance(player, state.selectedUid);
+    return '<button class="sell-zone" id="sellzone" title="拖牌到这里出售">' +
+      '<span class="sell-coin">🪙</span><span class="sell-trash">🗑</span>' +
+      '<span class="sell-pill">出售' + (sel ? ' +' + Math.max(0, sel.cost - 1) : '') + '</span></button>';
+  }
   function renderPrep() {
+    cleanupDrag();
     screen = 'prep'; closeSheet();
     var ctx = currentContext(), player = ctx.player, state = ctx.state;
     var isMatch = ctx.mode === 'match';
@@ -2625,16 +2697,16 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
           '<button class="price-pill' + (afford ? '' : ' cant') + '" data-buy="' + idx + '"' + (afford ? '' : ' disabled') + '>' +
           '🪙<b>' + card.cost + '</b></button></div>';
       }).join('') + '</div>' +
+      sellZoneHTML(player, state) +
       '<div class="shop-side">' +
       '<button class="side-icon" id="use-copy" title="复制卡"' + (player.copyCards > 0 ? '' : ' disabled') + '>🃏' +
       (player.copyCards > 0 ? '<span class="side-badge">' + player.copyCards + '</span>' : '') + '</button>' +
-      '<button class="side-icon sell-icon" id="sellzone" title="出售选中卡（也可拖到这里）">💰</button>' +
       '<button class="side-icon ready-icon" id="ready-btn" title="' + (isMatch ? (opponent ? '开战' : '轮空下一轮') : '开始战斗') + '">⚔</button>' +
       '</div></div>';
     var main =
       (state.copyMode ? '<div class="copy-banner"><span class="hud-pill">🃏 点选要复制的卡</span>' +
         '<button class="hud-icon" id="copy-cancel" title="取消">✕</button></div>' : '') +
-      campaignEnemy + formationHTML + benchFanHTML(player, state) + shopHTML;
+      campaignEnemy + formationHTML + shopHTML + benchFanHTML(player, state);
     app.innerHTML = '<div class="v3-screen">' + hudBar + main + rail + '</div>';
     bindCommon();
     bindPrep();
@@ -2754,15 +2826,11 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     if (fanDetail) fanDetail.onclick = function () {
       var inst = fanInst(); if (inst) showInstanceSheet(inst);
     };
-    var fanSell = $('#fan-sell');
-    if (fanSell) fanSell.onclick = function () {
-      var inst = fanInst(); if (inst) doSell(inst.uid);
-    };
-    /* 右侧出售图标：点击出售当前选中（扇形选中优先，其次场上选中）；拖卡到此处也可出售 */
+    /* 商店右侧出售区：点击出售当前选中（备战选中优先，其次场上选中）；拖卡到此处也可出售 */
     var sellIcon = $('#sellzone');
     if (sellIcon) sellIcon.onclick = function () {
       var uid = (fanInst() && state.fanUid) || state.selectedUid;
-      if (!uid) { toast('先选中一张卡再出售，或把卡拖到💰'); return; }
+      if (!uid) { toast('先选中一张卡，或把卡拖到出售区'); return; }
       doSell(uid);
     };
     bindCardInteractions();
@@ -2787,76 +2855,190 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>');
   }
 
-  /* 扇形手牌横滑切换选中（滑动选择，停留/点击选中） */
-  function bindFanSwipe() {
-    var ctx = currentContext(), player = ctx.player, state = ctx.state;
-    var fan = $('#my-bench');
-    if (!fan || player.bench.length < 2) return;
-    var startX = null, swiped = false;
-    fan.addEventListener('pointerdown', function (e) { startX = e.clientX; swiped = false; });
-    fan.addEventListener('pointermove', function (e) {
-      if (startX == null || swiped) return;
-      var dx = e.clientX - startX;
-      if (Math.abs(dx) < 34) return;
-      swiped = true;
-      state.fanSwipeAt = Date.now();
-      var idx = player.bench.findIndex(function (i) { return i.uid === state.fanUid; });
-      idx = Math.max(0, Math.min(player.bench.length - 1, idx + (dx < 0 ? 1 : -1)));
-      state.fanUid = player.bench[idx].uid;
-      SFX.click();
-      renderPrep();
+  /* ===== 拖拽状态机（v4 重写，修拖备战牌卡住悬空 bug） =====
+     旧 bug 根因：横滑选牌在 pointermove 中整页 renderPrep，正在拖的元素被销毁，
+     挂在 body 上的 ghost 影子无人清理，pointerup 监听随元素一起消失 → 牌悬空卡住。
+     新状态机：单一 DragState + document 级 pointermove/up/cancel 监听（拖拽期间注册），
+     手势判定：备战区内横滑(|dx|>|dy| 且 >26px)=滑动选牌（只改 DOM 类不重渲染）；
+     选中卡向上拖出备战区(dy<-30 且纵向占优)=拖动；场上卡移动>10px=拖动。
+     cleanupDrag 幂等：pointerup/cancel、窗口失焦、页面隐藏、renderPrep、readyBattle 全部调用，
+     保证 ghost/高亮/监听零残留。 */
+  var DragState = null;
+  function cleanupDrag() {
+    if (!DragState) {
+      document.querySelectorAll('.drag-ghost').forEach(function (g) { g.remove(); });
+      clearDropHints();
+      return;
+    }
+    var d = DragState; DragState = null;
+    document.removeEventListener('pointermove', onDragMove);
+    document.removeEventListener('pointerup', onDragUp);
+    document.removeEventListener('pointercancel', onDragCancel);
+    if (d.ghost) d.ghost.remove();
+    document.querySelectorAll('.bench-drop-temp').forEach(function (e) { e.remove(); });
+    document.querySelectorAll('.drag-ghost').forEach(function (g) { g.remove(); });
+    document.querySelectorAll('.drag-src').forEach(function (e) { e.classList.remove('drag-src'); });
+    clearDropHints();
+  }
+  window.addEventListener('blur', cleanupDrag);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) cleanupDrag(); });
+
+  /* 备战沉底选牌：只切 DOM 类与 transform，不重渲染（避免手势中销毁元素） */
+  function selectFanCard(uid) {
+    var ctx = currentContext(), state = ctx.state;
+    if (state.fanUid === uid) return;
+    state.fanUid = uid; state.selectedUid = null;
+    document.querySelectorAll('#my-bench .fan-card').forEach(function (fc, i) {
+      var sel = fc.dataset.fanUid === uid;
+      fc.classList.toggle('fan-sel', sel);
+      fc.style.transform = 'rotate(' + (fc.dataset.rot || 0) + 'deg)' + (sel ? '' : ' translateY(calc(var(--s)*78))');
+      fc.style.zIndex = sel ? 30 : i + 1;
     });
-    fan.addEventListener('pointerup', function () { startX = null; });
-    fan.addEventListener('pointercancel', function () { startX = null; });
+    SFX.click();
+  }
+  function bindFanSwipe() {
+    var fan = $('#my-bench');
+    if (!fan) return;
+    /* 桌面 hover 选牌（双端一致：手机横滑/点选，桌面 hover/点选） */
+    fan.querySelectorAll('.fan-card').forEach(function (fc) {
+      fc.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse' && !DragState) selectFanCard(fc.dataset.fanUid);
+      });
+    });
+  }
+  function startGesture(e, el, zone) {
+    if (DragState) cleanupDrag();
+    var ctx = currentContext();
+    DragState = {
+      uid: el.dataset.uid, zone: zone, el: el, pointerId: e.pointerId,
+      startX: e.clientX, startY: e.clientY, mode: 'pending', ghost: null,
+      selChanged: false, ctx: ctx
+    };
+    document.addEventListener('pointermove', onDragMove);
+    document.addEventListener('pointerup', onDragUp);
+    document.addEventListener('pointercancel', onDragCancel);
+  }
+  function beginDragGhost(d, e) {
+    d.mode = 'drag';
+    var r = d.el.getBoundingClientRect();
+    d.ghost = d.el.cloneNode(true);
+    d.ghost.className += ' drag-ghost';
+    d.ghost.style.width = r.width + 'px';
+    d.ghost.style.height = r.height + 'px';
+    d.offX = e.clientX - r.left; d.offY = e.clientY - r.top;
+    d.origin = { left: r.left, top: r.top };
+    document.body.appendChild(d.ghost);
+    d.el.classList.add('drag-src');
+    /* 备战为空时沉底区隐藏，场上卡拖动期间临时显出落区 */
+    if (d.zone === 'formation' && !document.getElementById('my-bench')) {
+      var scr = document.querySelector('.v3-screen');
+      if (scr) {
+        var td = document.createElement('div');
+        td.className = 'bench-dock bench-drop-temp';
+        td.innerHTML = '<span class="bench-drop-label">⬇ 备战席</span>';
+        scr.appendChild(td);
+      }
+    }
+    moveGhost(d, e);
+  }
+  function moveGhost(d, e) {
+    if (!d.ghost) return;
+    d.ghost.style.left = (e.clientX - d.offX) + 'px';
+    d.ghost.style.top = (e.clientY - d.offY) + 'px';
+    highlightDrop(e.clientX, e.clientY, d);
+  }
+  function onDragMove(e) {
+    var d = DragState;
+    if (!d || e.pointerId !== d.pointerId) return;
+    var dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+    if (d.mode === 'drag') { moveGhost(d, e); return; }
+    if (d.zone === 'bench') {
+      if (d.mode === 'pending' && Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.2) d.mode = 'swipe';
+      if (d.mode === 'swipe') {
+        var fan = $('#my-bench');
+        if (fan) {
+          var cards = Array.prototype.slice.call(fan.querySelectorAll('.fan-card'));
+          var best = null, bestDist = 1e9;
+          cards.forEach(function (fc) {
+            var r = fc.getBoundingClientRect();
+            var dist = Math.abs(e.clientX - (r.left + r.width / 2));
+            if (dist < bestDist) { bestDist = dist; best = fc; }
+          });
+          if (best && best.dataset.fanUid !== d.ctx.state.fanUid) {
+            selectFanCard(best.dataset.fanUid); d.selChanged = true;
+          }
+        }
+        return;
+      }
+      /* 选中卡向上拖出备战区 → 拖动；未选中卡先选中再拖 */
+      if (dy < -30 && Math.abs(dy) > Math.abs(dx)) {
+        if (d.ctx.state.fanUid !== d.uid) selectFanCard(d.uid);
+        beginDragGhost(d, e);
+      }
+      return;
+    }
+    if (Math.hypot(dx, dy) > 10) beginDragGhost(d, e);
+  }
+  function onDragCancel(e) {
+    if (DragState && e.pointerId !== DragState.pointerId) return;
+    cleanupDrag();
+    renderPrep();
+  }
+  function onDragUp(e) {
+    var d = DragState;
+    if (!d || e.pointerId !== d.pointerId) return;
+    var ctx = d.ctx, player = ctx.player, state = ctx.state;
+    if (d.mode === 'swipe') {
+      cleanupDrag();
+      state.fanSwipeAt = Date.now();
+      renderPrep(); /* 手势已结束，重渲染同步操作药丸与出售金额 */
+      return;
+    }
+    if (d.mode !== 'drag') {
+      var uidTap = d.uid;
+      cleanupDrag();
+      onCardTap(uidTap);
+      return;
+    }
+    var target = document.elementFromPoint(e.clientX, e.clientY);
+    var slotEl = target && target.closest ? target.closest('[data-slot]') : null;
+    var benchEl = target && target.closest ? target.closest('#my-bench,.bench-drop-temp') : null;
+    var sellEl = target && target.closest ? target.closest('#sellzone') : null;
+    var uid = d.uid;
+    if (sellEl) { cleanupDrag(); doSell(uid); return; }
+    if (slotEl) {
+      var res = C.FormationManager.place(player, uid, Number(slotEl.dataset.slot));
+      cleanupDrag();
+      if (res.ok) { SFX.click(); logLine(state, '调整站位'); }
+      renderPrep(); return;
+    }
+    if (benchEl && d.zone === 'formation') {
+      C.FormationManager.toBench(player, uid);
+      state.fanUid = uid;
+      cleanupDrag(); SFX.click(); renderPrep(); return;
+    }
+    /* 无效落点：ghost 弹回原位再清理 */
+    var ghost = d.ghost, origin = d.origin;
+    cleanupDrag();
+    if (ghost && origin) {
+      ghost.style.transition = 'left .16s ease, top .16s ease, opacity .16s ease';
+      ghost.style.left = origin.left + 'px';
+      ghost.style.top = origin.top + 'px';
+      ghost.style.opacity = '0.25';
+      document.body.appendChild(ghost);
+      setTimeout(function () { ghost.remove(); }, 190);
+    }
+    renderPrep();
   }
 
-  /* 点选 + 拖拽（Pointer Events，移动端可用） */
+  /* 点选 + 拖拽入口（Pointer Events，移动端可用） */
   function bindCardInteractions() {
     var ctx = currentContext(), player = ctx.player, state = ctx.state;
-    app.querySelectorAll('#my-formation .card, #my-bench .card').forEach(function (el) {
-      var startX = 0, startY = 0, dragging = false, ghost = null;
-      el.addEventListener('pointerdown', function (e) {
-        startX = e.clientX; startY = e.clientY; dragging = false;
-        el.setPointerCapture(e.pointerId);
-      });
-      el.addEventListener('pointermove', function (e) {
-        if (e.buttons === 0) return;
-        if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
-          dragging = true;
-          ghost = el.cloneNode(true);
-          ghost.className += ' drag-ghost';
-          document.body.appendChild(ghost);
-        }
-        if (dragging && ghost) {
-          ghost.style.left = (e.clientX - 37) + 'px';
-          ghost.style.top = (e.clientY - 50) + 'px';
-          highlightDrop(e.clientX, e.clientY);
-        }
-      });
-      el.addEventListener('pointerup', function (e) {
-        clearDropHints();
-        if (ghost) { ghost.remove(); ghost = null; }
-        var uid = el.dataset.uid;
-        if (dragging) {
-          dragging = false;
-          var target = document.elementFromPoint(e.clientX, e.clientY);
-          var slotEl = target && target.closest ? target.closest('[data-slot]') : null;
-          var benchEl = target && target.closest ? target.closest('#my-bench') : null;
-          var sellEl = target && target.closest ? target.closest('#sellzone') : null;
-          if (sellEl) { doSell(uid); return; }
-          if (slotEl) {
-            var res = C.FormationManager.place(player, uid, Number(slotEl.dataset.slot));
-            if (res.ok) { SFX.click(); logLine(state, '调整站位'); }
-            renderPrep(); return;
-          }
-          if (benchEl) { C.FormationManager.toBench(player, uid); SFX.click(); renderPrep(); return; }
-          renderPrep(); return;
-        }
-        onCardTap(uid);
-      });
-      el.addEventListener('pointercancel', function () {
-        clearDropHints(); if (ghost) { ghost.remove(); ghost = null; } dragging = false;
-      });
+    app.querySelectorAll('#my-formation .card').forEach(function (el) {
+      el.addEventListener('pointerdown', function (e) { startGesture(e, el, 'formation'); });
+    });
+    app.querySelectorAll('#my-bench .card').forEach(function (el) {
+      el.addEventListener('pointerdown', function (e) { startGesture(e, el, 'bench'); });
     });
     app.querySelectorAll('#my-formation .slot').forEach(function (slotEl) {
       slotEl.addEventListener('click', function (e) {
@@ -2869,22 +3051,23 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     });
     var bench = $('#my-bench');
     if (bench) bench.addEventListener('click', function (e) {
-      if (e.target.closest('.card')) return;
+      if (e.target.closest('.card') || e.target.closest('.fan-actions')) return;
       if (state.selectedUid) {
         C.FormationManager.toBench(player, state.selectedUid);
+        state.fanUid = state.selectedUid;
         state.selectedUid = null; SFX.click(); renderPrep();
       }
     });
   }
-  function highlightDrop(x, y) {
+  function highlightDrop(x, y, d) {
     clearDropHints();
     var target = document.elementFromPoint(x, y);
     if (!target || !target.closest) return;
     var slotEl = target.closest('[data-slot]');
-    var benchEl = target.closest('#my-bench');
+    var benchEl = target.closest('#my-bench,.bench-drop-temp');
     var sellEl = target.closest('#sellzone');
     if (slotEl) slotEl.classList.add('drop-hint');
-    if (benchEl) benchEl.classList.add('drop-hint');
+    if (benchEl && d && d.zone === 'formation') benchEl.classList.add('drop-hint');
     if (sellEl) sellEl.classList.add('drop-hint');
   }
   function clearDropHints() {
@@ -2900,8 +3083,20 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     SFX.sell();
     logLine(state, '出售 ' + name + '，返还' + res.refund + '金币');
     state.selectedUid = null;
+    if (state.fanUid === uid) state.fanUid = null;
     toast('出售 ' + name + '，+' + res.refund + '金币');
     renderPrep();
+    var sz = $('#sellzone');
+    if (sz && res.refund > 0) {
+      var r = sz.getBoundingClientRect();
+      var f = document.createElement('div');
+      f.className = 'float-num sell-float';
+      f.textContent = '+' + res.refund + '🪙';
+      f.style.left = (r.left + r.width / 2 - 24) + 'px';
+      f.style.top = (r.top - 6) + 'px';
+      document.body.appendChild(f);
+      setTimeout(function () { f.remove(); }, 1200);
+    }
   }
   function onCardTap(uid) {
     var ctx = currentContext(), player = ctx.player, state = ctx.state;
@@ -3158,6 +3353,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     startTimer(true);
   }
   function readyBattle() {
+    cleanupDrag();
     stopTimer();
     if (match) match.viewingId = null; // 倒计时结束/开战自动回自己牌桌
     if (campaignRun) { campaignBattle(); return; }
