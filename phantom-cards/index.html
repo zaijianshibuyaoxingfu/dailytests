@@ -593,6 +593,115 @@ html,body{background:
 
 .hud-round.hud-level{max-width:190px;font-size:11px}
 
+/* ===== UI v4 跨端一致（SK 2026-12-29：手机版与桌面版同一套布局） =====
+   设计稿宽度 520px（桌面版原宽）。--s 为等比缩放单位：520 宽时 =1px，
+   390 宽手机 =0.75px。所有关键尺寸/字号写成 calc(var(--s)*设计px)，
+   两端元素、顺序、相对比例完全一致，仅整体缩放；宽屏居中、两侧竞技场背景延伸。 */
+:root{--s:min(0.1923077vw,1px)}
+html,body{background:
+  linear-gradient(180deg,rgba(7,11,29,.62),rgba(7,11,29,.88)),
+  var(--arena-bg) center/cover no-repeat fixed,
+  linear-gradient(180deg,#0a1028,#070b1d)}
+#app{width:min(520px,100vw);max-width:520px;margin:0 auto;
+  padding:calc(var(--s)*8) calc(var(--s)*8) calc(var(--s)*36);
+  box-shadow:0 0 0 1px rgba(232,200,122,.28),0 0 44px rgba(0,0,0,.65)}
+#app:has(.v3-screen){padding:0}
+/* 通用页（主界面/图鉴/闯关/战绩/设置）同一排版 */
+.topbar{padding:calc(var(--s)*8) calc(var(--s)*2)}
+.logo{font-size:calc(var(--s)*22)} .logo small{font-size:calc(var(--s)*10)}
+.btn{padding:calc(var(--s)*10) calc(var(--s)*16);font-size:calc(var(--s)*15);border-radius:calc(var(--s)*12)}
+.btn.small{padding:calc(var(--s)*6) calc(var(--s)*10);font-size:calc(var(--s)*13)}
+.panel{padding:calc(var(--s)*14);margin:calc(var(--s)*10) 0;border-radius:calc(var(--s)*16)}
+.muted{font-size:calc(var(--s)*13)} h2{font-size:calc(var(--s)*19)} h3{font-size:calc(var(--s)*15)}
+.hero{padding:calc(var(--s)*34) calc(var(--s)*12) calc(var(--s)*8)}
+.hero .biglogo{font-size:calc(var(--s)*52)} .hero .en{font-size:calc(var(--s)*13)}
+.hero .tag{font-size:calc(var(--s)*14);max-width:none}
+.menu{max-width:none;gap:calc(var(--s)*12);margin:calc(var(--s)*22) auto}
+.menu .btn{padding:calc(var(--s)*18) calc(var(--s)*10);font-size:calc(var(--s)*17)}
+.menu .btn span{font-size:calc(var(--s)*12)}
+.faction-chip{font-size:calc(var(--s)*13);padding:calc(var(--s)*5) calc(var(--s)*12)}
+.hero-art{max-width:none;gap:calc(var(--s)*8);margin-top:calc(var(--s)*16)}
+.hero-art img{height:calc(var(--s)*132);border-radius:calc(var(--s)*12)}
+.kv{grid-template-columns:repeat(4,1fr);gap:calc(var(--s)*8)}
+.kv div{font-size:calc(var(--s)*13);padding:calc(var(--s)*8) calc(var(--s)*10)}
+.kv b{font-size:calc(var(--s)*16)}
+.setrow{font-size:calc(var(--s)*14)}
+.chip{font-size:calc(var(--s)*13);padding:calc(var(--s)*6) calc(var(--s)*13)}
+.search{font-size:calc(var(--s)*15);padding:calc(var(--s)*11) calc(var(--s)*14)}
+.codex-grid{grid-template-columns:repeat(4,1fr);gap:calc(var(--s)*10)}
+.codex-grid .card{height:auto;aspect-ratio:104/150}
+.level-grid{grid-template-columns:repeat(3,1fr);gap:calc(var(--s)*10)}
+.level{padding:calc(var(--s)*12);font-size:calc(var(--s)*13)}
+.detail-layout{grid-template-columns:calc(var(--s)*150) minmax(0,1fr);gap:calc(var(--s)*16)}
+.detail-layout .card{height:calc(var(--s)*262)}
+table.stars-table{font-size:calc(var(--s)*14)}
+table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)*9)}
+.sheet{width:min(520px,100vw);padding:calc(var(--s)*18);font-size:calc(var(--s)*14)}
+.card .namebar{font-size:calc(var(--s)*12)} .card .stats{font-size:calc(var(--s)*12)}
+.card .stars{font-size:calc(var(--s)*10)} .card .factiontag{font-size:calc(var(--s)*10)}
+.players-strip{grid-template-columns:repeat(4,1fr)}
+/* 牌桌 v3 同一排版等比缩放 */
+.v3-hud{gap:calc(var(--s)*6);padding:calc(var(--s)*7) calc(var(--s)*8)}
+.hud-pill{font-size:calc(var(--s)*14);padding:calc(var(--s)*4) calc(var(--s)*11);gap:calc(var(--s)*4)}
+.hud-pill b{font-size:calc(var(--s)*16)}
+.hud-round{min-width:calc(var(--s)*38);height:calc(var(--s)*38);font-size:calc(var(--s)*17)}
+.hud-round.hud-level{font-size:calc(var(--s)*12);height:calc(var(--s)*32);max-width:calc(var(--s)*190)}
+.hud-icon{width:calc(var(--s)*48);height:calc(var(--s)*48);font-size:calc(var(--s)*19);border-radius:calc(var(--s)*12)}
+.arena-v3{padding:0 calc(var(--s)*2) calc(var(--s)*120)}
+.arena-v3 .formation{gap:calc(var(--s)*3)}
+.arena-v3 .slot{height:auto;aspect-ratio:71/140}
+.arena-campaign{padding-bottom:calc(var(--s)*96)}
+.arena-campaign .slot{height:auto;aspect-ratio:71/120}
+.count-pill{top:calc(var(--s)*62);left:calc(var(--s)*8);font-size:calc(var(--s)*12);padding:calc(var(--s)*3) calc(var(--s)*9)}
+.pill-num{min-width:calc(var(--s)*21);font-size:calc(var(--s)*14);padding:calc(var(--s)*1) calc(var(--s)*5)}
+.card .star-top{font-size:calc(var(--s)*11)}
+.v3-screen .enemy-rail{width:calc(var(--s)*58);right:0;top:35%;gap:calc(var(--s)*12)}
+.enemy-icon .avatar{width:calc(var(--s)*46);height:calc(var(--s)*46)}
+.enemy-icon .ename{max-width:calc(var(--s)*76);margin-left:calc(var(--s)*-9);font-size:calc(var(--s)*11);padding:calc(var(--s)*1) calc(var(--s)*5)}
+.enemy-icon .ehp{font-size:calc(var(--s)*12);padding:calc(var(--s)*1) calc(var(--s)*7)}
+.enemy-icon .swords{width:calc(var(--s)*27);height:calc(var(--s)*27);font-size:calc(var(--s)*13);top:calc(var(--s)*-8)}
+.bench-fan{left:calc(var(--s)*10);bottom:calc(var(--s)*196);width:calc(var(--s)*248);height:calc(var(--s)*122)}
+.fan-card{width:calc(var(--s)*57);height:calc(var(--s)*84)}
+.fan-card .pill-num{min-width:calc(var(--s)*17);font-size:calc(var(--s)*11)}
+.fan-actions{left:calc(var(--s)*58);top:calc(var(--s)*-8);gap:calc(var(--s)*5)}
+.icon-pill{font-size:calc(var(--s)*13);padding:calc(var(--s)*7) calc(var(--s)*11)}
+.icon-pill span{font-size:calc(var(--s)*11)}
+.fog-card{width:calc(var(--s)*57);height:calc(var(--s)*84);font-size:calc(var(--s)*24)}
+.fog-lock-badge{left:calc(var(--s)*96);bottom:calc(var(--s)*52);width:calc(var(--s)*38);height:calc(var(--s)*38);font-size:calc(var(--s)*17)}
+.shop-bar{grid-template-columns:calc(var(--s)*52) minmax(0,1fr) calc(var(--s)*52);
+  gap:calc(var(--s)*6);padding:calc(var(--s)*7) calc(var(--s)*6) calc(calc(var(--s)*7) + env(safe-area-inset-bottom))}
+.shop-bar .shop{gap:calc(var(--s)*7)}
+.shop-bar .shop-item{gap:calc(var(--s)*5)}
+.shop-bar .shop .card{height:auto;aspect-ratio:130/96}
+.shop-side{gap:calc(var(--s)*6)}
+.side-icon{min-height:calc(var(--s)*48);font-size:calc(var(--s)*19);border-radius:calc(var(--s)*11)}
+.side-icon.ready-icon{font-size:calc(var(--s)*22)}
+.side-badge{min-width:calc(var(--s)*19);height:calc(var(--s)*19);font-size:calc(var(--s)*11)}
+.owned-badge{font-size:calc(var(--s)*11);padding:calc(var(--s)*1) calc(var(--s)*7)}
+.price-pill{font-size:calc(var(--s)*14);padding:calc(var(--s)*7) 0;min-height:calc(var(--s)*36)}
+.price-pill b{font-size:calc(var(--s)*16)}
+.copy-banner{top:calc(var(--s)*64)}
+.v3-visit-head{top:calc(var(--s)*62);left:calc(var(--s)*8);gap:calc(var(--s)*6)}
+.v3-visit-head .avatar{width:calc(var(--s)*46);height:calc(var(--s)*46)}
+.name-pill{font-size:calc(var(--s)*14)} .meta-pill{font-size:calc(var(--s)*11)}
+.visit-back-btn{font-size:calc(var(--s)*16);padding:calc(var(--s)*14)}
+.campaign-enemy{padding:calc(var(--s)*8) calc(var(--s)*4) calc(var(--s)*2)}
+.campaign-enemy .enemy-slot{height:calc(var(--s)*82)}
+.battle-screen .slot{height:auto;aspect-ratio:71/128}
+.battle-screen .battle-arena{padding:0 calc(var(--s)*2) calc(var(--s)*6)}
+.battle-banner{padding:calc(var(--s)*6) calc(var(--s)*10);gap:calc(var(--s)*9)}
+.battle-banner .avatar{width:calc(var(--s)*38);height:calc(var(--s)*38)}
+.battle-banner .bname{font-size:calc(var(--s)*14)}
+.battle-banner .bhp{font-size:calc(var(--s)*12)}
+.battle-screen .vs{font-size:calc(var(--s)*14)}
+.battle-screen .battle-log{flex-basis:calc(var(--s)*74);height:calc(var(--s)*74);font-size:calc(var(--s)*12)}
+.speed-pill{font-size:calc(var(--s)*13);padding:calc(var(--s)*6) calc(var(--s)*12)}
+.toast{bottom:calc(var(--s)*198);font-size:calc(var(--s)*13);padding:calc(var(--s)*7) calc(var(--s)*14);max-width:min(520px,92vw)}
+.drag-ghost{width:calc(var(--s)*52);height:calc(var(--s)*74)}
+.float-num{font-size:calc(var(--s)*16)}
+
+.shop-bar.visit-bar{grid-template-columns:1fr}
+
 </style>
 </head>
 <body>
