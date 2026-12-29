@@ -762,6 +762,36 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
 .toast{bottom:calc(var(--s)*252)}
 .toast{bottom:auto;top:calc(var(--s)*64)}
 
+/* ===== UI v6 图标清理（SK 2026-12-29：不要多余无用图标） =====
+   删除一键布阵✨/商店日志📜/HUD重复图鉴；复制卡仅有卡时显示并标注；
+   图鉴/开战加小字药丸标注；商店条重排铺满无留白，商店卡略放大。 */
+.shop-bar{grid-template-columns:calc(var(--s)*54) minmax(0,1fr) calc(var(--s)*100) calc(var(--s)*62);
+  gap:calc(var(--s)*5);padding:calc(var(--s)*6) calc(var(--s)*5) calc(calc(var(--s)*6) + env(safe-area-inset-bottom))}
+.shop-bar.visit-bar{grid-template-columns:1fr}
+.side-icon.labeled{flex-direction:column;gap:calc(var(--s)*3);padding:calc(var(--s)*5) calc(var(--s)*2)}
+.side-icon .side-ic{font-size:calc(var(--s)*21);line-height:1.1}
+.side-icon.ready-icon .side-ic{font-size:calc(var(--s)*23)}
+.side-icon .side-label{padding:calc(var(--s)*1) calc(var(--s)*7);border-radius:999px;white-space:nowrap;
+  background:rgba(10,16,40,.92);border:1px solid rgba(232,200,122,.8);color:#ffe9b0;
+  font-size:calc(var(--s)*11);font-weight:900;letter-spacing:1px;line-height:1.35}
+.side-icon.ready-icon .side-label{background:rgba(42,31,5,.88);border-color:rgba(255,233,176,.9);color:#ffe9b0}
+.side-icon.copy-icon{border-color:rgba(255,217,138,.95);
+  box-shadow:0 0 14px rgba(255,217,138,.45),inset 0 0 16px rgba(255,217,138,.16)}
+/* 敌人栏⚔徽标标注「对手」 */
+.enemy-icon .swords{width:auto;height:calc(var(--s)*22);padding:0 calc(var(--s)*6);border-radius:999px;
+  display:flex;align-items:center;gap:calc(var(--s)*2);font-size:calc(var(--s)*11);font-weight:900}
+.enemy-icon .swords i{font-style:normal;font-size:calc(var(--s)*10);letter-spacing:1px}
+/* 商店复制卡卡面（SK 2026-12-29：复制卡商店购买） */
+.copy-shop-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*3);
+  background:radial-gradient(ellipse 90% 75% at 50% 32%,rgba(255,217,138,.4),transparent 72%),
+             linear-gradient(180deg,#2c2358,#141033);
+  border:2px solid rgba(255,217,138,.95);box-shadow:0 0 18px rgba(255,217,138,.5),inset 0 0 24px rgba(255,217,138,.18);
+  color:#ffe9b0;text-align:center}
+.copy-shop-ic{font-size:calc(var(--s)*40);line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.65))}
+.copy-shop-name{padding:calc(var(--s)*1) calc(var(--s)*10);border-radius:999px;background:rgba(10,16,40,.92);
+  border:1px solid rgba(232,200,122,.85);font-size:calc(var(--s)*13);font-weight:900;letter-spacing:2px}
+.copy-shop-desc{font-size:calc(var(--s)*10);font-weight:700;color:#e8ddba;letter-spacing:1px}
+
 </style>
 </head>
 <body>
@@ -786,7 +816,8 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
     prepSeconds: 20,
     tickMs: 100,
     battleCapSeconds: 60,
-    copyCardRounds: [3, 7, 11], // 默认值：规格未定发放节奏，主聊定版
+    copyCardPrice: 3,        // 复制卡售价（SK 2026-12-29：复制卡要购买，不自动发放）
+    copyCardShopChance: 0.12, // 每次商店生成约12%概率一个卡位是复制卡（三卡至多一张）
     fusionRefund: 1,
     // 商店费用概率（配置化）：阶段划分 1-4 前期 / 5-8 中期 / 9+ 后期
     shopStages: [
@@ -1019,12 +1050,12 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
   CARDS.forEach(function (c) { CARD_MAP[c.id] = c; });
 
   /* ---------- 单人闯关：4 章 × 6 关 ----------
-     enemy: [cardId, star, slot]；budget 构筑金币；copyCards 复制卡数量；
+     enemy: [cardId, star, slot]；budget 构筑金币（复制卡在商店购买，第三章起预算含购卡金）；
      modifier 敌方特殊规则（数据化，战斗引擎解析） */
   function L(chapter, idx, name, budget, enemy, rule, goal, tip, reward, unlock, copyCards, modifier) {
     return { id: 'c' + chapter + '-' + idx, chapter: chapter, idx: idx, name: name, budget: budget,
       enemy: enemy, rule: rule, goal: goal, tip: tip, reward: reward, unlock: unlock,
-      copyCards: copyCards || 0, modifier: modifier || null };
+      copyCards: 0, modifier: modifier || null }; // 复制卡不再关卡发放，商店购买
   }
   var CHAPTERS = [
     { n: 1, name: '第一章 · 基础试炼', desc: '教学购买、出售、合成、基础攻击' },
@@ -1047,16 +1078,16 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
     L(2,6,'阵营交锋·终考',22,[['F04',2,0],['R04',2,2],['N05',1,4],['S02',2,6]],'四阵营混编敌阵。','击败敌方阵容','中立卡补短板，圣光修女保核心。','首通奖励：星尘×40','解锁第三章',0),
     L(3,1,'永久成长',20,[['F03',2,1],['S02',2,5],['U03',2,3]],'击杀成长本局保留、合成继承。','击败敌方阵容','让成长型卡牌拿到击杀，越打越强。','首通奖励：星尘×25','解锁成长说明',0),
     L(3,2,'临时增益',21,[['R03',2,3],['U04',2,1],['N01',2,5]],'临时成长只在本场有效。','击败敌方阵容','叠层型敌人要速杀，别给它时间。','首通奖励：星尘×25','解锁Buff图标',0),
-    L(3,3,'复制卡初体验',18,[['F04',2,0],['R04',2,3],['F02',2,6]],'本关发放1张复制卡：复制任意己方普通卡（继承星级，不继承永久成长）。','击败敌方阵容','复制你最强的二星核心，立刻多一个主力。','首通奖励：星尘×30','解锁复制卡',1),
-    L(3,4,'复制三星',24,[['U05',2,3],['R03',2,2],['S03',2,4],['U02',2,6]],'复制三星仍是三星；复制卡成本0，出售不套利。','击败敌方阵容','先合成三星再复制，收益最大。','首通奖励：星尘×35','解锁复制技巧',1),
-    L(3,5,'沉默与反制',25,[['S05',1,3],['S04',2,0],['S02',2,6],['S01',2,1]],'敌方群体沉默克制技能流。','击败敌方阵容','靠普攻与站位光环打，别全押技能。','首通奖励：星尘×35','解锁反制提示',1),
-    L(3,6,'秘术觉醒·终考',27,[['F06',1,3],['F04',2,0],['F02',2,6],['F05',1,5]],'霜冠女王坐镇，溅射+减速。','击败敌方阵容','复制你的核心集火女王，治疗跟上。','首通奖励：星尘×50','解锁第四章',1),
-    L(4,1,'召唤入门',22,[['N04',2,3],['N02',2,0],['N01',2,6]],'召唤物占七格空位，死亡释放格子。','击败敌方阵容','你的阵容也要留空位给召唤物。','首通奖励：星尘×30','解锁召唤说明',1),
-    L(4,2,'七格之争',24,[['U06',2,1],['N04',2,5],['U03',2,3],['U04',2,6]],'双方都在抢七格空间。','击败敌方阵容','召唤流别塞满七格，留2个空位。','首通奖励：星尘×35','解锁空间提示',1),
-    L(4,3,'熔核崩塌',26,[['R05',2,3],['R02',2,0],['R04',2,6]],'熔核巨像死亡召唤2个小鬼。','击败敌方阵容','召唤物不计扣血，但会打人——群体伤害清场。','首通奖励：星尘×40','解锁清场提示',1),
-    L(4,4,'森罗万象',28,[['N06',1,3],['N05',2,1],['N04',2,5],['N02',2,0]],'母树持续召唤+治疗。','击败敌方阵容','速攻或沉默母树，拖入后期必输。','首通奖励：星尘×45','解锁终局提示',2),
-    L(4,5,'虚空帷幕',30,[['S05',2,3],['S06',1,5],['S04',2,0],['S03',2,6]],'群体沉默+吸血君王。','击败敌方阵容','复制核心双核输出，护盾防集火。','首通奖励：星尘×50','解锁双核打法',2),
-    L(4,6,'召唤之战·终考',34,[['N06',2,3],['R06',1,1],['F06',1,5],['U07',2,6]],'三大核心同场，机制拉满。','击败敌方阵容','预算充足：合成三星核心+复制，站位光环拉满。','首通奖励：星尘×80','解锁称号「幻牌大师」',2)
+    L(3,3,'复制卡初体验',21,[['F04',2,0],['R04',2,3],['F02',2,6]],'复制卡在商店购买：每次刷店约12%概率出现，售价3金币。复制任意己方普通卡（继承星级，不继承永久成长）。','击败敌方阵容','预算含购卡金：商店刷到复制卡就买下，复制你最强的二星核心。','首通奖励：星尘×30','解锁复制卡',1),
+    L(3,4,'复制三星',27,[['U05',2,3],['R03',2,2],['S03',2,4],['U02',2,6]],'复制三星仍是三星；复制卡成本0，出售不套利。','击败敌方阵容','先合成三星再复制，收益最大。','首通奖励：星尘×35','解锁复制技巧',1),
+    L(3,5,'沉默与反制',28,[['S05',1,3],['S04',2,0],['S02',2,6],['S01',2,1]],'敌方群体沉默克制技能流。','击败敌方阵容','靠普攻与站位光环打，别全押技能。','首通奖励：星尘×35','解锁反制提示',1),
+    L(3,6,'秘术觉醒·终考',30,[['F06',1,3],['F04',2,0],['F02',2,6],['F05',1,5]],'霜冠女王坐镇，溅射+减速。','击败敌方阵容','复制你的核心集火女王，治疗跟上。','首通奖励：星尘×50','解锁第四章',1),
+    L(4,1,'召唤入门',25,[['N04',2,3],['N02',2,0],['N01',2,6]],'召唤物占七格空位，死亡释放格子。','击败敌方阵容','你的阵容也要留空位给召唤物。','首通奖励：星尘×30','解锁召唤说明',1),
+    L(4,2,'七格之争',27,[['U06',2,1],['N04',2,5],['U03',2,3],['U04',2,6]],'双方都在抢七格空间。','击败敌方阵容','召唤流别塞满七格，留2个空位。','首通奖励：星尘×35','解锁空间提示',1),
+    L(4,3,'熔核崩塌',29,[['R05',2,3],['R02',2,0],['R04',2,6]],'熔核巨像死亡召唤2个小鬼。','击败敌方阵容','召唤物不计扣血，但会打人——群体伤害清场。','首通奖励：星尘×40','解锁清场提示',1),
+    L(4,4,'森罗万象',31,[['N06',1,3],['N05',2,1],['N04',2,5],['N02',2,0]],'母树持续召唤+治疗。','击败敌方阵容','速攻或沉默母树，拖入后期必输。','首通奖励：星尘×45','解锁终局提示',2),
+    L(4,5,'虚空帷幕',33,[['S05',2,3],['S06',1,5],['S04',2,0],['S03',2,6]],'群体沉默+吸血君王。','击败敌方阵容','复制核心双核输出，护盾防集火。','首通奖励：星尘×50','解锁双核打法',2),
+    L(4,6,'召唤之战·终考',37,[['N06',2,3],['R06',1,1],['F06',1,5],['U07',2,6]],'三大核心同场，机制拉满。','击败敌方阵容','预算充足：合成三星核心+复制，站位光环拉满。','首通奖励：星尘×80','解锁称号「幻牌大师」',2)
   ];
 
   return {
@@ -1179,6 +1210,7 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
   }
 
   /* ---------------- ShopManager：三卡、买后全刷、禁止主动刷新、独立牌池 ---------------- */
+  var COPY_CARD_ID = 'COPY'; // 商店复制卡卡位哨兵（非普通卡，不进牌池/图鉴）
   function stageForRound(round) {
     for (var i = 0; i < CONFIG.shopStages.length; i++) {
       var s = CONFIG.shopStages[i];
@@ -1207,8 +1239,14 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
       player.pool[picked.id]--;
       return picked.id;
     },
+    /* 复制卡商店商品（SK 2026-12-29）：每次生成约12%概率一个卡位是复制卡，至多一张，
+       走玩家独立 rng；其余卡位照常独立牌池抽取 */
     refreshAfterBuy: function (player, round) {
-      player.shop = [this.drawOne(player, round), this.drawOne(player, round), this.drawOne(player, round)];
+      var copySlot = player.rng.next() < CONFIG.copyCardShopChance ? player.rng.int(CONFIG.shopSize) : -1;
+      player.shop = [];
+      for (var i = 0; i < CONFIG.shopSize; i++) {
+        player.shop.push(i === copySlot ? COPY_CARD_ID : this.drawOne(player, round));
+      }
       return player.shop;
     },
     /* 规则：不允许主动花费金币刷新商店 */
@@ -1216,6 +1254,15 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
     buy: function (player, shopIndex, round, log) {
       if (shopIndex < 0 || shopIndex >= player.shop.length) return { ok: false, error: '商店位置无效' };
       var cardId = player.shop[shopIndex];
+      if (cardId === COPY_CARD_ID) { // 购买复制卡：扣金、库存+1、全刷，不进场上/备战
+        if (!EconomyManager.canAfford(player, CONFIG.copyCardPrice)) return { ok: false, error: '金币不足' };
+        EconomyManager.change(player, -CONFIG.copyCardPrice, 'buy:copyCard', log);
+        player.copyCards++;
+        player.stats.buys++; player.stats.goldSpent += CONFIG.copyCardPrice;
+        this.refreshAfterBuy(player, round);
+        if (log) log.push({ type: 'buyCopy', player: player.id, cost: CONFIG.copyCardPrice, copyCards: player.copyCards });
+        return { ok: true, copyCard: true, instance: null, fusions: [], placement: null };
+      }
       var card = CARD_MAP[cardId];
       if (!card) return { ok: false, error: '无效卡牌' };
       if (!EconomyManager.canAfford(player, card.cost)) return { ok: false, error: '金币不足' };
@@ -1819,25 +1866,53 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
     var roleValue = { support: 3, summon: 3, trick: 2, defense: 2, attack: 0 }[card.role] || 0;
     return immediate + synergy + fuseBonus + growthValue + styleBonus + counterBonus + roleValue - card.cost * 2.4 - spaceCost;
   }
+  /* 机器人复制卡估值（商店购买同规则）：已有二星/三星核心或可合成对子且金币充足才值得买 */
+  function scoreCopyCardForBot(player, round) {
+    if (player.copyCards > 0) return -Infinity; // 不囤积，手里有先用掉
+    var owned = allInstances(player);
+    if (!owned.length) return -Infinity;
+    var best = owned.slice().sort(function (x, y) { return instancePower(y) - instancePower(x); })[0];
+    var hasPair = owned.some(function (i) {
+      return owned.filter(function (j) { return j.cardId === i.cardId && j.star === i.star && i.star < 3; }).length >= 1 &&
+        owned.some(function (j) { return j.uid !== i.uid && j.cardId === i.cardId && j.star === i.star; });
+    });
+    var targetValue = instancePower(best) * (best.star >= 3 ? 1.0 : best.star === 2 ? 0.9 : 0.4);
+    if (hasPair) targetValue += 8; // 复制凑对合成
+    if (best.star < 2 && !hasPair) targetValue -= 8; // 只有一星散件不值得花3金
+    var fieldCount = player.formation.filter(Boolean).length;
+    if (fieldCount < 5 && best.star < 2) targetValue -= 6; // 阵容没成型先买牌补人数
+    if (player.difficulty === 'normal') targetValue -= 4; // 普通机器人判断粗糙、少买
+    return targetValue - CONFIG.copyCardPrice * 2.4;
+  }
+  function botUseCopyCard(player, round, log) {
+    if (player.copyCards <= 0) return;
+    var owned = allInstances(player);
+    if (!owned.length) return;
+    var best = owned.slice().sort(function (x, y) { return instancePower(y) - instancePower(x); })[0];
+    if (player.difficulty === 'normal' || best.star >= 2 || round >= 11) {
+      CopyCardManager.use(player, best.uid, log);
+    }
+  }
   var AIManager = {
     score: scoreCardForBot,
+    scoreCopyCard: scoreCopyCardForBot,
     takeTurn: function (player, round, opponent, log) {
       if (!player.alive) return;
       var diff = player.difficulty;
       var guard = 0;
-      // 复制卡：复制最强卡（进阶/精英优先二星以上）
-      if (player.copyCards > 0) {
-        var owned = allInstances(player);
-        if (owned.length) {
-          var best = owned.slice().sort(function (x, y) { return instancePower(y) - instancePower(x); })[0];
-          if (diff === 'normal' || best.star >= 2 || round >= 11) CopyCardManager.use(player, best.uid, log);
-        }
-      }
+      // 复制卡（商店买来的库存）：复制最强卡（进阶/精英优先二星以上）
+      botUseCopyCard(player, round, log);
       while (guard++ < 30) {
         var fieldCount = player.formation.filter(Boolean).length;
         var totalOwned = allInstances(player).length;
         var bestIdx = -1, bestScore = -Infinity;
         player.shop.forEach(function (cardId, idx) {
+          if (cardId === COPY_CARD_ID) {
+            if (CONFIG.copyCardPrice > player.gold) return;
+            var cs = scoreCopyCardForBot(player, round);
+            if (cs > bestScore) { bestScore = cs; bestIdx = idx; }
+            return;
+          }
           var card = CARD_MAP[cardId];
           if (card.cost > player.gold) return;
           var s = scoreCardForBot(player, cardId, round, opponent);
@@ -1851,7 +1926,7 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
         var threshold = diff === 'elite' ? 9 : diff === 'advanced' ? 7 : 4;
         if (totalOwned >= 11) threshold += 6; // 备战区臃肿时只买合成材料/高价值卡，防无意义刷店
         // 金币留存：精英后期不乱买低分卡；但阵容未满必须买
-        var mustBuy = totalOwned < Math.min(7, 2 + round);
+        var mustBuy = totalOwned < Math.min(7, 2 + round) && player.shop[bestIdx] !== COPY_CARD_ID;
         if (bestScore < threshold && !mustBuy) break;
         if (player.gold <= 0) break;
         var before = player.gold;
@@ -1859,6 +1934,8 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
         if (!res.ok) break;
         if (player.gold === before) break; // 防死循环
       }
+      // 本轮刚买的复制卡当轮合理使用（有二星以上核心立即复制）
+      botUseCopyCard(player, round, log);
       // 出售：备战区臃肿时卖掉最弱且非合成材料的牌（进阶以上计算出售损失）
       if (diff !== 'normal') {
         var benchSorted = player.bench.slice().sort(function (x, y) { return instancePower(x) - instancePower(y); });
@@ -1911,10 +1988,6 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
       if (game.round > 1) {
         EconomyManager.change(p, CONFIG.roundIncome, 'income', game.log);
         p.stats.goldEarned += CONFIG.roundIncome;
-      }
-      if (CONFIG.copyCardRounds.indexOf(game.round) >= 0) {
-        p.copyCards++;
-        game.log.push({ type: 'copyGrant', player: p.id, round: game.round });
       }
       ShopManager.refreshAfterBuy(p, game.round);
     });
@@ -2009,7 +2082,7 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
   function createCampaignPlayer(level, seed) {
     var p = createPlayer('CAMP', 'SK', { seed: seed || ('camp-' + level.id) });
     p.gold = level.budget;
-    p.copyCards = level.copyCards || 0;
+    p.copyCards = 0; // 复制卡商店购买，关卡不发放
     p.hp = CONFIG.startHp;
     ShopManager.refreshAfterBuy(p, level.chapter <= 1 ? 2 : level.chapter === 2 ? 5 : level.chapter === 3 ? 7 : 9);
     return p;
@@ -2028,7 +2101,7 @@ table.stars-table th,table.stars-table td{padding:calc(var(--s)*6) calc(var(--s)
     createGame: createGame, beginRound: beginRound, opponentOf: opponentOf,
     resolveRound: resolveRound, simulateFullGame: simulateFullGame,
     campaignEnemyFormation: campaignEnemyFormation, createCampaignPlayer: createCampaignPlayer,
-    stageForRound: stageForRound
+    stageForRound: stageForRound, COPY_CARD_ID: COPY_CARD_ID
   };
 });
 
@@ -2338,7 +2411,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       '<p><b>目标：</b>4名玩家各20生命，每轮两两自动战斗。败者扣血 = 胜者剩余存活<b>普通卡</b>数量（召唤物不计；只剩召唤物扣0；双方全灭各扣1）。生命≤0淘汰，最后存活者夺冠，同轮淘汰并列。</p>' +
       '<p><b>经济：</b>开局5金，第二轮起每轮+5。商店3张，<b>买一张后另外两张消失并全刷三张</b>，不能主动刷新。出售返还=累计成本-1（1费卡返0）。</p>' +
       '<p><b>合成：</b>两张同卡同星自动合成升星并返1金；继承双方永久成长，不继承临时Buff。4张一星=1张三星。</p>' +
-      '<p><b>复制卡：</b>第3/7/11轮各发1张。复制任意己方普通卡（上场/备战均可），继承星级，不继承永久成长；成本0。</p>' +
+      '<p><b>复制卡：</b>在商店购买——每次刷店约12%概率出现一张，售价3金币，不自动发放。复制任意己方普通卡（上场/备战均可），继承星级，不继承永久成长；复制产物成本0。买下后点「复制卡×N」按钮使用。</p>' +
       '<p><b>阵容：</b>七格横向站位，备战区不限。拖动或点选调位。召唤物占七格空位（优先相邻、左侧优先），无空位召唤失败。</p>' +
       '<p><b>战斗：</b>自动攻击，目标优先打防御Buff单位→防御型→同侧→最近。60秒超时比存活数、再比剩余生命百分比。</p>' +
       '<p><b>准备时间：</b>默认60秒（设置可改30/60/90秒或不限时），可提前开战。奇数存活时一人轮空：拿收入、不扣血。</p>' +
@@ -2451,7 +2524,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         var stars = save.campaign[l.id] || 0;
         var unlocked = levelUnlocked(l);
         html += '<button class="level' + (unlocked ? '' : ' locked') + '" data-level="' + l.id + '"' + (unlocked ? '' : ' disabled') + '>' +
-          '<div class="muted">第' + l.idx + '关 · 预算' + l.budget + '金' + (l.copyCards ? ' · 复制卡×' + l.copyCards : '') + '</div>' +
+          '<div class="muted">第' + l.idx + '关 · 预算' + l.budget + '金' + '</div>' +
           '<div class="lname">' + (unlocked ? esc(l.name) : '🔒 未解锁') + '</div>' +
           '<div class="lstars">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</div></button>';
       });
@@ -2471,7 +2544,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       '<h2>' + esc(level.name) + '</h2>' +
       '<p><b>关卡规则：</b>' + esc(level.rule) + '</p>' +
       '<p><b>通关条件：</b>' + esc(level.goal) + ' · <b>预算：</b>' + level.budget + '金币' +
-      (level.copyCards ? ' · <b>复制卡：</b>' + level.copyCards + '张' : '') + '</p>' +
+      (level.chapter >= 3 ? ' · <b>复制卡：</b>商店购买（约12%出现，3金币）' : '') + '</p>' +
       '<p><b>推荐策略：</b>' + esc(level.tip) + '</p>' +
       '<p class="muted">' + esc(level.reward) + ' · ' + esc(level.unlock) + '</p>' +
       '<h3>敌方阵容（侦查）</h3><div class="arena"><div class="arena-label"><span>⚔ 敌方场上阵容</span><span class="sub">点卡看详情</span></div>' +
@@ -2547,7 +2620,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       var cls = 'enemy-icon' + (possible ? ' possible' : '') + (viewingId === p.id ? ' viewing' : '') + (p.alive ? '' : ' out');
       var pct = Math.max(0, Math.min(100, p.hp / 20 * 100));
       return '<button class="' + cls + '" data-visit="' + p.id + '" title="侦查 ' + esc(p.name) + ' 的牌桌">' +
-        (possible ? '<span class="swords">⚔</span>' : '') +
+        (possible ? '<span class="swords" title="本轮对手">⚔<i>对手</i></span>' : '') +
         '<span class="avatar">' + avatarImgHTML(p) + '</span>' +
         '<span class="ename">' + esc(p.name) + '</span>' +
         '<span class="ehpbar"><i style="width:' + pct + '%"></i></span>' +
@@ -2640,7 +2713,6 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       : '<span class="hud-pill gold-pill"><span class="ic">🪙</span><b>' + player.gold + '</b></span>' +
         '<span class="hud-round hud-level">' + esc(campaignRun.level.name) + '</span>' + timerHTML;
     var hudBar = '<div class="hud-bar v3-hud">' + hud + '<div class="spacer"></div>' +
-      '<button class="hud-icon" data-act="prep-codex" title="图鉴">📖</button>' +
       '<button class="hud-icon" id="prep-quit" title="退出">✕</button></div>';
     var rail = isMatch ? enemyRailHTML(game, player, state.viewingId) : '';
 
@@ -2684,11 +2756,18 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       }).join('') + '</div></div>';
     var shopHTML = '<div class="shop-bar">' +
       '<div class="shop-side">' +
-      '<button class="side-icon" data-act="prep-codex" title="图鉴">📖</button>' +
-      '<button class="side-icon" id="prep-log" title="日志">📜</button>' +
-      '<button class="side-icon" id="auto-arrange" title="一键布阵">✨</button>' +
+      '<button class="side-icon labeled" data-act="prep-codex" title="图鉴"><span class="side-ic">📖</span><span class="side-label">图鉴</span></button>' +
       '</div>' +
       '<div class="shop">' + player.shop.map(function (cardId, idx) {
+        if (cardId === C.COPY_CARD_ID) {
+          var affordCopy = player.gold >= D.CONFIG.copyCardPrice;
+          return '<div class="shop-item"><div data-shop-card="' + idx + '">' +
+            '<div class="card copy-shop-card"><div class="copy-shop-ic">🃏</div>' +
+            '<div class="copy-shop-name">复制卡</div>' +
+            '<div class="copy-shop-desc">复制一张己方牌</div></div></div>' +
+            '<button class="price-pill' + (affordCopy ? '' : ' cant') + '" data-buy="' + idx + '"' + (affordCopy ? '' : ' disabled') + '>' +
+            '🪙<b>' + D.CONFIG.copyCardPrice + '</b></button></div>';
+        }
         var card = D.CARD_MAP[cardId];
         var afford = player.gold >= card.cost;
         var owned = C.allInstances(player).filter(function (i) { return i.cardId === cardId; }).length;
@@ -2699,9 +2778,11 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
       }).join('') + '</div>' +
       sellZoneHTML(player, state) +
       '<div class="shop-side">' +
-      '<button class="side-icon" id="use-copy" title="复制卡"' + (player.copyCards > 0 ? '' : ' disabled') + '>🃏' +
-      (player.copyCards > 0 ? '<span class="side-badge">' + player.copyCards + '</span>' : '') + '</button>' +
-      '<button class="side-icon ready-icon" id="ready-btn" title="' + (isMatch ? (opponent ? '开战' : '轮空下一轮') : '开始战斗') + '">⚔</button>' +
+      (player.copyCards > 0
+        ? '<button class="side-icon labeled copy-icon" id="use-copy" title="复制卡"><span class="side-ic">🃏</span><span class="side-label">复制卡×' + player.copyCards + '</span></button>'
+        : '') +
+      '<button class="side-icon labeled ready-icon" id="ready-btn" title="' + (isMatch ? (opponent ? '开战' : '轮空下一轮') : '开始战斗') + '">' +
+      '<span class="side-ic">⚔</span><span class="side-label">' + (isMatch && !opponent ? '下一轮' : '开战') + '</span></button>' +
       '</div></div>';
     var main =
       (state.copyMode ? '<div class="copy-banner"><span class="hud-pill">🃏 点选要复制的卡</span>' +
@@ -2741,10 +2822,17 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     app.querySelectorAll('[data-buy]').forEach(function (b) {
       b.onclick = function () {
         var idx = Number(b.dataset.buy);
-        var card = D.CARD_MAP[player.shop[idx]];
+        var isCopySlot = player.shop[idx] === C.COPY_CARD_ID;
+        var card = isCopySlot ? null : D.CARD_MAP[player.shop[idx]];
         var res = C.ShopManager.buy(player, idx, round, isMatch ? match.game.log : null);
         if (!res.ok) { SFX.error(); toast(res.error); return; }
         SFX.buy();
+        if (res.copyCard) {
+          logLine(state, '购买复制卡（' + D.CONFIG.copyCardPrice + '金），库存×' + player.copyCards + '，商店全刷');
+          toast('复制卡已入手（库存×' + player.copyCards + '），点「复制卡」按钮使用');
+          renderPrep();
+          return;
+        }
         var where = res.placement.zone === 'formation'
           ? '已上场（' + (res.placement.slot + 1) + '号位）' : '场上已满，已进备战席';
         logLine(state, '购买 ' + card.name + '（' + card.cost + '金）' + where + '，商店全刷');
@@ -2755,6 +2843,15 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     app.querySelectorAll('[data-shop-card]').forEach(function (el) {
       el.onclick = function () {
         var idx = Number(el.dataset.shopCard);
+        if (player.shop[idx] === C.COPY_CARD_ID) {
+          openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
+            '<h2>🃏 复制卡</h2><p>复制任意一张己方普通卡（上场/备战均可），继承星级，不继承永久成长；复制产物成本0，出售不套利。</p>' +
+            '<p class="muted">商店约12%概率出现，售价' + D.CONFIG.copyCardPrice + '金币。买下后点牌桌上的「复制卡×N」按钮使用。</p>' +
+            '<div class="action-row"><button class="btn primary" id="sheet-buy-copy"' + (player.gold >= D.CONFIG.copyCardPrice ? '' : ' disabled') + '>购买 ' + D.CONFIG.copyCardPrice + '金币</button></div>');
+          var bc = $('#sheet-buy-copy');
+          if (bc) bc.onclick = function () { closeSheet(); app.querySelector('[data-buy="' + idx + '"]').click(); };
+          return;
+        }
         var card = D.CARD_MAP[player.shop[idx]];
         openSheet('<button class="btn small close-x" onclick="document.getElementById(\'overlay\').remove()">关闭</button>' +
           cardDetailHTML(card, null) +
@@ -2791,12 +2888,6 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
     };
     var copyCancel = $('#copy-cancel');
     if (copyCancel) copyCancel.onclick = function () { state.copyMode = false; renderPrep(); };
-    var aaBtn = $('#auto-arrange');
-    if (aaBtn) aaBtn.onclick = function () {
-      C.FormationManager.autoArrange(player, true);
-      logLine(state, '一键布阵完成（防御两端、光环居中、召唤留空位）');
-      SFX.click(); renderPrep();
-    };
     var readyBtn = $('#ready-btn');
     if (readyBtn) readyBtn.onclick = function () { readyBattle(); };
     $('#prep-quit').onclick = function () {
@@ -2808,8 +2899,6 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         if (isMatch) { match = null; renderHome(); } else { campaignRun = null; renderCampaign(); }
       };
     };
-    var logBtn = $('#prep-log');
-    if (logBtn) logBtn.onclick = function () { showGameLog(); };
     /* 扇形手牌选中卡的图标操作：上场/详情/出售 */
     function fanInst() {
       return player.bench.filter(function (i) { return i.uid === state.fanUid; })[0] || null;
@@ -2846,7 +2935,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         if (e.type === 'roundStart') lines.push('第' + e.round + '轮开始');
         else if (e.type === 'battle') lines.push('第' + e.round + '轮战斗 ' + e.a + ' vs ' + e.b + '，扣血 ' + e.damageToA + '/' + e.damageToB + '（种子 ' + e.seed + '）');
         else if (e.type === 'eliminated') lines.push(e.player + ' 第' + e.round + '轮淘汰，第' + e.rank + '名');
-        else if (e.type === 'copyGrant') lines.push(e.player + ' 第' + e.round + '轮获得复制卡');
+        else if (e.type === 'buyCopy') lines.push(e.player + ' 购买复制卡（库存×' + e.copyCards + '）');
         else if (e.type === 'bye') lines.push(e.player + ' 第' + e.round + '轮轮空');
       });
     }
@@ -3194,7 +3283,7 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         '<span class="alive" id="' + aliveId + '"></span></div>';
     }
     app.innerHTML = '<div class="v3-screen battle-screen">' +
-      '<div class="hud-bar v3-hud"><span class="hud-pill">⚔</span>' +
+      '<div class="hud-bar v3-hud"><span class="hud-pill">⚔ 战斗</span>' +
       '<span class="hud-pill meta-pill" title="战斗种子 ' + esc(battle.seed) + '（确定性回放）">🔑' + esc(String(battle.seed).slice(-6)) + '</span>' +
       '<div class="spacer"></div>' +
       '<button class="speed-pill" id="spd-1">1x</button><button class="speed-pill" id="spd-2">2x</button>' +
@@ -3436,20 +3525,24 @@ window.PC_ARENA_BG = 'data:image/webp;base64,UklGRnxgAQBXRUJQVlA4IHBgAQDw8gSdASr
         (isChampion ? '🏆 冠军！' : '第' + myRank + '名') + '</div>' +
         '<p style="text-align:center" class="muted">对局共' + game.round + '轮 · 种子 ' + esc(game.seed) + '</p>' +
         '<div class="action-row"><button class="btn primary" id="again-btn">再来一局</button>' +
+        '<button class="btn" id="summary-log">对局日志</button>' +
         '<button class="btn" data-act="go-home">返回主界面</button></div>';
       if (isChampion) SFX.win();
     } else {
       var nextOpp = C.opponentOf(game, human);
       endHTML = '<p style="text-align:center" class="muted">下一轮（第' + game.round + '轮）对手：' +
         (nextOpp ? esc(nextOpp.name) : '轮空') + ' · 基础收入+5金币已到账' +
-        (D.CONFIG.copyCardRounds.indexOf(game.round) >= 0 ? ' · 🎁 获得复制卡×1' : '') + '</p>' +
-        '<div class="action-row"><button class="btn primary" id="next-round-btn" style="font-size:16px;padding:13px">进入第' + game.round + '轮准备</button></div>';
+        '</p>' +
+        '<div class="action-row"><button class="btn primary" id="next-round-btn" style="font-size:16px;padding:13px">进入第' + game.round + '轮准备</button>' +
+        '<button class="btn" id="summary-log">对局日志</button></div>';
     }
     app.innerHTML = headerHTML() + '<div class="panel">' +
       '<div class="result-big ' + cls + '">' + title + '</div>' + detail +
       '<h3>其他对局</h3><div class="muted" style="line-height:1.8">' + (others || '无') + '</div>' +
       '<h3>当前排名</h3>' + standings + endHTML + '</div>';
     bindCommon();
+    var summaryLog = $('#summary-log');
+    if (summaryLog) summaryLog.onclick = function () { showGameLog(); };
     var nextBtn = $('#next-round-btn');
     if (nextBtn) nextBtn.onclick = function () {
       match.selectedUid = null; match.copyMode = false; match.viewingId = null;
